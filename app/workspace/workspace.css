@@ -130,3 +130,76 @@
  .workbench .bench-controls>div{width:100%;flex-wrap:wrap;justify-content:flex-start;gap:10px 14px}
  .workbench .bench-controls>div>button.run-button{order:-1;flex:1 1 100%;justify-content:center;min-height:46px;font-size:14px;gap:8px}
 }
+
+/* Keep the workspace in the viewport; tools, code and output scroll separately. */
+.workspace-shell.workspace-wide{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#fafbfc}
+.workspace-wide>.workspace-header{flex:0 0 auto}
+.workspace-wide .workspace-main{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;padding:8px 8px 0 0;overflow:visible}
+.workspace-wide .workspace-layout{flex:1;min-height:0;height:0;overflow:visible;grid-template-rows:minmax(0,1fr)}
+.workspace-wide .workspace-sidebar{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding:10px 6px;border-radius:7px 0 0 7px;background:#f1f5f3}
+.workspace-wide .workspace-sidebar .toolbox-links{flex:0 0 auto}
+.workspace-wide .workspace-sidebar .toolbox-tooltip{display:none}
+.workspace-wide .workspace-sidebar .toolbox-heading button>svg{transform:rotate(-90deg)}
+.workspace-wide .workspace-layout[data-compact=false] .toolbox-heading button>svg{transform:rotate(90deg)}
+.workspace-wide .workbench{height:100%;min-height:0;overflow:visible;border-radius:0 7px 7px 0}
+.workspace-wide .bench-controls.compiler-toolbar{flex:0 0 auto;flex-wrap:wrap;gap:8px;padding:8px 12px;min-height:60px;background:#fff}
+.workspace-wide .bench-controls.compiler-toolbar>.compiler-current-name{flex:1}
+.workspace-wide .bench-controls.compiler-toolbar>.run-button{display:inline-flex;gap:7px;color:#fff;background:#24563c;min-height:44px;font-size:14px}
+.workspace-wide .bench-controls.compiler-toolbar>.run-button>span{display:inline-flex;align-items:center}
+.workspace-wide .quick-panels,.workspace-wide.workspace-focus .quick-panels{height:0;flex:1;min-height:0;overflow:hidden}
+.workspace-wide .quick-source-panel,.workspace-wide .quick-output-panel{height:auto;min-height:0;overflow:hidden}
+.workspace-wide .quick-panels[data-layout=split]{grid-template-columns:minmax(0,var(--editor-share,52%)) 8px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.workspace-wide .quick-code-editor{min-height:0}
+.workspace-wide .bench-status{min-height:30px;padding:4px 12px;flex-shrink:0}
+.workspace-wide .workspace-message{margin:0;padding:4px 12px;min-height:0;max-height:72px;overflow:auto;font-size:13px;line-height:1.5}
+.workspace-wide .workspace-message[hidden]{display:none}
+.workspace-wide .workspace-footer{flex-shrink:0;align-items:center;min-height:32px;margin:0;padding:2px 12px;border:0;font-size:12px}
+.workspace-wide .workspace-footer>span{display:none}
+.workspace-wide.workspace-focus .workspace-main{padding:0}
+.workspace-wide .compiler-menu-panel .workspace-view-controls{padding:0;min-height:0;border:0;background:none}
+.workspace-wide .compiler-menu-panel .workspace-view-controls .reset-widths{display:inline-flex}
+.workspace-wide .compiler-menu-panel .workspace-view-controls .toolbox-toggle{display:inline-flex}
+.workspace-wide .compiler-menu-panel .python-api-controls{padding:12px 0;background:none;border:0;font-size:14px}
+.workspace-wide .compiler-menu-panel .python-api-controls small{font-size:12px;line-height:1.6}
+.workspace-wide .compiler-menu-panel .stdin-box{padding:12px 0;background:none;letter-spacing:0;font-size:14px}
+.workspace-wide .compiler-menu-panel .stdin-help{display:block;font-size:12px;line-height:1.6;letter-spacing:0;text-transform:none}
+.workspace-wide .compiler-menu-panel .workspace-focus-action{align-self:flex-start}
+.workspace-wide .compiler-menu-panel .save-action button>span{display:inline}
+.workspace-wide .compiler-menu-panel .save-tooltip{display:none}
+@media(max-width:900px){
+ .workspace-wide .workspace-main{padding:0}
+ .workspace-wide .workspace-layout{display:flex;flex-direction:column;border:0;border-radius:0;overflow:visible}
+ .workspace-wide .workspace-sidebar,.workspace-wide .toolbox-resizer,.workspace-wide .code-resizer{display:none}
+ .workspace-wide .workbench{flex:1;width:100%;border-radius:0}
+ .workspace-wide .bench-controls.compiler-toolbar{flex-wrap:nowrap;gap:6px;padding:8px;min-height:60px}
+ .workspace-wide .quick-panels[data-layout=split]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:0;min-height:0}
+ .workspace-wide .quick-panels[data-layout=split]>.quick-source-panel,.workspace-wide .quick-panels[data-layout=split]>.quick-output-panel{height:auto;min-height:0}
+ .workspace-wide .quick-panels[data-layout=code] .quick-source-panel,.workspace-wide .quick-panels[data-layout=output] .quick-output-panel{height:auto;min-height:0}
+ .workspace-wide .quick-panels:not([data-layout=split]){grid-template-rows:minmax(0,1fr)}
+ .workspace-wide .compiler-menu-panel .toolbox-toggle{display:none!important}
+ .workspace-wide .editor-file{padding:6px 10px;min-height:40px;font-size:12px;gap:6px}
+ .workspace-wide .editor-file-actions{gap:8px}
+ .workspace-wide .workspace-fold-menu>summary{font-size:0}
+ .workspace-wide .workspace-fold-menu>summary svg{width:18px;height:18px}
+ .workspace-wide .result-tabs{padding:4px 10px;gap:10px;min-height:40px;font-size:12px;flex-wrap:nowrap;overflow-x:auto}
+ .workspace-wide .result-tabs button{white-space:nowrap;min-height:32px;font-size:12px;flex-shrink:0}
+ .workspace-wide .result-tabs>span{display:none}
+ .workspace-wide .bench-status .source-size{display:none}
+ .workspace-wide .workspace-footer{min-height:28px;padding:0 10px}
+ .workspace-wide .workspace-footer>a{display:none}
+}
+
+/* Pane expansion uses the existing layout state and keeps editor/output mounted. */
+.workspace-wide .compiler-toolbar .compiler-fullscreen{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#24563c}
+.workspace-wide .result-tabs .compiler-panel-expand{order:3;margin-left:auto;min-height:44px;height:44px}
+.workspace-wide .editor-file-actions>.compiler-panel-expand{margin:0;color:#d0dec6}
+@media(max-width:900px){
+ .workspace-wide .quick-panels[data-layout=split]{grid-template-rows:minmax(0,7fr) minmax(0,3fr)}
+ .workspace-wide .editor-file-actions{gap:4px}
+ .workspace-wide .editor-file-actions>button:not(.compiler-panel-expand){font-size:0;gap:0}
+ .workspace-wide .editor-file{padding-block:0;min-height:44px}
+ .workspace-wide .result-tabs{min-height:44px;padding-block:0;gap:8px}
+ .workspace-wide .bench-controls.compiler-toolbar{flex-wrap:nowrap}
+}
+@media(max-width:760px){.workspace-wide>.workspace-header.site-header{height:56px}}
+@media(max-width:900px){.workspace-wide .result-tabs>button{min-height:44px}}

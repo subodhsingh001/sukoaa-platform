@@ -104,3 +104,12 @@ body{font-size:var(--site-body);color:var(--site-text);background:var(--site-can
 .site-header :is(a,button,summary):focus-visible{outline-color:#50dfdd}
 .site-footer-brand>a{background:var(--site-chrome);padding:6px 10px;border-radius:7px}
 @media(max-width:600px){.site-header .site-brand .sukoaa-logo{height:34px!important;width:154px!important}.site-header--editor .site-brand .sukoaa-logo{height:30px!important;width:136px!important}}
+
+@media(max-width:760px){
+ /* Hide the supplied artwork on phones, including preview emblems. */
+ svg.sukoaa-logo:has(image[href="/brand/logo-transparent-v1.webp"]),img[src="/brand/logo-transparent-v1.webp"]{display:none!important}
+ .site-header .site-brand:has(image[href="/brand/logo-transparent-v1.webp"]){display:none}
+ .site-header.site-header{height:56px;--site-header-height:56px;padding-inline:12px}
+ .site-header .site-header-actions{margin-left:auto}
+}
+@media(max-width:760px){.site-footer-brand>a:has(image[href="/brand/logo-transparent-v1.webp"]){display:none}}

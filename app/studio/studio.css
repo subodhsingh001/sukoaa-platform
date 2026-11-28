@@ -104,3 +104,68 @@
 
 /* Touch-sized icon buttons kept their glyph at the top of the box; centre it so refresh and expand line up with the label. */
 .studio-preview-toolbar button{align-items:center;justify-content:center}
+
+/* One compact compiler toolbar and independent pane scrolling at every width. */
+.studio-shell.studio-shell{height:100dvh;min-height:0;overflow:hidden;grid-template-rows:62px auto minmax(0,1fr) 29px}
+.studio-shell .studio-toolbar.compiler-toolbar{min-height:60px;padding:8px 12px;gap:8px;flex-wrap:wrap}
+.studio-shell .compiler-toolbar>.compiler-select{max-width:260px}
+.studio-shell .compiler-toolbar>.explorer-toggle{display:inline-flex;min-height:44px;min-width:44px;align-items:center;justify-content:center;border:1px solid #d8dfe3;border-radius:7px;color:#1f2933}
+.studio-shell .compiler-menu-panel .studio-view-switch{margin:0}
+.studio-shell .compiler-menu-panel .studio-inspector-toggle{font-size:14px}
+.studio-shell .compiler-menu-panel .compiler-project-actions>select{width:100%}
+.studio-shell .compiler-toolbar>.studio-run{min-height:44px;min-width:88px;font-size:14px;background:#24563c;color:#fff;padding:8px 14px}
+.studio-shell .studio-preparation{padding:3px 8px;font-size:12px;line-height:1.4;gap:6px;flex-wrap:nowrap;min-width:0}
+.studio-shell .studio-preparation>span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.studio-shell .studio-preparation small{display:none}
+.studio-shell .studio-body{height:100%;min-height:0;overflow:hidden}
+.studio-shell .studio-explorer{min-height:0;overflow:hidden}
+.studio-shell .file-tree{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.studio-shell .studio-workbench{height:100%;min-height:0}
+.studio-shell .studio-workbench.view-split{height:100%;min-height:0}
+.studio-shell .studio-code-pane,.studio-shell .studio-preview-pane{height:100%;min-height:0}
+.studio-shell .studio-preview-canvas{min-height:0;overflow:auto;overscroll-behavior:contain}
+.studio-shell .preview-welcome{padding:20px;min-height:0}
+.studio-shell .studio-debugger{min-height:0;overflow:hidden}
+.studio-shell.studio-fullscreen{grid-template-rows:auto minmax(0,1fr) 29px}
+@media(max-width:900px){
+ .studio-shell .compiler-toolbar>.compiler-select{max-width:none;flex:1 1 0}
+ .studio-shell .compiler-toolbar>.studio-run{min-width:76px;padding-inline:10px}
+ .studio-shell .compiler-toolbar>.studio-stop{font-size:0;min-width:44px;justify-content:center}
+ .studio-shell .compiler-toolbar>.studio-stop svg{width:16px;height:16px}
+}
+@media(max-width:760px){
+ .studio-shell .studio-toolbar.compiler-toolbar{padding:8px;gap:6px}
+ .studio-shell .studio-body,.studio-shell .studio-body.no-explorer,.studio-shell .studio-body.no-inspector,.studio-shell .studio-body.no-explorer.no-inspector{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+ .studio-shell .studio-workbench,.studio-shell .studio-body.preview-focused .studio-workbench{flex:1;min-height:0;height:0}
+ .studio-shell .studio-workbench.view-split{height:0;min-height:0;grid-template-rows:minmax(0,var(--studio-editor-share,55%)) 10px minmax(0,1fr)}
+ .studio-shell .studio-debugger{flex:0 1 32%;height:32%;min-height:110px;border-top:1px solid #d8dfe3}
+ .studio-shell .studio-body.no-inspector>.studio-debugger{display:none}
+ .studio-shell .studio-body.mobile-explorer-open .studio-explorer{top:122px;bottom:29px;height:auto;max-height:calc(100dvh - 151px)}
+ .studio-shell.studio-fullscreen .studio-body.mobile-explorer-open .studio-explorer{top:60px;max-height:calc(100dvh - 89px)}
+ .studio-shell .studio-explorer .tree-row{min-height:44px}
+ .studio-shell .preview-welcome h1{font-size:24px}
+ .studio-shell .studio-preview-toolbar{min-height:40px;padding:4px 10px}
+ .studio-shell .studio-address{min-height:30px;padding:3px 10px;font-size:12px}
+ .studio-shell .studio-address>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+.studio-shell .studio-breadcrumb{min-height:44px;flex-shrink:0}
+.studio-shell .studio-breadcrumb>.compiler-panel-expand{margin-left:auto;color:#d0dec6;order:2}
+.studio-shell .compiler-toolbar>.compiler-fullscreen{min-width:44px;min-height:44px;padding:0;color:#24563c}
+.studio-shell .compiler-toolbar .compiler-current-name{min-width:0;flex:1}
+@media(max-width:760px){
+ .studio-shell.studio-shell{grid-template-rows:56px auto minmax(0,1fr) 29px}
+ .studio-shell>.studio-header.site-header{height:56px}
+ .studio-shell .studio-breadcrumb>span:last-child{display:none}
+ .studio-shell .studio-editor-footer{display:none}
+ .studio-shell .studio-body.mobile-explorer-open .studio-explorer{top:116px;max-height:calc(100dvh - 145px)}
+ .studio-shell.studio-fullscreen{grid-template-rows:auto minmax(0,1fr) 29px}
+ .studio-shell .studio-preview-toolbar .compiler-panel-expand{min-width:44px;min-height:44px}
+}
+
+/* The inspector can expand independently, just like code and preview. */
+.studio-shell .studio-body.inspector-expanded{display:flex;flex-direction:column}
+.studio-shell .studio-body.inspector-expanded>.studio-workbench,.studio-shell .studio-body.inspector-expanded>.studio-explorer{display:none}
+.studio-shell .studio-body.inspector-expanded>.studio-debugger{display:flex;flex:1;width:100%;height:100%;min-height:0;border:0}
+.studio-shell .studio-breadcrumb>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-shell .studio-breadcrumb>span:first-of-type{flex:1}

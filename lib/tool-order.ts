@@ -1,3 +1,4 @@
+import {isUnavailableTool} from './marketing/availability';
 import {learningModules} from './learning/modules';
 export const learningToolLinks=learningModules.map(m=>({id:m.id,name:m.name,icon:({fastapi:'FA',nodejs:'Node',postgresql:'PG',tailwindcss:'TW',php:'PHP',laravel:'L'} as const)[m.id],href:'/labs/'+m.id,info:m.id==='nodejs'?'Run Node.js · browser HTTP server':m.id==='postgresql'?'Run PostgreSQL · tables, queries and JSONB':m.id==='tailwindcss'?'Compile Tailwind CSS · live preview':m.id==='fastapi'?'Run FastAPI · routes, validation and responses':m.id==='laravel'?'Run Laravel · routes and HTTP responses':'Run PHP · code, output and errors'}));
 export const toolOrder=['javascript','python','html-css','react','angular','nextjs','react-native','typescript','sql','json','notepad','c','cpp','rust','csharp','java'] as const;
@@ -22,3 +23,6 @@ export const toolLinks=[
 ] as const;
 
 export type ToolId = (typeof toolLinks)[number]["id"];
+
+// Discovery is separate from indexing: experimental browser labs can remain searchable.
+export const visibleCompilerLinks=toolLinks.filter(tool=>tool.id!=='go'&&!isUnavailableTool(tool.id));

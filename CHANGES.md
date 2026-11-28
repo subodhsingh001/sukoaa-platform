@@ -472,3 +472,38 @@ only for local validation; the delivery does not overwrite public assets.
 Responsive screenshots at 375px, 768px and 1280px could not be captured because
 the installed Chromium launcher points to a missing browser executable.
 This is a source update; no production deployment was performed.
+
+
+## 28 November 2026: compiler navigation and viewport layout
+
+- Quick playground (`/workspace`, including all language choices): replace the mobile tool strip with the shared compiler dropdown. Move reset, project naming, layout, font size, standard input, Python API access, save/share/export, full-page view and local/cloud project controls into Options. Keep Run/Stop visible outside the menu. Retain the desktop toolbox and give it its own vertical scrollbar.
+- Project Studio (`/studio`, React, Angular and Next.js) and React Native Web (`/native`): use the same compiler selector and Options disclosure. Retain framework starters, inspector/layout, runtime choice, file actions, settings and Expo access. Keep execution buttons beside the selector and make the file-explorer toggle available in Options. Constrain the editor, explorer, preview and inspector to the viewport so they scroll independently.
+- All six `/labs/*` compilers: use the same selector and menu, with font/layout/entry-file controls and save/share/export/full-page/stop actions. Keep Run visible and allow it to stop an active execution. Stop execution remains available in Options when a running server has finished startup. Reduce the surrounding spacing and constrain code/output panes. Preserve every About, usage and FAQ section.
+- Shared Options supports native keyboard disclosure, Escape with focus restoration, outside-pointer dismissal, a scrollable panel and touch-sized controls. The selector uses the existing tool catalog and destinations.
+- Remove the quick workspace's permanently reserved helper-message space. Actual messages still appear in the status region; the compact footer remains available. No editor/runtime logic, templates, routes, metadata, canonicals, structured data or test assertions changed.
+
+Validation: Node 24.22.3; `npm run typecheck`, all 339 existing tests (zero failures/skips), and `npm run build` passed. Protected title/description/robots/H1/canonical/JSON-LD output was identical across 368 generated pages. Rendered HTML checks confirmed all 22 compiler choices and Run outside Options on the quick workspace and all six backend labs. No test assertion was updated. Responsive screenshots at 375px, 768px and 1280px could not be captured: the managed preview service appended Vite-only flags (`--host`, `--strictPort`) that Next.js rejects. No browser interaction or visual result is claimed as verified. This is a source update, not a deployment.
+
+
+## 28 November 2026: compiler controls and search follow-up
+
+- Remove the Switch compiler dropdown from the quick workspace, all project studios, React Native Web and all six backend labs. Header search is the compiler navigation entry point on phones; the desktop toolbox remains independently scrollable.
+- Keep a fullscreen icon outside Options on every compiler. Add expand/restore icons in code and console/output/preview headers, including the Studio inspector. Quick compilers allocate 70% of the mobile split to code; browser labs and Studio default to a larger code share. Expanding a lab pane keeps its editor and preview mounted.
+- Remove the quick workspace's `bench-status` element and put runtime limits/details in Options. Execution errors and notices remain available.
+- Remove the `lab-intro` block. Keep Examples & practice in a compact navigation row; move the unchanged H1 into the visible documentation below the editor. Keep usage, About and FAQ sections.
+- Prevent lab filenames and action icons from overlapping by using a horizontally scrollable tab strip beside fixed-size actions.
+- Use one discoverable compiler list for header search and the desktop toolbox. Hide C, C++, Java, Rust, C# and Go, retaining their existing direct routes and runtime catalog. Include experimental Node.js in search without changing its noindex/sitemap policy. Search accepts Node.js, nodejs, node js, Fast API and Tailwind CSS spellings.
+- Hide `/brand/logo-transparent-v1.webp` artwork on phones, including empty header/footer logo links and preview emblems. Keep search, account and navigation available in a compact header.
+- Add three navigation/search regression tests. No existing assertion was changed or removed. No lesson, exercise, code sample, runtime, API or protected SEO field was edited.
+
+Validation: Node 24.22.3; typecheck, all 342 tests (339 existing + 3 new, zero failures/skips), and the production build passed. Rendered HTML checks confirmed no compiler dropdown or lab-intro, no quick bench-status, fullscreen/Run outside Options, per-pane expand controls and retained lab practice links. Protected title, description, robots, H1 text, canonical and JSON-LD output stayed identical across 368 generated pages. Responsive screenshots and browser interaction remain unverified because the managed preview launcher passes unsupported Vite flags to Next.js; no infrastructure workaround or application configuration change was included. Source update only; not deployed.
+
+
+## Compiler Options hydration and font controls
+
+- Replace the native Options `<details>` with a React-controlled button and panel. Initial SSR/client state is closed; there is no native `open` attribute for an early click or browser disclosure restoration to toggle. Keep outside-pointer dismissal, Escape with focus return, a stable `aria-controls`/panel ID and explicit `aria-expanded`. Do not suppress hydration warnings or disable server rendering.
+- Change Studio's file-explorer action to close Options through the shared React state, replacing direct mutation of a native details element.
+- Put the shared A− / size / A+ control outside Options above 900px, and first inside Options at 900px and below. Apply it to quick compilers, React/Angular/Next.js/Native Studio and all six labs. Preserve existing font-size state and persistence behavior.
+- Add two server-rendering regression tests for stable closed markup, linked ARIA IDs, absence of native disclosure state, and font-control placement. Enable the automatic JSX transform in the existing Node test bundler so it can render the React components using the application's JSX model. No existing test or assertion is removed or weakened.
+
+Validation: Node 24.22.3; typecheck, all 344 tests (342 existing plus two SSR regressions, zero failures/skips), and production build passed. Generated workspace/lab HTML has a closed button-controlled Options panel, desktop font controls outside the menu and mobile font controls first inside. Protected SEO fields remain unchanged on 368 pages. Actual browser hydration and responsive visual checks remain unverified because the managed Next.js preview cannot launch. No hydration-warning suppression was added. Source update only, not deployed.

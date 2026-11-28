@@ -1813,3 +1813,42 @@ only for local validation; the delivery does not overwrite public assets.
 Responsive screenshots at 375px, 768px and 1280px could not be captured because
 the installed Chromium launcher points to a missing browser executable.
 This is a source update; no production deployment was performed.
+
+
+### Compiler layout follow-up, 28 November 2026
+
+| Scope | Issue | Change |
+| --- | --- | --- |
+| `app/workspace/page.tsx`, `app/workspace/workspace.css`, `components/workspace/ToolboxLinks.tsx` | Phone tool strip and wrapped action rows consume editor space; desktop tool list contributes to document height. | Shared mobile compiler selector and Options; visible execution action; bounded viewport with independent sidebar/code/output scrolling; native tooltips on desktop tools. |
+| `components/studio/StudioWorkspace.tsx`, `app/studio/studio.css` | React/Next.js/Angular/Native controls wrap into many rows; mobile workbench and inspector have large fixed minimum heights. | Shared selector/Options; persistent execution, file toggle in Options; viewport-based pane allocation and independent scroll areas. |
+| `components/learning/LabIDE.tsx`, `components/learning/lab-ide-theme.css`, `app/labs/[technology]/page.tsx` | Backend compiler navigation differs; toolbar and page spacing waste room. | Shared controls across all six labs; reduce margins and pane minimum heights; preserve usage/About/FAQ content below the workspace. |
+| `components/workspace/CompilerChrome.tsx`, `components/workspace/compiler-chrome.css` | Compiler navigation and options lack a shared implementation. | Shared tool catalog selector, accessible disclosure, pointer/Escape dismissal and responsive layout. |
+
+No content section was deleted. No protected SEO field or test assertion was rewritten.
+
+Validation: typecheck, 339 existing tests and production build passed; protected SEO output remained identical on 368 generated pages. Browser screenshot verification is blocked by the preview launcher compatibility issue documented in CHANGES.md.
+
+
+### Compiler controls and search follow-up, 28 November 2026
+
+| Scope | Issue | Resolution |
+| --- | --- | --- |
+| Shared compiler controls, quick workspace, Studio and six labs | Compiler chooser duplicates header search; fullscreen is buried; mobile panes need individual expansion. | Remove chooser; expose fullscreen; add per-pane expand/restore; allocate more mobile space to code; remove quick `bench-status`, retaining runtime details in Options. |
+| `components/marketing/CommandPalette.tsx`, `lib/marketing/command-search.ts`, `lib/tool-order.ts`, `components/workspace/ToolboxLinks.tsx` | Sitemap readiness incorrectly hides experimental Node.js from search; unavailable runner languages remain in the toolbox. | Separate discovery from indexing; share the filtered list between search/toolbox; normalize common search aliases; add three regression tests. |
+| `app/labs/[technology]/page.tsx`, lab styles | Intro consumes phone space; file names overlap controls. | Remove intro wrapper/duplicate lead; retain practice anchor and move unchanged H1 below editor; separate scrollable file tabs from fixed actions. |
+| `components/layout/design-system.css` | Supplied logo artwork occupies mobile header/preview space. | Hide the specified artwork on phones, remove empty logo links from layout, preserve header actions. |
+
+No content section longer than 150 words was deleted. All About/FAQ sections, routes, canonical tags, title/description/H1 keywords and structured data are retained. Node.js indexing remains unchanged.
+
+Verification: typecheck, 342 tests and production build passed. Protected SEO output is unchanged on 368 pages. Responsive browser checks remain blocked by the preview infrastructure limitation recorded in CHANGES.md.
+
+
+### Compiler Options hydration and font control follow-up
+
+- `components/workspace/CompilerChrome.tsx`: the reported native `open` attribute differs at hydration; replace the disclosure with a deterministic closed React state and accessible button/panel. Keep outside click and Escape behavior.
+- Shared compiler CSS and the quick/Studio/lab callers: desktop font controls belong on the toolbar; mobile font controls lead the Options panel. Keep the responsive layout in CSS so server and first-client markup match.
+- `tests/compiler-chrome.test.ts`, `tests/platform.test.ts`, `scripts/test-platform.mjs`: add SSR regression coverage and the automatic JSX transform required to render these React components. Retain all existing tests.
+
+No routes, runtime execution code, SEO metadata, H1 text, structured data, lessons or FAQ sections changed.
+
+Validation: typecheck, 344 tests and production build passed. Closed menu and font placement verified in generated HTML; protected SEO unchanged on 368 pages. Browser verification remains blocked by the preview infrastructure.

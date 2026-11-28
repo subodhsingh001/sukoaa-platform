@@ -117,3 +117,70 @@
 .pl .lab-seo h2{font-size:clamp(20px,2.2vw,26px);margin:0 0 10px}.pl .lab-seo h3{font-size:16px;margin:18px 0 8px}
 .pl .lab-seo p{font-size:15px;margin:0 0 12px;max-width:760px}.pl .lab-seo ul{margin:0 0 14px;padding-left:20px;color:#52665a;line-height:1.8;font-size:15px}
 .pl .lab-seo .product-questions{margin-top:18px;display:block;padding:0}
+
+/* Use the same selector, options and primary action as the other compilers. */
+.lab-ide.lab-ide{margin:12px 0 16px;border:1px solid #d8dfe3;border-radius:7px;box-shadow:none;overflow:visible}
+.lab-ide .lab-chrome.compiler-toolbar{background:#fff;flex-wrap:nowrap;padding:8px 12px;border-radius:7px 7px 0 0;border-color:#d8dfe3}
+.lab-ide .compiler-toolbar>.backend-run{min-height:44px;background:#24563c;color:#fff;border-color:#24563c;font-size:14px}
+.lab-ide .compiler-toolbar>.backend-run:hover{background:#183e2a;color:#fff}
+.lab-ide .compiler-menu-panel label{display:grid;gap:6px;color:#52616b;font-size:14px}
+.lab-ide .compiler-menu-panel button>span{display:inline}
+.lab-ide .backend-panels{height:clamp(420px,calc(100dvh - 290px),850px);min-height:0;overflow:hidden;grid-template-rows:minmax(0,1fr)}
+.lab-ide .backend-source,.lab-ide .backend-output{min-height:0;overflow:hidden}
+.lab-ide .backend-output{overflow:auto;overscroll-behavior:contain}
+.lab-ide .studio-monaco-wrap{min-height:0}
+.lab-ide .backend-status{min-height:32px;line-height:1.5;padding:5px 12px;border-radius:0 0 7px 7px}
+.lab-ide .lab-files button{min-height:44px}
+.compiler-lab-page .lab-intro{margin:4px 0 8px;gap:12px}
+.compiler-lab-page .product-crumbs{margin:0 0 12px}
+.marketing-site .product-main:has(>.compiler-lab-page){padding-top:16px}
+.lab-ide.backend-full{margin:0;border-radius:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.lab-ide.backend-full .backend-panels{height:0;min-height:0;flex:1}
+@media(max-width:1100px){
+ .lab-ide .backend-panels{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--backend-share,55%)) 10px minmax(0,1fr);height:clamp(440px,calc(100dvh - 290px),850px)}
+ .lab-ide.backend-full .backend-panels{height:0;flex:1;min-height:0}
+ .lab-ide .backend-source,.lab-ide .backend-output{min-height:0}
+}
+@media(max-width:900px){
+ .lab-ide .lab-chrome.compiler-toolbar{padding:8px;gap:6px}
+ .compiler-lab-page .lab-intro{display:block}
+ .compiler-lab-page .lab-intro>a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px}
+ .compiler-lab-page .lab-intro h1{font-size:24px!important}
+ .compiler-lab-page .lab-intro p{font-size:14px!important}
+ .lab-ide .backend-status{font-size:12px}
+ .lab-ide .backend-status strong,.lab-ide .lab-autosave{display:none}
+ .lab-ide .lab-files button{padding:6px 10px;font-size:12px}
+ .lab-ide .backend-output iframe.lab-preview{min-height:0}
+ .lab-ide .backend-output-tabs{min-height:40px;padding:0 6px;flex-wrap:nowrap;overflow-x:auto}
+ .lab-ide .backend-output-tabs button{white-space:nowrap;flex-shrink:0;min-height:44px;padding-inline:10px;font-size:12px}
+}
+
+/* Compact lab navigation; the original H1 remains in the documentation below. */
+.compiler-lab-page.compiler-lab-page{padding-top:0}
+.compiler-lab-page .lab-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:4px;flex-wrap:wrap}
+.compiler-lab-page .lab-navigation>.product-crumbs{margin:0;font-size:13px}
+.compiler-lab-page .lab-practice-link{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:1px solid #d8dfe3;border-radius:7px;background:#fff;font-size:13px;white-space:nowrap;text-decoration:none}
+.marketing-site .product-main:has(>.compiler-lab-page){max-width:none;padding:8px 12px}
+.lab-ide .backend-panels{height:max(420px,calc(100dvh - 232px));min-height:0}
+.lab-ide .backend-source[hidden]{display:none}
+.lab-ide .lab-filebar{display:flex;align-items:stretch;min-width:0;min-height:44px;flex-shrink:0;background:#16241d;border-bottom:1px solid #2a4034}
+.lab-ide .lab-filebar>.lab-files{flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;padding:0;border:0;scrollbar-width:thin}
+.lab-ide .lab-filebar .lab-files>button{flex:0 0 auto;min-width:44px;max-width:min(240px,70vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 12px;font-size:13px}
+.lab-ide .lab-file-actions{display:flex;align-items:center;gap:0;flex:0 0 auto}
+.lab-ide .lab-file-actions>button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;border:0;background:transparent;color:#c4d4c9}
+.lab-ide .lab-file-actions>button:hover{background:#263c31}
+.lab-ide .backend-output-tabs>.compiler-panel-expand{margin-left:auto;flex:0 0 44px;min-width:44px;padding:0}
+.lab-ide .compiler-toolbar>.compiler-fullscreen{color:#24563c;min-height:44px;min-width:44px;background:#fff;padding:0}
+@media(max-width:1100px){
+ .lab-ide .backend-panels{height:max(420px,calc(100dvh - 232px));grid-template-rows:minmax(0,var(--backend-share,65%)) 10px minmax(0,1fr)}
+ .lab-ide .backend-panels.lab-layout-code,.lab-ide .backend-panels.lab-layout-output{grid-template-rows:minmax(0,1fr)}
+ .lab-ide.backend-full .backend-panels{height:0;min-height:0;flex:1}
+}
+@media(max-width:760px){
+ .compiler-lab-page .lab-navigation>.product-crumbs{display:none}
+ .compiler-lab-page .lab-practice-link{margin-left:auto}
+ .lab-ide .backend-panels{height:max(420px,calc(100dvh - 212px))}
+ .lab-ide .backend-output-tabs{overflow-x:auto}
+ .lab-ide .backend-output-tabs>.compiler-panel-expand{position:sticky;right:0;background:#f1f5ec;z-index:2}
+ .lab-ide .lab-file-actions>.compiler-panel-expand{min-width:44px;width:44px;flex-basis:44px}
+}

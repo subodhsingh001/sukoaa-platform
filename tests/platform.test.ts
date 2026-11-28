@@ -94,3 +94,5 @@ import './token-wording.test';
 import './interview.test';
 
 import './regex.test';
+
+import './compiler-chrome.test';
