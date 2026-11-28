@@ -507,3 +507,15 @@ Validation: Node 24.22.3; typecheck, all 342 tests (339 existing + 3 new, zero f
 - Add two server-rendering regression tests for stable closed markup, linked ARIA IDs, absence of native disclosure state, and font-control placement. Enable the automatic JSX transform in the existing Node test bundler so it can render the React components using the application's JSX model. No existing test or assertion is removed or weakened.
 
 Validation: Node 24.22.3; typecheck, all 344 tests (342 existing plus two SSR regressions, zero failures/skips), and production build passed. Generated workspace/lab HTML has a closed button-controlled Options panel, desktop font controls outside the menu and mobile font controls first inside. Protected SEO fields remain unchanged on 368 pages. Actual browser hydration and responsive visual checks remain unverified because the managed Next.js preview cannot launch. No hydration-warning suppression was added. Source update only, not deployed.
+
+
+## Optional GA4 analytics — 29 November 2026
+
+- Connected the confirmed Sukoaa Website measurement ID `G-KS9TT47WR7` through one root analytics component; no new dependency or server secret.
+- The Google script is blocked until explicit acceptance, and restricted to the production Sukoaa hostnames outside embedded frames. Equal-choice controls allow acceptance or refusal; the Privacy page reopens the controls. Preferences last 180 days; withdrawal disables the tag and clears site analytics cookies without reloading unsaved editors.
+- Count known public-page navigation and compiler Run attempts across the quick workspace, Studio and labs, including editor keyboard shortcuts. Do not treat attempts as completed or successful runs.
+- Allowlist page routes and tool/framework labels. Strip arbitrary URL queries, share fragments, project IDs and external referrer paths. Do not collect source, input/output, filenames, account identifiers or project names. Account, admin, API and unrecognised paths are excluded. Google advertising signals and advertising consent are off.
+- Updated the existing privacy notice and README. The operator must turn Enhanced measurement OFF in this web stream before deployment because Sukoaa sends manual page views. Do not install a second GA/GTM snippet.
+- Validation: typecheck, 351 tests (including seven analytics privacy/measurement tests), and production build pass. Analytics remains off on localhost and Vercel preview hostnames.
+- Generated markup contains no Google script before consent on five representative pages. Protected SEO fields remain unchanged across 368 generated pages.
+- Not deployed from this workspace. Real browser delivery to Google, consent withdrawal network behaviour and Realtime events still require verification on the deployed site. The managed browser preview remains unavailable for this Next.js project. No ranking or visitor-growth outcome is inferred from installing analytics.

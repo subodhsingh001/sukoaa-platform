@@ -130,3 +130,37 @@ The token counter now includes an optional Gemini rewrite action in local develo
 ## Interview preparation (v0.25.0)
 
 Open Learn → Interview preparation or `/interview-prep`. The release includes 100 complete questions: 50 GenAI and 50 Frontend, with topic and release filters and 12 copyable code examples, experience levels, screenshot-based GenAI rounds, timed self-guided mocks, local answers and reviews, backups and a project-defence worksheet. No AI call or database setup is needed. See [INTERVIEW-PREP-v0.25.0.txt](INTERVIEW-PREP-v0.25.0.txt) for coverage, public interview-guidance sources and setup.
+
+
+## Optional website analytics (GA4)
+
+The production website uses the public measurement ID `G-KS9TT47WR7`.
+`GOOGLE_ANALYTICS_ID` can override it at build time; setting it to `off` disables this integration.
+No extra npm package or API secret is required. Localhost, Vercel preview domains and embedded frames do not collect analytics.
+
+Before deploying, open the **Sukoaa Website** web stream in Google Analytics and
+turn **Enhanced measurement OFF**. This app sends its own sanitised `page_view`
+events on Next.js navigation. Automatic history measurement would otherwise
+count visits twice and automatic form/search events could collect unwanted text.
+Do not paste a second Google tag or Tag Manager snippet into the layout.
+
+The optional analytics notice offers Allow analytics and No thanks. The Google
+script loads only after acceptance. Change or withdraw the choice on
+`/privacy#analytics`; choices expire after 180 days. Analytics observes known
+public routes and compiler Run attempts (`compiler_run`, with `surface` and
+`tool` labels). Run attempts are not success metrics. Source code, input, output,
+filenames, project names, arbitrary query strings and share-link fragments are
+excluded from these events. Account, admin and API routes are excluded. The
+`language` and `framework` parameters use fixed allowlists. Advertising consent
+is denied and advertising signals are disabled. This setup is not a certified CMP.
+
+To verify after deployment, use Chrome with tracking protection/ad blocking
+turned off for this test, open `https://www.sukoaa.com`, and choose Allow analytics.
+Navigate to a second page and run an example. In the matching Sukoaa property's
+Realtime report, look for `page_view` and `compiler_run`. Standard reports can
+lag behind Realtime. No data is backfilled for visits before installation or
+for visitors who decline. In browser Network tools, confirm there are no Google
+Analytics requests before acceptance, one `page_view` per navigation, sanitised
+page URLs, and no further collection after withdrawal. End-to-end collection
+must be verified on the deployed site; automated source tests do not prove
+that Google received events.

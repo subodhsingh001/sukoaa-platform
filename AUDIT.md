@@ -1852,3 +1852,15 @@ Verification: typecheck, 342 tests and production build passed. Protected SEO ou
 No routes, runtime execution code, SEO metadata, H1 text, structured data, lessons or FAQ sections changed.
 
 Validation: typecheck, 344 tests and production build passed. Closed menu and font placement verified in generated HTML; protected SEO unchanged on 368 pages. Browser verification remains blocked by the preview infrastructure.
+
+
+## Optional GA4 analytics — 29 November 2026
+
+- Connected the confirmed Sukoaa Website measurement ID `G-KS9TT47WR7` through one root analytics component; no new dependency or server secret.
+- The Google script is blocked until explicit acceptance, and restricted to the production Sukoaa hostnames outside embedded frames. Equal-choice controls allow acceptance or refusal; the Privacy page reopens the controls. Preferences last 180 days; withdrawal disables the tag and clears site analytics cookies without reloading unsaved editors.
+- Count known public-page navigation and compiler Run attempts across the quick workspace, Studio and labs, including editor keyboard shortcuts. Do not treat attempts as completed or successful runs.
+- Allowlist page routes and tool/framework labels. Strip arbitrary URL queries, share fragments, project IDs and external referrer paths. Do not collect source, input/output, filenames, account identifiers or project names. Account, admin, API and unrecognised paths are excluded. Google advertising signals and advertising consent are off.
+- Updated the existing privacy notice and README. The operator must turn Enhanced measurement OFF in this web stream before deployment because Sukoaa sends manual page views. Do not install a second GA/GTM snippet.
+- Validation: typecheck, 351 tests (including seven analytics privacy/measurement tests), and production build pass. Analytics remains off on localhost and Vercel preview hostnames.
+- Generated markup contains no Google script before consent on five representative pages. Protected SEO fields remain unchanged across 368 generated pages.
+- Not deployed from this workspace. Real browser delivery to Google, consent withdrawal network behaviour and Realtime events still require verification on the deployed site. The managed browser preview remains unavailable for this Next.js project. No ranking or visitor-growth outcome is inferred from installing analytics.

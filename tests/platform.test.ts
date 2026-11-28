@@ -96,3 +96,5 @@ import './interview.test';
 import './regex.test';
 
 import './compiler-chrome.test';
+
+import './analytics.test';
