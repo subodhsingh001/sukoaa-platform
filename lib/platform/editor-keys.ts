@@ -1,3 +1,4 @@
+import {pythonEnterEdit} from './python-indent';
 /** Textarea edits use UTF-16 offsets, just like selectionStart/selectionEnd. */
 export function editorKeyEdit(source:string,start:number,end:number,key:string,language='javascript',shift=false){
  const pairs:Record<string,string>={'(':')','[':']','{':'}','"':'"',"'":"'",'`':'`'};
@@ -10,13 +11,16 @@ export function editorKeyEdit(source:string,start:number,end:number,key:string,l
    const prefix=before.slice(0,-3),loop=language==='python'?'for i in range(10):\n'+indent+unit:'for (let i = 0; i < 10; i++) {\n'+indent+unit;
    return result(prefix+loop+(language==='python'?'':'\n'+indent+'}')+after,prefix.length+loop.length);
   }
-  return result(before+unit+selected+after,start+unit.length,end+unit.length);
+  const padding=language==='python'&&start===end?' '.repeat(4-line.length%4):unit;
+  return result(before+padding+selected+after,start+padding.length,end+padding.length);
  }
  if(key==='Enter'){
+  if(language==='python')return pythonEnterEdit(source,start,end);
   const opening=/[({[]$/.test(before)||(language==='python'&&/:$/.test(before));
   const extra=opening?unit:'';const paired=opening&&!!after&&pairs[before.at(-1)!]===after[0];
   return result(before+'\n'+indent+extra+(paired?'\n'+indent:'')+after,start+1+indent.length+extra.length);
  }
+ if(key==='Backspace'&&language==='python'&&start===end&&/^ +$/.test(line)){const count=line.length%4||4;return result(before.slice(0,-count)+after,start-count);}
  if(key==='Backspace'&&start===end&&start>0&&!!after&&pairs[before.at(-1)!]===after[0])return result(before.slice(0,-1)+after.slice(1),start-1);
  if(start===end&&')]}\'"`'.includes(key)&&after[0]===key&&before.at(-1)!=='\\')return result(source,start+1);
  if(pairs[key]){

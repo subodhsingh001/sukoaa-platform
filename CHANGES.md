@@ -519,3 +519,13 @@ Validation: Node 24.22.3; typecheck, all 344 tests (342 existing plus two SSR re
 - Validation: typecheck, 351 tests (including seven analytics privacy/measurement tests), and production build pass. Analytics remains off on localhost and Vercel preview hostnames.
 - Generated markup contains no Google script before consent on five representative pages. Protected SEO fields remain unchanged across 368 generated pages.
 - Not deployed from this workspace. Real browser delivery to Google, consent withdrawal network behaviour and Realtime events still require verification on the deployed site. The managed browser preview remains unavailable for this Next.js project. No ranking or visitor-growth outcome is inferred from installing analytics.
+
+
+## Python editor indentation and language switching — 29 November 2026
+
+- A quick-editor language change now creates a fresh Monaco model and disposes the previous one. In the installed Monaco adapter, asynchronous JavaScript diagnostics check disposal, but not the model's current language, before writing markers. Reusing a model could therefore leave JavaScript error underlines on valid Python after a switch. Genuine validation and runtime markers remain enabled.
+- Both quick and project editors use four spaces for Python, with indentation detection disabled so pasted text does not silently change the tab width. Other languages retain their existing two-space setting.
+- Python Enter uses shared lexical handling in Monaco and the textarea fallback: indent block headers, retain bracket-continuation indentation, step back after terminal statements, and ignore punctuation in strings/comments. Tab and Backspace in the fallback follow four-space stops. Monaco Enter changes only the selection, preserving surrounding editor state and undo.
+- This is typing assistance, not an automatic repair of ambiguously indented pasted programs. Existing source text is not reformatted on load or save.
+- Validation: typecheck, 358 tests (including language-model disposal and Python indentation regressions) and production build pass. Earlier analytics and SEO changes are retained.
+- Browser interaction and the exact marker source in the supplied screenshot are not confirmed in this environment; the known language-switching race is fixed. The managed Next.js preview remains unavailable. Apply the patch and verify JavaScript → Python → JavaScript, a Python block with a comment after its colon, and a genuine Python syntax error after Run.
