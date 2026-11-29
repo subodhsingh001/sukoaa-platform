@@ -4,7 +4,7 @@
 .compiler-toolbar .compiler-menu{position:relative;margin:0 0 0 auto;flex:0 0 auto;color:#1f2933;font-size:14px}
 .compiler-menu-trigger{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;list-style:none;border:1px solid #d8dfe3;border-radius:7px;background:#fff;cursor:pointer;white-space:nowrap}
 .compiler-menu-trigger:hover,.compiler-menu-trigger[aria-expanded=true]{background:#f1f5f3;border-color:#9fafaa}
-.compiler-toolbar .compiler-menu-panel{position:absolute;top:calc(100% + 8px);right:0;width:360px;max-width:calc(100vw - 24px);max-height:min(calc(100dvh - 148px),640px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #d8dfe3;border-radius:8px;background:#fff;box-shadow:0 6px 20px #132f241a;color:#1f2933;font-size:14px;text-align:left;z-index:100}
+.compiler-toolbar .compiler-menu-panel{position:absolute;top:calc(100% + 8px);right:0;width:360px;max-width:calc(100vw - 24px);max-height:min(calc(100dvh - 148px),640px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;align-items:stretch;gap:12px;padding:16px;border:1px solid #d8dfe3;border-radius:8px;background:#fff;box-shadow:0 6px 20px #132f241a;color:#1f2933;font-size:14px;text-align:left;z-index:100}
 .compiler-menu-panel[hidden]{display:none}
 .compiler-menu-panel>label,.compiler-menu-panel .compiler-option-field{display:grid;gap:6px;font-size:14px;color:#52616b}
 .compiler-toolbar .compiler-menu-panel :is(button,select,input:not([type=checkbox]):not([type=range])){min-height:44px;margin:0;padding:9px 12px;font-size:16px;border:1px solid #d8dfe3;border-radius:6px;background:#fff;color:#1f2933;max-width:100%}
@@ -68,3 +68,21 @@
 @media(max-width:900px){.compiler-toolbar.compiler-toolbar>.compiler-font-desktop{display:none}}
 .compiler-toolbar.compiler-toolbar .compiler-menu-trigger{min-height:44px;min-width:44px}
 .compiler-toolbar .compiler-menu-trigger>span{display:inline}
+
+/* A scrollable menu must grow its rows naturally, without shrinking action groups. */
+.compiler-toolbar .compiler-menu-panel>*{min-width:0;max-width:100%;flex-shrink:0}
+.compiler-toolbar .compiler-menu-panel>button{width:100%}
+.compiler-toolbar .compiler-menu-panel .workspace-view-controls{display:flex;align-items:flex-start;justify-content:flex-start;flex-wrap:wrap;gap:8px;min-height:44px;height:auto;margin:0;padding:0;border:0;background:none}
+.compiler-toolbar .compiler-menu-panel .stdin-box{display:grid;gap:8px;min-height:0;height:auto;margin:0;padding:0;background:none;letter-spacing:0;white-space:normal}
+.compiler-toolbar .compiler-menu-panel .stdin-help{margin:0;font-size:14px;line-height:1.6}
+.compiler-toolbar .compiler-menu-panel textarea{display:block;width:100%;min-width:0;min-height:88px;margin:0;padding:10px;border:1px solid #d8dfe3;border-radius:6px;background:#fff;color:#1f2933;font:15px/1.6 Consolas,monospace;resize:vertical}
+.compiler-toolbar .compiler-menu-panel .python-api-controls{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;margin:0;padding:12px 0;border-top:1px solid #d8dfe3;background:none}
+.compiler-toolbar .compiler-menu-panel .python-api-controls label{display:flex;align-items:flex-start;justify-content:flex-start;gap:10px;line-height:1.6;white-space:normal}
+.compiler-toolbar .compiler-menu-panel input[type=checkbox]{width:18px;height:18px;min-width:18px;min-height:18px;margin:3px 0 0;flex:0 0 auto;accent-color:#24563c}
+.compiler-toolbar .compiler-menu-panel .compiler-project-actions,.compiler-toolbar .compiler-menu-panel .save-action{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px;height:auto;min-height:44px;margin:0}
+.compiler-toolbar .compiler-menu-panel .save-action>button{flex:0 1 auto}
+.compiler-toolbar .compiler-menu-panel .compiler-runtime-info{height:auto;min-height:44px;margin:0}
+
+/* The quick-workspace toolbox is intentionally absent on phones and in focus view. */
+.workspace-wide.workspace-focus .compiler-menu-panel .compiler-toolbox-control{display:none}
+@media(max-width:900px){.workspace-wide .compiler-menu-panel .compiler-toolbox-control{display:none}}

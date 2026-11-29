@@ -1,8 +1,10 @@
 'use client';
 
-import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
+import {useId, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
 import {Maximize2, Minimize2, Settings2} from 'lucide-react';
 import {EditorFontControl} from '@/components/EditorFontControl';
+import {useDropdownDismiss} from '@/hooks/useDropdownDismiss';
+import {dropdownPosition} from '@/lib/ui/dropdown-position';
 import './compiler-chrome.css';
 
 type FontControlProps={fontSize:number;onFontChange:(size:number)=>void};
@@ -16,28 +18,31 @@ export function CompilerMenu({children,fontSize,onFontChange}: FontControlProps 
   const [open,setOpen]=useState(false);
   const root=useRef<HTMLDivElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
+  const panel=useRef<HTMLDivElement>(null);
+  const [placement,setPlacement]=useState<ReturnType<typeof dropdownPosition>>();
   const panelId=useId();
-  useEffect(()=>{
-    function closeOutside(event:PointerEvent) {
-      if(root.current&&!root.current.contains(event.target as Node))setOpen(false);
+  useDropdownDismiss(open,root,trigger,()=>setOpen(false));
+  useLayoutEffect(()=>{
+    if(!open||!panel.current||!trigger.current)return;
+    const menu=panel.current,button=trigger.current,doc=menu.ownerDocument,win=doc.defaultView!;
+    function position(){
+      const view=win.visualViewport,rect=button.getBoundingClientRect();
+      const viewport={width:view?.width||doc.documentElement.clientWidth,height:view?.height||win.innerHeight,top:view?.offsetTop||0,left:view?.offsetLeft||0};
+      if(rect.bottom<viewport.top||rect.top>viewport.top+viewport.height){setOpen(false);return;}
+      const next=dropdownPosition(rect,menu.scrollHeight+2,viewport);
+      setPlacement(old=>old&&Object.keys(next).every(key=>old[key as keyof typeof next]===next[key as keyof typeof next])?old:next);
     }
-    function escape(event:KeyboardEvent) {
-      if(event.key!=='Escape'||!open)return;
-      event.preventDefault();
-      setOpen(false);
-      trigger.current?.focus();
-    }
-    document.addEventListener('pointerdown',closeOutside);
-    document.addEventListener('keydown',escape);
-    return()=>{document.removeEventListener('pointerdown',closeOutside);document.removeEventListener('keydown',escape)};
+    position();const observer=new ResizeObserver(position);observer.observe(menu);
+    win.addEventListener('resize',position);doc.addEventListener('scroll',position,true);win.visualViewport?.addEventListener('resize',position);win.visualViewport?.addEventListener('scroll',position);
+    return()=>{observer.disconnect();win.removeEventListener('resize',position);doc.removeEventListener('scroll',position,true);win.visualViewport?.removeEventListener('resize',position);win.visualViewport?.removeEventListener('scroll',position);};
   },[open]);
   return <div ref={root} className="compiler-menu" onClick={event=>{
-    if(event.target instanceof Element&&event.target.closest('[data-compiler-menu-close]'))setOpen(false);
+    if(event.target instanceof Element&&event.target.closest('[data-compiler-menu-close]')){setOpen(false);trigger.current?.focus();}
   }}>
     <button ref={trigger} type="button" className="compiler-menu-trigger" aria-expanded={open} aria-controls={panelId} onClick={()=>setOpen(value=>!value)}>
       <Settings2 size={16} aria-hidden="true"/><span>Options</span>
     </button>
-    <div id={panelId} className="compiler-menu-panel" role="group" aria-label="Compiler options" hidden={!open}>
+    <div ref={panel} id={panelId} className="compiler-menu-panel" role="group" aria-label="Compiler options" hidden={!open} style={placement?{...placement,position:'fixed',right:'auto',bottom:'auto'}:undefined}>
       <div className="compiler-font-mobile"><span>Editor text size</span><EditorFontControl fontSize={fontSize} onChange={onFontChange}/></div>
       {children}
     </div>

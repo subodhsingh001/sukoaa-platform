@@ -176,7 +176,7 @@
  .workspace-wide .quick-panels[data-layout=split]>.quick-source-panel,.workspace-wide .quick-panels[data-layout=split]>.quick-output-panel{height:auto;min-height:0}
  .workspace-wide .quick-panels[data-layout=code] .quick-source-panel,.workspace-wide .quick-panels[data-layout=output] .quick-output-panel{height:auto;min-height:0}
  .workspace-wide .quick-panels:not([data-layout=split]){grid-template-rows:minmax(0,1fr)}
- .workspace-wide .compiler-menu-panel .toolbox-toggle{display:none!important}
+ .workspace-wide .compiler-menu-panel .toolbox-toggle{display:inline-flex}
  .workspace-wide .editor-file{padding:6px 10px;min-height:40px;font-size:12px;gap:6px}
  .workspace-wide .editor-file-actions{gap:8px}
  .workspace-wide .workspace-fold-menu>summary{font-size:0}

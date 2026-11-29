@@ -1894,3 +1894,13 @@ User-authorized scope: a simple beginner Python curriculum covering ten chapters
 Teaching boundaries are explicit: memory drawings are conceptual; stepped visuals are fixed illustrations; progress is self-reported on the device; browser files are temporary; demo networking requires opt-in and the existing allowlist; multi-file local Python, venv/pip, pandas and model SDK commands need a local environment. FastAPI lab examples use the already working ASGI project runtime. Weather tool data is fictional and labelled; structured validation does not imply factual correctness. No external API runs on lesson load, no secret-key input was added, and no website AI service was enabled.
 
 Validation evidence and the browser-preview limitation are recorded in the matching CHANGES.md entry. This delivery is source code for the existing GitHub/Vercel workflow, not a deployment claim.
+
+## Python course CSS collision resolved — 29 November 2026
+
+The previous source/type/runtime checks did not catch inherited layout rules from the legacy global CSS. Browser reproduction confirmed `display:flex` and `height:92px` on the course header. Scoped document-flow defaults repair semantic headers, navigation and references throughout the course without broad changes to the shared site stylesheet. Actual built-page browser checks now cover all 15 pages at five viewport widths, including mobile chapter-menu behavior and a working walkthrough step. See the matching CHANGES.md entry for the validation scope.
+
+## Compiler dropdown repair — 29 November 2026
+
+The reported toolbox/standard-input overlap came from vertically shrinking rows inside a constrained Options flex panel, compounded by older workspace layout rules. Menus now lay out rows intrinsically and size themselves against the trigger's actual viewport space. A common transient-menu controller handles capture-phase outside clicks, Escape, keyboard focus and iframe focus changes across the shared compiler controls and tagged native dropdowns. Regular content disclosures retain their existing behavior.
+
+The first broad browser pass found four desktop lab panels slightly below the viewport; measured placement resolved these before delivery. The final 48 compiler/viewport cases passed. CHANGES.md records the detailed validation boundaries. No FastAPI package was added to the basic Python compiler: FastAPI code belongs in the existing FastAPI ASGI playground, while the quick Python compiler remains suitable for ordinary snippets.
