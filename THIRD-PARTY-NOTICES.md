@@ -42,3 +42,7 @@ GraphQL.js 16.11.0 and yaml 2.9.1 are MIT licensed. Full license texts are inclu
 ## Portal-Ready and tokenizer (v0.22)
 
 pdf-lib 1.17.1 (MIT) builds PDFs locally; its license is in docs/licenses/pdf-lib-LICENSE.txt. gpt-tokenizer 4.1.1 (MIT) supplies the two self-hosted encoding workers; license copies are in public/runtime/tokenizers/ and docs/licenses/. No AI inference, background-removal or face-detection package was added. DOMPurify is overridden to patched 3.4.18; preserve its upstream MPL-2.0/Apache-2.0 notices in dependency distributions. The lockfile records the exact dependency tree.
+
+
+## FastAPI interactive documentation
+Swagger UI Dist 5.36.0 (Apache-2.0), from https://github.com/swagger-api/swagger-ui, is pinned in package-lock.json. Its unmodified browser bundle, CSS, LICENSE and NOTICE are copied to public/runtime/backend/swagger by scripts/prepare-api-runtimes.mjs. Keep the upstream LICENSE, NOTICE and bundled legal comments when distributing these assets. The online validator is disabled and the playground does not load Swagger from a CDN.

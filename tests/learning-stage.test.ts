@@ -1,3 +1,4 @@
+import './fastapi-project.test';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
 import {getStarter} from '../lib/learning/starters';

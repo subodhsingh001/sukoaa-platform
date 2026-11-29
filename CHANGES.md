@@ -529,3 +529,15 @@ Validation: Node 24.22.3; typecheck, all 344 tests (342 existing plus two SSR re
 - This is typing assistance, not an automatic repair of ambiguously indented pasted programs. Existing source text is not reformatted on load or save.
 - Validation: typecheck, 358 tests (including language-model disposal and Python indentation regressions) and production build pass. Earlier analytics and SEO changes are retained.
 - Browser interaction and the exact marker source in the supplied screenshot are not confirmed in this environment; the known language-switching race is fixed. The managed Next.js preview remains unavailable. Apply the patch and verify JavaScript → Python → JavaScript, a Python block with a comment after its colon, and a genuine Python syntax error after Run.
+
+
+## FastAPI projects and interactive Swagger — 29 November 2026
+
+- Added nested module/project loading, package imports, selected Python entry files and a router-based starter (main, health/products routers, schemas and temporary store). The source export includes local requirements and tests. Existing saved/shared projects are retained and starter replacement requires explicit confirmation.
+- Reuse the app and lifespan between requests so in-memory CRUD is observable. Source/entry changes close lifespan, purge project imports, remove old files and reload. Stop/reload loses runtime records; source saving is unchanged. Requests remain inside the isolated WebAssembly ASGI worker, without a public port or server.
+- Added self-hosted Swagger UI Dist 5.36.0, actual generated OpenAPI, Try it out requests and schema download. Swagger is sandboxed; the network is blocked, the online validator is off and server URLs are replaced by the local bridge. Request methods, local paths, headers and body sizes are validated. External OAuth and binary file uploads are not supported.
+- Added a folder/file menu under Options, retained mobile panel expansion and normalized Python errors to their project file paths. Genuine request, validation and Python errors remain visible.
+- Updated existing privacy, dependency notices and README. No separate delivery-note document was added. Earlier analytics, Python indentation and protected SEO metadata are retained.
+- Automated validation covers real FastAPI WASM nested imports, generated schema, CRUD persistence, 404/422/204 responses, module edits/removals, router source errors, lifespan and local data files; bridge tests cover request/response forwarding, rejected external URLs and size/header guards. Browser Swagger UI interaction remains unverified because the managed Next.js preview is unavailable. This update has not been deployed from this workspace.
+
+Validation result: Node 24.22.3 typecheck, all 367 tests and production build pass. Protected metadata, H1 text, canonicals and JSON-LD remain unchanged across 368 generated pages. Swagger dependency installation reporting is disabled with the documented root scarfSettings preference. Browser end-to-end confirmation and deployment are still pending.

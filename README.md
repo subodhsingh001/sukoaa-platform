@@ -164,3 +164,37 @@ Analytics requests before acceptance, one `page_view` per navigation, sanitised
 page URLs, and no further collection after withdrawal. End-to-end collection
 must be verified on the deployed site; automated source tests do not prove
 that Google received events.
+
+
+## FastAPI projects and Swagger
+
+The FastAPI lab supports nested Python modules, normal package imports and
+`APIRouter`. Existing saved/shared projects are retained. To try the new example,
+open `/labs/fastapi` → How to use this FastAPI compiler → Load router-based project
+starter (confirm replacement after saving/exporting your own work).
+
+`main.py` includes routers from `app/routers/`. Validation models live in
+`app/schemas.py`, and `app/store.py` contains temporary records. Use + to create
+paths such as `app/routers/users.py`; import and include that router in main.py.
+Options → Project files shows the folders. Keep main.py selected as Entry file.
+The exported project also includes requirements.txt, README.txt and local tests.
+Editing requirements.txt does not install additional browser packages.
+
+Open Swagger → Load / refresh docs. Generated OpenAPI contains the actual routes
+and Pydantic models. Expand an endpoint → Try it out → Execute. The self-hosted
+Swagger UI forwards method, path, query, JSON/text body and test headers to the
+isolated ASGI worker. The online validator, external servers and automatic
+browser cookies are blocked. External OAuth, binary uploads, a public URL and a
+production server are not provided. Download OpenAPI exports the current schema.
+
+POST/PATCH/DELETE share the same app instance and in-memory store. Changing files
+or entry reloads modules; deleted files are removed. Stop or a page reload also
+loses runtime records. Save local / Export saves source, not runtime records.
+A lifespan context starts once per app instance. Existing single-file main.py
+examples still run. PHP and Laravel request behavior is retained.
+
+After applying a source update, run npm ci, npm run typecheck, npm test and npm
+run build. Runtime preparation copies pinned Swagger UI Dist 5.36.0 and its
+LICENSE/NOTICE to public/runtime/backend/swagger; no CDN is needed. Verify the
+Swagger browser controls after deployment; automated worker and bridge tests do
+not replace a browser end-to-end check.
