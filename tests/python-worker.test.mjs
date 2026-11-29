@@ -118,3 +118,24 @@ for (const q of interviewQuestions.filter(q => q.code?.language === 'python')) {
   assert.equal(messages.at(-1).done, true);
  });
 }
+
+const pythonCourse=JSON.parse(await readFile(new URL('../lib/python-course/lessons.json',import.meta.url),'utf8'));
+const apiLesson=pythonCourse.find(x=>x.id==='apis-and-json');
+for(const example of [...apiLesson.examples,apiLesson.challenge.solution].filter(x=>x.mode==='python-http')){
+ test('Python API course: '+example.title,async()=>{
+  const requests=[];
+  const messages=await execute(example.files[0].code,'',async request=>{
+   requests.push(request);const url=new URL(request.url);assert.equal(url.origin,'https://jsonplaceholder.typicode.com');assert.equal(request.method,'GET');
+   let body;if(url.pathname==='/users/1')body={id:1,name:'Leanne Graham'};
+   else if(url.pathname==='/posts'){assert.equal(url.searchParams.get('userId'),'1');body=Array.from({length:10},(_,i)=>({id:i+1}));}
+   else{assert.equal(url.pathname,'/todos');assert.equal(url.searchParams.get('userId'),'1');body=Array.from({length:20},(_,i)=>({completed:i<11}));}
+   return {ok:true,status:200,headers:{'content-type':'application/json'},url:url.href,body:Buffer.from(JSON.stringify(body)).toString('base64')};
+  });
+  assert.equal(requests.length,1);assert.ok(!messages.some(x=>x.diagnostic),JSON.stringify(messages));assert.equal(messages.filter(x=>typeof x.line==='string').map(x=>x.line).join('\n'),example.output);
+ });
+}
+test('Python API course shows a useful failure message when network access fails',async()=>{
+ const example=apiLesson.examples.find(x=>x.mode==='python-http');
+ const messages=await execute(example.files[0].code,'',async()=>({ok:false,kind:'network',error:'Demo service unavailable'}));
+ assert.ok(!messages.some(x=>x.diagnostic),JSON.stringify(messages));assert.match(messages.filter(x=>x.line).map(x=>x.line).join('\n'),/Could not read the user:/);
+});

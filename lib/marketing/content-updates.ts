@@ -1,8 +1,10 @@
+import {pythonPaths} from '../python-course/catalog';
 import {genPaths} from '../genai/catalog';
 import {interviewPaths} from '../interview/catalog';
 
 // Content revision dates, not build/crawl dates. Update only pages that changed.
 const updates: Record<string, string> = Object.fromEntries([
+  ...pythonPaths.map(path => [path, '2026-11-29']),
   ['/pg-safe-migrate', '2026-11-25'],
   ...['/', '/about', '/privacy', '/publishing', '/downloads', '/tools',
     '/tools/token-counter', '/tools/json-studio', '/tools/text-compare',
@@ -11,6 +13,8 @@ const updates: Record<string, string> = Object.fromEntries([
     ...interviewPaths.filter(path => /^\/interview-prep\/(?:genai|frontend)\//.test(path))
   ].map(path => [path, '2026-11-24'])
 ]);
+
+updates['/'] = '2026-11-29'; // Python course discovery link added.
 
 // Search Console-led presentation updates; lesson data and URLs are unchanged.
 for (const path of ['/practice', '/practice/python', '/tools/pdf-organizer',

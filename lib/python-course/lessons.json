@@ -1,0 +1,2260 @@
+[
+  {
+    "id": "variables-and-memory",
+    "intro": "A variable is a name you attach to a value. Think of a label on a box: another label can point to that same box. Start with the examples, predict their output, then run them.",
+    "goals": [
+      "Create names for numbers, text and true/false values.",
+      "Tell changing an object apart from moving a name.",
+      "Predict what happens when two names share a list."
+    ],
+    "sections": [
+      {
+        "title": "Your first few lines",
+        "paragraphs": [
+          "Use = to give a name a value: age = 21. Read it as “age refers to 21.” Python works out the type of the object. You do not need to write int before the name.",
+          "Text uses quotes: \"Subo\". A whole number is an int; a decimal is a float; True and False are bool values. None means “no value here.” Comments start with # and are for people reading your code."
+        ],
+        "table": {
+          "headers": [
+            "Type",
+            "Tiny example",
+            "Use it for"
+          ],
+          "rows": [
+            [
+              "int",
+              "count = 3",
+              "Whole-number counts"
+            ],
+            [
+              "float",
+              "price = 12.5",
+              "Approximate decimal measurements"
+            ],
+            [
+              "str",
+              "name = \"Subo\"",
+              "Text"
+            ],
+            [
+              "bool",
+              "ready = True",
+              "Yes/no decisions"
+            ],
+            [
+              "NoneType",
+              "result = None",
+              "A missing value"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Names point to objects",
+        "paragraphs": [
+          "Assignment creates a reference. b = a does not automatically copy an object. The walkthrough below uses one shared list to make this visible. The boxes are a teaching picture, not literal addresses or the interpreter’s internal layout."
+        ],
+        "diagram": "names                  objects\na ------------------> [10]\nb ------------------/\n\na = 20 moves a:\na ------------------> [20]\nb ------------------> [10]"
+      },
+      {
+        "title": "Mutable means you can change the object",
+        "paragraphs": [
+          "A list, dict or set can change in place. An int, float, bool, str or tuple cannot change in place. Adding 1 to a number makes a new value and attaches the name to it. appending to a list changes the existing list.",
+          "A tuple cannot replace its element references, but it can refer to a mutable list. Immutable does not mean “everything reachable from this object is frozen.” A shallow list.copy() makes a new outer list; nested objects may still be shared."
+        ],
+        "diagram": "immutable number:    score --> [10]\nscore = score + 1:   score --> [11]\n\nmutable list:        a ----> [\"tea\"] <---- b\na.append(\"milk\"):   a ----> [\"tea\", \"milk\"] <---- b"
+      },
+      {
+        "title": "See these examples in Python Tutor",
+        "paragraphs": [
+          "Copy one tiny example below, open Python Tutor and choose Python. Paste the code and use Visualize Execution. Step through one line at a time. Watch the names and list boxes, then compare with Sukoaa’s walkthrough. Do not paste passwords or private code into an external visualizer."
+        ]
+      }
+    ],
+    "walkthrough": [
+      {
+        "title": "Create the list",
+        "code": "items = [\"tea\"]",
+        "diagram": "items ----> [\"tea\"]",
+        "explanation": "One name points to one list."
+      },
+      {
+        "title": "Add a second label",
+        "code": "other = items",
+        "diagram": "items ----> [\"tea\"] <---- other",
+        "explanation": "No copy was made. Both names reach the same list."
+      },
+      {
+        "title": "Change the shared object",
+        "code": "other.append(\"milk\")",
+        "diagram": "items ----> [\"tea\", \"milk\"] <---- other",
+        "explanation": "The object changes, so reading items also shows milk."
+      },
+      {
+        "title": "Rebind only other",
+        "code": "other = [\"coffee\"]",
+        "diagram": "items ----> [\"tea\", \"milk\"]\nother ----> [\"coffee\"]",
+        "explanation": "A new list is created. Only other moves."
+      }
+    ],
+    "examples": [
+      {
+        "title": "Two number labels",
+        "explanation": "b still refers to 10. Reassigning a does not move b.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "a = 10\nb = a\na = a + 1\nprint(a, b)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [
+          "Predict b before you run it."
+        ],
+        "output": "11 10"
+      },
+      {
+        "title": "Two names, one list",
+        "explanation": "Both names refer to the same list. is asks whether the object is the same.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "shopping = [\"tea\"]\nalso_shopping = shopping\nalso_shopping.append(\"milk\")\nprint(shopping)\nprint(shopping is also_shopping)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "['tea', 'milk']\nTrue"
+      },
+      {
+        "title": "Make a separate outer list",
+        "explanation": "The list contains only numbers, so a shallow copy is enough here.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "original = [1, 2]\ncopy = original.copy()\ncopy.append(3)\nprint(original)\nprint(copy)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [
+          "Use == to compare values. Do not use is to compare ordinary numbers or text."
+        ],
+        "output": "[1, 2]\n[1, 2, 3]"
+      }
+    ],
+    "mistakes": [
+      "Names are not declared permanently as one type; avoid changing the meaning of a name halfway through a program.",
+      "= assigns a value. == compares values.",
+      "Do not expect b = a to copy a mutable object."
+    ],
+    "challenge": {
+      "task": "Create scores = [10, 20]. Make an independent outer copy, add 30 to the copy, and print both lists.",
+      "hint": "Use .copy() before .append().",
+      "starter": "scores = [10, 20]\n# Make a copy and add 30.\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "Only the copied list grows.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "scores = [10, 20]\npractice_scores = scores.copy()\npractice_scores.append(30)\nprint(scores)\nprint(practice_scores)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "[10, 20]\n[10, 20, 30]"
+      }
+    },
+    "recap": [
+      "Assignment attaches a name to an object.",
+      "Rebinding a name and mutating an object are different operations.",
+      "A shared mutable object can change through either name."
+    ],
+    "references": [
+      {
+        "label": "Python assignment FAQ",
+        "href": "https://docs.python.org/3/faq/programming.html#why-did-changing-list-y-also-change-list-x"
+      },
+      {
+        "label": "Python data model",
+        "href": "https://docs.python.org/3.14/reference/datamodel.html"
+      },
+      {
+        "label": "Python Tutor",
+        "href": "https://pythontutor.com/"
+      }
+    ]
+  },
+  {
+    "id": "conditionals-and-truthiness",
+    "intro": "A conditional lets your program choose what to do. Ask one yes/no question at a time. Python checks an if/elif chain from the top and runs the first matching block.",
+    "goals": [
+      "Write an if/elif/else chain.",
+      "Indent the lines that belong together.",
+      "Recognize common empty and nonempty values."
+    ],
+    "sections": [
+      {
+        "title": "Choose one branch",
+        "paragraphs": [
+          "Write a condition after if and end the line with a colon. Put the lines for that branch underneath it, indented four spaces. elif means “otherwise, check this.” else means “none of the earlier conditions matched.”",
+          "Only one branch of a single if/elif/else chain runs. Separate if statements are independent and can each run."
+        ],
+        "diagram": "score >= 80? -- yes --> \"Great\" --> done\n      | no\nscore >= 50? -- yes --> \"Pass\"  --> done\n      | no\n      +---------------> \"Try again\" --> done"
+      },
+      {
+        "title": "Indentation is part of the meaning",
+        "paragraphs": [
+          "Use four spaces per level. Keep statements in the same block aligned. When indentation returns to the left, that block has ended. The editor can add indentation after a colon, but you still choose which block each line belongs to."
+        ],
+        "diagram": "if ready:\n    print(\"Run\")       # inside if\n    print(\"Working\")   # inside if\nprint(\"Finished\")      # outside if"
+      },
+      {
+        "title": "Truthy and falsy",
+        "paragraphs": [
+          "Python can treat values as yes/no answers. None, False, numeric zero and empty strings or containers are falsy. Most other values are truthy. bool(value) shows that interpretation.",
+          "The string \"False\" is not empty, so it is truthy. \"0\" is also nonempty text. Convert or compare user input instead of assuming text behaves like the number it contains."
+        ],
+        "table": {
+          "headers": [
+            "Value",
+            "bool(value)",
+            "Reason"
+          ],
+          "rows": [
+            [
+              "0",
+              "False",
+              "Zero number"
+            ],
+            [
+              "\"\"",
+              "False",
+              "Empty string"
+            ],
+            [
+              "[]",
+              "False",
+              "Empty list"
+            ],
+            [
+              "\"0\"",
+              "True",
+              "Nonempty string"
+            ],
+            [
+              "[0]",
+              "True",
+              "A list with one item"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Combine small questions",
+        "paragraphs": [
+          "Use and when both conditions must pass, or when either can pass, and not to reverse a truth value. Comparisons include ==, !=, <, <=, > and >=. Use is None when checking specifically for a missing value. in checks membership, such as \"tea\" in drinks."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "Grade a score",
+        "explanation": "68 fails the first question and passes the second. Python then skips else.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "score = 68\nif score >= 80:\n    print(\"Great\")\nelif score >= 50:\n    print(\"Pass\")\nelse:\n    print(\"Try again\")\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Pass"
+      },
+      {
+        "title": "Check a shopping basket",
+        "explanation": "An empty basket is falsy. Nonempty text is truthy, even when the letters spell False.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "basket = []\nif basket:\n    print(\"Ready to pay\")\nelse:\n    print(\"Add an item\")\nprint(bool(\"False\"))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Add an item\nTrue"
+      },
+      {
+        "title": "Permission needs two conditions",
+        "explanation": "Both conditions pass. Change one value and predict the next result.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "age = 20\nhas_ticket = True\nif age >= 18 and has_ticket:\n    print(\"Come in\")\nelse:\n    print(\"Check your age or ticket\")\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Come in"
+      }
+    ],
+    "mistakes": [
+      "Do not use = inside a comparison; use ==.",
+      "Put >= 80 before >= 50 when choosing grade bands.",
+      "Do not mix tabs and spaces in indentation."
+    ],
+    "challenge": {
+      "task": "Set stock = 0. Print “Available” when stock is greater than 0, “Sold out” when it equals 0, and “Invalid stock” when it is negative.",
+      "hint": "Use if stock > 0, then elif stock == 0.",
+      "starter": "stock = 0\n# Choose one stock message.\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "Try stock values 5 and -1 too.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "stock = 0\nif stock > 0:\n    print(\"Available\")\nelif stock == 0:\n    print(\"Sold out\")\nelse:\n    print(\"Invalid stock\")\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Sold out"
+      }
+    },
+    "recap": [
+      "A chain chooses the first true branch.",
+      "Indentation marks the body of a branch.",
+      "Empty and zero values are usually falsy."
+    ],
+    "references": [
+      {
+        "label": "Python if statements",
+        "href": "https://docs.python.org/3.14/tutorial/controlflow.html#if-statements"
+      },
+      {
+        "label": "Truth value testing",
+        "href": "https://docs.python.org/3.14/library/stdtypes.html#truth-value-testing"
+      }
+    ]
+  },
+  {
+    "id": "loops",
+    "intro": "A loop repeats a small block of work. A for loop takes items from a collection. A while loop repeats while a condition stays true. Trace a few turns by hand before writing a large loop.",
+    "goals": [
+      "Repeat work with for and while.",
+      "Read range(start, stop, step) without an off-by-one mistake.",
+      "Use enumerate for positions and understand break versus continue."
+    ],
+    "sections": [
+      {
+        "title": "for takes one item at a time",
+        "paragraphs": [
+          "for name in names assigns the next item to name, then runs the indented body. It stops when there are no more items. range(1, 4) produces 1, 2 and 3: its stop value is excluded. range(3) starts at 0. range(2, 7, 2) gives 2, 4, 6."
+        ],
+        "table": {
+          "headers": [
+            "Iteration",
+            "number",
+            "total before",
+            "total after total += number"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "2",
+              "2",
+              "1",
+              "3"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "6"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Get the position with enumerate",
+        "paragraphs": [
+          "Use for position, item in enumerate(items, start=1) when you want both a count and an item. The comma unpacks each pair into two names. The start argument changes the counter, not which items are visited. Plain for item in items is enough if you do not need positions."
+        ]
+      },
+      {
+        "title": "while needs a way to stop",
+        "paragraphs": [
+          "A while loop checks its condition before every turn. Make sure something changes so the condition can become false. For example, decrease remaining after each turn. An unchanging true condition can run forever."
+        ]
+      },
+      {
+        "title": "Skip a turn or leave the loop",
+        "paragraphs": [
+          "continue skips the rest of this turn and moves to the next one. break exits the nearest enclosing loop immediately. It does not end every loop or the whole program."
+        ],
+        "diagram": "next item -> skip this one? -- yes --> continue -> next item\n                 | no\n             stop here? ----- yes --> break ----> after loop\n                 | no\n              do work -------------------------> next item"
+      }
+    ],
+    "walkthrough": [
+      {
+        "title": "Before the first turn",
+        "code": "total = 0",
+        "diagram": "total: 0\nnext number: 1",
+        "explanation": "Nothing has been added yet."
+      },
+      {
+        "title": "Iteration 1",
+        "code": "total += 1",
+        "diagram": "before: 0\nadd:    1\nafter:  1",
+        "explanation": "The first number is added."
+      },
+      {
+        "title": "Iteration 2",
+        "code": "total += 2",
+        "diagram": "before: 1\nadd:    2\nafter:  3",
+        "explanation": "The old total is kept and increased."
+      },
+      {
+        "title": "Iteration 3",
+        "code": "total += 3",
+        "diagram": "before: 3\nadd:    3\nafter:  6",
+        "explanation": "range(1, 4) has no more items. The loop ends."
+      }
+    ],
+    "examples": [
+      {
+        "title": "Add three numbers",
+        "explanation": "Start at zero and add 1, then 2, then 3. += adds and assigns back to total.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "total = 0\nfor number in range(1, 4):\n    total += number\nprint(total)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "6"
+      },
+      {
+        "title": "Number a menu with enumerate",
+        "explanation": "This is clearer than creating a separate counter and updating it yourself.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "drinks = [\"tea\", \"coffee\", \"water\"]\nfor position, drink in enumerate(drinks, start=1):\n    print(position, drink)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "1 tea\n2 coffee\n3 water"
+      },
+      {
+        "title": "Countdown with while",
+        "explanation": "remaining changes on every turn, so the loop eventually stops.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "remaining = 3\nwhile remaining > 0:\n    print(remaining)\n    remaining -= 1\nprint(\"Go\")\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "3\n2\n1\nGo"
+      },
+      {
+        "title": "Compare skip and stop",
+        "explanation": "2 is skipped. At 5 the loop ends, so neither 5 nor 6 is printed.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "for number in range(1, 7):\n    if number == 2:\n        continue\n    if number == 5:\n        break\n    print(number)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "1\n3\n4"
+      }
+    ],
+    "mistakes": [
+      "Do not include the stop value when predicting range output.",
+      "In a while loop, update the counter even on paths that use continue.",
+      "Avoid adding or removing list items while looping over that same list; build a new list instead."
+    ],
+    "challenge": {
+      "task": "Print the total of even numbers from 1 through 10. Expected total: 30.",
+      "hint": "Loop over range(1, 11), and test number % 2 == 0. % gives the remainder.",
+      "starter": "total = 0\n# Add only even numbers from 1 through 10.\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "The included numbers are 2, 4, 6, 8 and 10.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "total = 0\nfor number in range(1, 11):\n    if number % 2 == 0:\n        total += number\nprint(total)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "30"
+      }
+    },
+    "recap": [
+      "for visits items; while checks a condition.",
+      "enumerate gives a counter together with each item.",
+      "continue skips; break exits."
+    ],
+    "references": [
+      {
+        "label": "Python loops and range",
+        "href": "https://docs.python.org/3.14/tutorial/controlflow.html"
+      },
+      {
+        "label": "enumerate reference",
+        "href": "https://docs.python.org/3.14/library/functions.html#enumerate"
+      }
+    ]
+  },
+  {
+    "id": "data-structures",
+    "intro": "Collections keep related values together. Choose a list for an ordered sequence you will edit, a tuple for a fixed sequence of references, a dict for named lookups, or a set for unique values.",
+    "goals": [
+      "Pick a container for a practical task.",
+      "Read a list index and a dictionary key.",
+      "Change containers without confusing methods that return None."
+    ],
+    "sections": [
+      {
+        "title": "Four ways to organize values",
+        "paragraphs": [
+          "Lists and tuples use zero-based positions: the first item is index 0. A dictionary maps a unique key to a value. A set holds distinct hashable values; it does not offer positional indexes.",
+          "Dictionary iteration keeps insertion order. Set iteration order is not a reliable presentation order. sorted(a_set) gives a reproducible list for display."
+        ],
+        "diagram": "list / tuple:   index      0        1\n                         [\"tea\", \"milk\"]\ndict:           key \"name\" ----> \"Subo\"\n                key \"age\"  ----> 21\nset:            unique members {\"tea\", \"milk\"}\n                repeated \"tea\" is stored once\n\nConceptual view; not Python's physical storage layout.",
+        "table": {
+          "headers": [
+            "Container",
+            "Literal",
+            "Change in place?",
+            "A good use"
+          ],
+          "rows": [
+            [
+              "list",
+              "[\"tea\", \"milk\"]",
+              "Yes",
+              "Shopping items"
+            ],
+            [
+              "tuple",
+              "(10, 20)",
+              "No element replacement",
+              "A coordinate pair"
+            ],
+            [
+              "dict",
+              "{\"name\": \"Subo\"}",
+              "Yes",
+              "A user record"
+            ],
+            [
+              "set",
+              "{\"tea\", \"milk\"}",
+              "Yes",
+              "Unique tags"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Everyday operations",
+        "paragraphs": [
+          "Read items[0], use items[-1] for the last item, and items[1:3] for a slice (positions 1 and 2). append adds one item; extend adds items from an iterable; pop removes and returns an item. len reports size.",
+          "For dicts, record[\"name\"] requires the key to exist. record.get(\"name\", \"Guest\") supplies a fallback only when the key is missing. for key, value in record.items() visits pairs. in checks dictionary keys, not values."
+        ]
+      },
+      {
+        "title": "Small details that prevent bugs",
+        "paragraphs": [
+          "{} is an empty dict. Use set() for an empty set. A one-item tuple needs a comma: (\"tea\",). Dict keys and set members must be hashable; strings and numbers work, while lists do not.",
+          "A tuple can contain a list. You cannot replace the tuple’s element, but the list itself can still change. Copying a container with .copy() is shallow, so nested lists can remain shared."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "Edit and slice a list",
+        "explanation": "append changes the list. pop changes it and gives back the removed item.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "tasks = [\"read\", \"code\"]\ntasks.append(\"test\")\nprint(tasks[0])\nprint(tasks[1:])\nfinished = tasks.pop()\nprint(finished)\nprint(tasks)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "read\n['code', 'test']\ntest\n['read', 'code']"
+      },
+      {
+        "title": "Unpack a tuple and read a dict",
+        "explanation": "Tuple unpacking assigns each position to a name. items() provides key-value pairs.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "point = (3, 4)\nx, y = point\nuser = {\"name\": \"Subo\", \"visits\": 2}\nuser[\"visits\"] += 1\nprint(x + y)\nprint(user.get(\"city\", \"Unknown\"))\nfor key, value in user.items():\n    print(key, value)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "7\nUnknown\nname Subo\nvisits 3"
+      },
+      {
+        "title": "Keep unique tags",
+        "explanation": "A set removes duplicate members. & keeps the members in both sets.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "tags = {\"python\", \"api\", \"python\"}\ntags.add(\"web\")\nprint(sorted(tags))\nprint(\"python\" in tags)\nprint(tags & {\"api\", \"data\"})\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "['api', 'python', 'web']\nTrue\n{'api'}"
+      }
+    ],
+    "mistakes": [
+      "Do not write tasks = tasks.append(\"test\"); append returns None.",
+      "Index 1 is the second item. Out-of-range indexes raise IndexError.",
+      "A missing required dictionary key raises KeyError; choose .get when a fallback is appropriate."
+    ],
+    "challenge": {
+      "task": "Count how often each word appears in [\"tea\", \"milk\", \"tea\"]. Print the counts dict.",
+      "hint": "Use counts[word] = counts.get(word, 0) + 1.",
+      "starter": "words = [\"tea\", \"milk\", \"tea\"]\ncounts = {}\n# Count each word.\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "A new word starts at zero; each occurrence adds one.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "words = [\"tea\", \"milk\", \"tea\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "{'tea': 2, 'milk': 1}"
+      }
+    },
+    "recap": [
+      "Lists and tuples use positions; dicts use keys.",
+      "Sets are useful for uniqueness and membership.",
+      "A mutating method may return None."
+    ],
+    "references": [
+      {
+        "label": "Python data structures",
+        "href": "https://docs.python.org/3.14/tutorial/datastructures.html"
+      },
+      {
+        "label": "Python built-in types",
+        "href": "https://docs.python.org/3.14/library/stdtypes.html"
+      }
+    ]
+  },
+  {
+    "id": "functions-and-scope",
+    "intro": "A function packages a useful job under a name. Give it inputs, let it do one job, and return an output. The caller can then use that output somewhere else.",
+    "goals": [
+      "Define and call a function.",
+      "Distinguish print from return.",
+      "Follow local names without reaching for global variables."
+    ],
+    "sections": [
+      {
+        "title": "A function is a small machine",
+        "paragraphs": [
+          "def starts a function definition. Parameters are the names in the definition. Arguments are the values supplied at the call. return sends a value back and ends that call. If execution reaches the end without return, the result is None."
+        ],
+        "diagram": "arguments: 10, 2\n       |\n       v\n+-----------------------+\n| add(a, b)              |\n|     return a + b       |\n+-----------------------+\n       |\n       v\nreturned value: 12"
+      },
+      {
+        "title": "print shows; return gives back",
+        "paragraphs": [
+          "print writes text to the console and itself returns None. return lets another expression receive the value. Use return for a calculation you will reuse, then print at the outside edge of your program."
+        ]
+      },
+      {
+        "title": "Local and global names",
+        "paragraphs": [
+          "A name assigned inside a function normally belongs to that call. A module-level name belongs to the module. A function can read an outer name, but assigning to a name inside makes it local unless declared global or nonlocal.",
+          "Prefer parameters and return values over changing globals. Arguments are passed by assignment: a parameter can refer to the same mutable object as the caller. Mutating that list is visible to the caller; reassigning the parameter only moves the local name.",
+          "Each active call has a frame: its current local names and execution state. Returning removes that active frame from the stack. Returned objects can remain alive through references; closures can keep access to captured values. This picture is about active calls, not a promise of immediate memory deletion."
+        ],
+        "diagram": "top:    double(n=3)     -> return 6, pop frame\n        calculate(x=3)  -> gets 6\nbottom: module          -> waits for result"
+      },
+      {
+        "title": "Use safe defaults",
+        "paragraphs": [
+          "A default such as greeting=\"Hello\" is handy. Avoid a mutable default like items=[]: Python creates it once when defining the function, so calls share it. Use items=None, then create a new list inside when needed."
+        ]
+      }
+    ],
+    "walkthrough": [
+      {
+        "title": "Call calculate",
+        "code": "calculate(3)",
+        "diagram": "[calculate: x=3]\n[module: waiting]",
+        "explanation": "Python starts a new call frame."
+      },
+      {
+        "title": "Call double inside calculate",
+        "code": "result = double(x)",
+        "diagram": "[double: n=3]\n[calculate: x=3, waiting]\n[module: waiting]",
+        "explanation": "The newest call is at the top."
+      },
+      {
+        "title": "Return from double",
+        "code": "return n * 2",
+        "diagram": "[calculate: x=3, result=6]\n[module: waiting]",
+        "explanation": "The double frame finishes. Its output goes to result."
+      },
+      {
+        "title": "Return from calculate",
+        "code": "return result + 1",
+        "diagram": "[module: receives 7]",
+        "explanation": "calculate finishes. The caller can use 7."
+      }
+    ],
+    "examples": [
+      {
+        "title": "Return a useful value",
+        "explanation": "price and quantity are parameters. 12 and 3 are arguments. answer receives the returned number.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "def total_price(price, quantity=1):\n    return price * quantity\n\nanswer = total_price(12, quantity=3)\nprint(answer)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "36"
+      },
+      {
+        "title": "Local names do not replace outer names",
+        "explanation": "The parameter name is local to greet. The module-level name is still Subo.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "name = \"Subo\"\ndef greet(name):\n    message = f\"Hello, {name}\"\n    return message\n\nprint(greet(\"Mira\"))\nprint(name)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Hello, Mira\nSubo"
+      },
+      {
+        "title": "Follow two calls",
+        "explanation": "calculate calls double, receives 6, adds 1 and returns 7.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "def double(n):\n    return n * 2\n\ndef calculate(x):\n    result = double(x)\n    return result + 1\n\nprint(calculate(3))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "7"
+      }
+    ],
+    "mistakes": [
+      "print(value) is not a replacement for return value.",
+      "Do not expect a local name to be available outside its function.",
+      "Use parameters instead of making every value global."
+    ],
+    "challenge": {
+      "task": "Write average(numbers) that returns 0 for an empty list and otherwise returns sum(numbers) / len(numbers). Print the results for [10, 20] and [].",
+      "hint": "Check if not numbers before dividing.",
+      "starter": "def average(numbers):\n    # Return an average safely.\n    pass\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "This function returns data instead of printing internally.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "def average(numbers):\n    if not numbers:\n        return 0\n    return sum(numbers) / len(numbers)\n\nprint(average([10, 20]))\nprint(average([]))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "15.0\n0"
+      }
+    },
+    "recap": [
+      "A parameter names an input; return supplies an output.",
+      "Every call has its own local names.",
+      "Prefer small functions with explicit inputs and outputs."
+    ],
+    "references": [
+      {
+        "label": "Python functions",
+        "href": "https://docs.python.org/3.14/tutorial/controlflow.html#defining-functions"
+      },
+      {
+        "label": "Python scopes",
+        "href": "https://docs.python.org/3.14/tutorial/classes.html#python-scopes-and-namespaces"
+      }
+    ]
+  },
+  {
+    "id": "errors-and-files",
+    "intro": "Programs sometimes receive bad input or cannot find a file. Handle the failures you expect, show a useful message, and let unexpected problems remain visible while you debug.",
+    "goals": [
+      "Catch a specific exception.",
+      "Explain when finally runs.",
+      "Use with open for file cleanup."
+    ],
+    "sections": [
+      {
+        "title": "An error is useful information",
+        "paragraphs": [
+          "A syntax error means Python could not parse the code. An exception means something failed while the code was running. Read the last line of a traceback for the exception type and message, then find your source line.",
+          "Put the operation that might fail inside try. except ValueError handles an invalid numeric conversion; except FileNotFoundError handles a missing file. An optional else runs when the try block succeeds. finally runs when leaving try, including most returns and raised exceptions; abruptly killing the process can prevent cleanup."
+        ],
+        "diagram": "try: operation\n   | success                 | exception\n   v                         v\nelse (if present)        matching except\n   |                         |\n   +----------> finally <----+\n                    |\n           continue or propagate error"
+      },
+      {
+        "title": "with handles the file’s cleanup",
+        "paragraphs": [
+          "with open(...) as file opens a file and provides its handle inside the indented block. On leaving that block, the file is closed even if an exception occurs. The exception still propagates unless you catch it.",
+          "Use encoding=\"utf-8\" for text. \"r\" reads an existing file. \"w\" creates or replaces a file, so it can erase old contents. \"a\" appends to the end. A relative path is relative to the current working directory, not automatically the source file’s folder."
+        ]
+      },
+      {
+        "title": "Where do these files live?",
+        "paragraphs": [
+          "In Sukoaa’s Python playground, these examples use temporary files inside the browser’s isolated runtime. They do not read your computer’s files. Treat files as disposable between runs. The write/read example below creates its own file in one run.",
+          "On a local Python installation, files written into your project folder persist until you change or delete them. Check the target path before using write mode."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "Handle invalid input text",
+        "explanation": "The conversion raises ValueError. The matching handler runs, then finally runs.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "text = \"twelve\"\ntry:\n    quantity = int(text)\nexcept ValueError:\n    print(\"Please enter a whole number\")\nelse:\n    print(quantity * 2)\nfinally:\n    print(\"Check complete\")\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Please enter a whole number\nCheck complete"
+      },
+      {
+        "title": "Write then read a small file",
+        "explanation": "Each with block closes its file. The example is self-contained in one run.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "with open(\"notes.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"Learn Python\\nTry a small example\\n\")\n\nwith open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    text = file.read()\n\nprint(text, end=\"\")\nprint(file.closed)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [
+          "This replaces notes.txt in the current working directory. Use a practice folder locally."
+        ],
+        "output": "Learn Python\nTry a small example\nTrue"
+      },
+      {
+        "title": "Read lines without keeping a large file in memory",
+        "explanation": "Iterating a text file reads it line by line. strip removes surrounding whitespace, including the line break.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "with open(\"items.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"tea\\nmilk\\n\")\n\nwith open(\"items.txt\", encoding=\"utf-8\") as file:\n    for number, line in enumerate(file, start=1):\n        print(number, line.strip())\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "1 tea\n2 milk"
+      }
+    ],
+    "mistakes": [
+      "Do not use bare except to hide every problem. Catch the types you can handle.",
+      "Opening with \"w\" replaces old contents.",
+      "Do not assume a browser sandbox file is a downloaded file on your computer."
+    ],
+    "challenge": {
+      "task": "Convert each item in [\"10\", \"bad\", \"5\"] to int. Add valid numbers, print “Skipped: bad” for the invalid item, then print the total.",
+      "hint": "Catch ValueError inside the loop so later items still run.",
+      "starter": "values = [\"10\", \"bad\", \"5\"]\ntotal = 0\n# Convert, handle bad values and add the rest.\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "Only the failing conversion is skipped.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "values = [\"10\", \"bad\", \"5\"]\ntotal = 0\nfor text in values:\n    try:\n        total += int(text)\n    except ValueError:\n        print(f\"Skipped: {text}\")\nprint(total)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Skipped: bad\n15"
+      }
+    },
+    "recap": [
+      "Handle expected failures close to the risky operation.",
+      "with closes a file on leaving its block.",
+      "Use UTF-8 explicitly and choose the file mode carefully."
+    ],
+    "references": [
+      {
+        "label": "Python exceptions",
+        "href": "https://docs.python.org/3.14/tutorial/errors.html"
+      },
+      {
+        "label": "Python reading and writing files",
+        "href": "https://docs.python.org/3.14/tutorial/inputoutput.html#reading-and-writing-files"
+      }
+    ]
+  },
+  {
+    "id": "classes-and-objects",
+    "intro": "A class describes a kind of thing. An object is one particular thing made from that class. Keep data and the operations that belong to it together, without turning every small task into a class.",
+    "goals": [
+      "Create two independent objects from one class.",
+      "Use __init__ to initialize instance data.",
+      "Read self as the current object."
+    ],
+    "sections": [
+      {
+        "title": "Blueprint and built houses",
+        "paragraphs": [
+          "A House class is a blueprint. House(\"Blue\") makes one house; House(\"Green\") makes another. They share behavior defined by the class, but each can hold its own attributes."
+        ],
+        "diagram": "class House (blueprint)\n        |                  |\n        v                  v\nhouse_a --> [color: Blue]  house_b --> [color: Green]\n             own data                  own data"
+      },
+      {
+        "title": "What __init__ and self mean",
+        "paragraphs": [
+          "After Python creates an instance, __init__ initializes it. It should not return a separate value. self is the conventional name for the instance passed as the first parameter of a method. It is not a special keyword.",
+          "When you call first.rename(\"Mira\"), Python supplies first as self. self.name refers to that specific object’s name. A method is a function accessed through an object; an attribute is a named value on it."
+        ],
+        "diagram": "first.rename(\"Mira\")\n           |\n           +--> rename(self=first, name=\"Mira\")\n                         |\n                         v\n                    [name: \"Mira\"]"
+      },
+      {
+        "title": "Use instance attributes for separate state",
+        "paragraphs": [
+          "Assign self.items = [] inside __init__ when each object needs its own list. A list assigned directly in the class body is shared through the class unless replaced on an instance. That accidental shared state surprises beginners.",
+          "Start with a function for a simple calculation. Choose a class when several operations naturally work with the same changing state, such as a cart, a timer or a reading tracker."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "Two learners, separate names",
+        "explanation": "__init__ stores a different name on each instance.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "class Learner:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        return f\"Hello, {self.name}\"\n\nfirst = Learner(\"Subo\")\nsecond = Learner(\"Mira\")\nprint(first.greet())\nprint(second.greet())\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Hello, Subo\nHello, Mira"
+      },
+      {
+        "title": "A cart owns its item list",
+        "explanation": "Each call to Cart() gets a new instance list. Adding to a does not affect b.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "class Cart:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n\n    def count(self):\n        return len(self.items)\n\na = Cart()\nb = Cart()\na.add(\"tea\")\nprint(a.items, a.count())\nprint(b.items, b.count())\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "['tea'] 1\n[] 0"
+      }
+    ],
+    "mistakes": [
+      "Remember self in instance method definitions.",
+      "Do not return a non-None value from __init__.",
+      "Avoid shared mutable class attributes when the data belongs to one object."
+    ],
+    "challenge": {
+      "task": "Mini-project: make a ReadingTracker with title and pages_read, starting at 0. add_pages(count) should add positive counts only. Add 5 pages and then -2. Print the title and total.",
+      "hint": "Store state on self. Check count > 0 before changing pages_read.",
+      "starter": "class ReadingTracker:\n    # Initialize title and pages_read; add an add_pages method.\n    pass\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "The object keeps its state between method calls in this run.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "class ReadingTracker:\n    def __init__(self, title):\n        self.title = title\n        self.pages_read = 0\n\n    def add_pages(self, count):\n        if count > 0:\n            self.pages_read += count\n\nbook = ReadingTracker(\"Python basics\")\nbook.add_pages(5)\nbook.add_pages(-2)\nprint(book.title, book.pages_read)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Python basics 5"
+      }
+    },
+    "recap": [
+      "A class defines behavior; instances hold their own state.",
+      "self refers to the instance receiving a method call.",
+      "Put per-object mutable data in __init__."
+    ],
+    "references": [
+      {
+        "label": "Python classes",
+        "href": "https://docs.python.org/3.14/tutorial/classes.html"
+      }
+    ]
+  },
+  {
+    "id": "modules-packages-and-venv",
+    "intro": "When one file becomes crowded, move related functions into their own files. A module is a Python file you can import. A package groups modules. A virtual environment keeps a project’s installed dependencies separate.",
+    "goals": [
+      "Create and import a second Python file.",
+      "Run a small package from its project root.",
+      "Install a dependency into the correct environment."
+    ],
+    "sections": [
+      {
+        "title": "A module is one Python file",
+        "paragraphs": [
+          "If helpers.py and main.py are in the same folder, from helpers import greet lets main.py call greet. The module name omits .py. Imports make code available; they do not paste text into the file. Module top-level code normally runs once on its first import in that interpreter.",
+          "Avoid naming your files json.py, requests.py or fastapi.py: they can hide the real libraries. Keep reusable definitions free of accidental print calls or input prompts at import time."
+        ],
+        "diagram": "greeting-project/\n|-- main.py       # from helpers import greet\n`-- helpers.py    # defines greet\n\nmain.py -- imports --> helpers.py"
+      },
+      {
+        "title": "A package is a group of modules",
+        "paragraphs": [
+          "Use a folder with an __init__.py file for a simple regular package. For app/formatting.py, import with from app.formatting import format_name. The examples use empty __init__.py files. Run from the folder containing main.py and app/, not from inside app/.",
+          "The standard library comes with Python, such as json and pathlib. Third-party packages, such as requests, are installed separately. pip installs packages; import loads modules into a running program."
+        ],
+        "diagram": "project/\n|-- main.py\n`-- app/\n    |-- __init__.py\n    `-- formatting.py\n\nmain.py -- imports --> app.formatting"
+      },
+      {
+        "title": "Why a virtual environment helps",
+        "paragraphs": [
+          "Project A might require one version of a library while Project B needs another. Each .venv has its own installed packages. A virtual environment is dependency isolation, not a security sandbox and not a way to change the underlying Python version.",
+          "Use Python 3.11 or newer for these local lessons. On Windows, py selects your installed Python; on macOS/Linux, use python3. The commands below call the environment’s Python directly, so you do not need to activate it or change PowerShell’s execution policy."
+        ],
+        "diagram": "+-- Project A ------------+  +-- Project B ------------+\n| .venv: library version 1 |  | .venv: library version 2 |\n| app code uses A's Python|  | app code uses B's Python|\n+-------------------------+  +-------------------------+"
+      },
+      {
+        "title": "Save dependencies, not the environment folder",
+        "paragraphs": [
+          "After installation, python -m pip freeze can record installed versions in requirements.txt. A teammate can recreate them with python -m pip install -r requirements.txt using their project’s environment. Add .venv/ and __pycache__/ to .gitignore.",
+          "These multi-file and pip examples are for a local project. Sukoaa’s quick Python compiler opens one source file; it does not create a full local virtual environment. FastAPI’s separate lab supports project files, which the backend track demonstrates."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "Two files: greeting helper",
+        "explanation": "Create both files in one empty practice folder, then run main.py from that folder.",
+        "files": [
+          {
+            "name": "helpers.py",
+            "code": "def greet(name):\n    return f\"Hello, {name}\"\n"
+          },
+          {
+            "name": "main.py",
+            "code": "from helpers import greet\n\nprint(greet(\"Subo\"))\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [],
+        "output": "Hello, Subo",
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": "py main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": "python3 main.py"
+          }
+        ]
+      },
+      {
+        "title": "A small package",
+        "explanation": "Create the app folder and all three files exactly as shown. __init__.py is intentionally empty.",
+        "files": [
+          {
+            "name": "app/__init__.py",
+            "code": ""
+          },
+          {
+            "name": "app/formatting.py",
+            "code": "def format_name(name):\n    return name.strip().upper()\n"
+          },
+          {
+            "name": "main.py",
+            "code": "from app.formatting import format_name\n\nprint(format_name(\"  Subo  \"))\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [],
+        "output": "SUBO",
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": "py main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": "python3 main.py"
+          }
+        ]
+      },
+      {
+        "title": "Install requests into your own environment",
+        "explanation": "Create main.py with this code. Run the commands from the same folder. Installing packages needs an internet connection.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import requests\n\nprint(\"requests imported\")\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [
+          "An import succeeds only when the selected interpreter can find the package. Use that same Python for pip and for running your script."
+        ],
+        "output": "requests imported",
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": "py -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install requests\n.\\.venv\\Scripts\\python.exe main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": "python3 -m venv .venv\n.venv/bin/python -m pip install requests\n.venv/bin/python main.py"
+          }
+        ]
+      }
+    ],
+    "mistakes": [
+      "ModuleNotFoundError usually means the folder, import name, interpreter or dependency is wrong.",
+      "Do not put .venv into Git or ZIP source releases.",
+      "Creating a package folder in the wrong directory does not make from app import ... work. Check the tree and current working directory."
+    ],
+    "challenge": {
+      "task": "Setup challenge: create calculator.py with add(a, b), import it from main.py, and print add(3, 4). Run from the project folder.",
+      "hint": "The filename is calculator.py; the import is from calculator import add.",
+      "starter": "Create calculator.py and main.py in the same folder.",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "Save each file separately and run main.py.",
+        "files": [
+          {
+            "name": "calculator.py",
+            "code": "def add(a, b):\n    return a + b\n"
+          },
+          {
+            "name": "main.py",
+            "code": "from calculator import add\n\nprint(add(3, 4))\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [],
+        "output": "7",
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": "py main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": "python3 main.py"
+          }
+        ]
+      }
+    },
+    "recap": [
+      "A module is a file; a package groups modules.",
+      "Run from the project root so your imports can find your package.",
+      "Use the same environment interpreter to install and run."
+    ],
+    "references": [
+      {
+        "label": "Python modules and packages",
+        "href": "https://docs.python.org/3.14/tutorial/modules.html"
+      },
+      {
+        "label": "Python virtual environments",
+        "href": "https://docs.python.org/3.14/tutorial/venv.html"
+      }
+    ]
+  },
+  {
+    "id": "pythonic-shortcuts",
+    "intro": "Python shortcuts are useful when they make the idea easier to read. First write the ordinary loop. Then shorten it only if the shorter form still tells the same clear story.",
+    "goals": [
+      "Transform or filter a collection with a comprehension.",
+      "Use a small lambda as a sort key.",
+      "Distinguish packing parameters from unpacking arguments."
+    ],
+    "sections": [
+      {
+        "title": "A comprehension builds a new collection",
+        "paragraphs": [
+          "Read [expression for item in items if condition] as “for each item, keep the ones passing the condition and calculate expression.” Leave out if when you want every item. A dictionary comprehension uses {key: value for item in items}."
+        ],
+        "diagram": "Before: 4-line loop                  After: 1-line comprehension\nsquares = []\nfor n in range(4):                   squares = [n * n for n in range(4)]\n    squared = n * n\n    squares.append(squared)\n\nBoth produce: [0, 1, 4, 9]"
+      },
+      {
+        "title": "lambda is a short unnamed function",
+        "paragraphs": [
+          "lambda item: item[\"score\"] takes an item and returns its score. It is handy for sorted(..., key=...). A lambda holds one expression, not a block of statements. Use def for anything that deserves a name, several steps or a clear error handler.",
+          "map applies a function to items; filter keeps items whose predicate is truthy. Both return iterators in Python 3: wrap with list(...) to display their results. A comprehension is often easier for beginners to read."
+        ]
+      },
+      {
+        "title": "Packing and unpacking go in opposite directions",
+        "paragraphs": [
+          "In def total(*numbers), * collects extra positional arguments into a tuple. In def describe(**details), ** collects extra keyword arguments into a dict. These parameter names are up to you; args and kwargs are conventions.",
+          "At the call site, * unpacks an iterable into positional arguments and ** unpacks a mapping into keyword arguments. Do not pass the same argument twice."
+        ],
+        "diagram": "definition: def show(*args, **kwargs)\ncall:       show(\"tea\", \"milk\", size=\"large\")\n\nargs   --> (\"tea\", \"milk\")\nkwargs --> {\"size\": \"large\"}\n\ncall-time unpacking:\nvalues = [2, 3]\nadd(*values)  ==  add(2, 3)"
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "List and dictionary comprehensions",
+        "explanation": "One expression transforms each kept item. The original collections are unchanged.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "numbers = [1, 2, 3, 4]\neven_squares = [n * n for n in numbers if n % 2 == 0]\nlengths = {word: len(word) for word in [\"tea\", \"coffee\"]}\nprint(even_squares)\nprint(lengths)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "[4, 16]\n{'tea': 3, 'coffee': 6}"
+      },
+      {
+        "title": "Sort records with lambda",
+        "explanation": "sorted returns a new list. reverse=True orders scores from high to low.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "players = [{\"name\": \"Mira\", \"score\": 9}, {\"name\": \"Subo\", \"score\": 12}]\nranked = sorted(players, key=lambda player: player[\"score\"], reverse=True)\nprint([p[\"name\"] for p in ranked])\nprint(list(map(str, [1, 2, 3])))\nprint(list(filter(lambda n: n > 1, [1, 2, 3])))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "['Subo', 'Mira']\n['1', '2', '3']\n[2, 3]"
+      },
+      {
+        "title": "Pack inputs, then unpack a list",
+        "explanation": "The same symbols pack in a definition and unpack in a call.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "def describe(*items, **details):\n    print(items)\n    print(details)\n\ndef add(a, b):\n    return a + b\n\ndescribe(\"tea\", \"milk\", size=\"large\")\nvalues = [2, 3]\nprint(add(*values))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "('tea', 'milk')\n{'size': 'large'}\n5"
+      }
+    ],
+    "mistakes": [
+      "Avoid deeply nested comprehensions; an ordinary loop can be clearer.",
+      "A lambda does not automatically run in parallel or make a program faster.",
+      "*args and **kwargs are not magic names. The * and ** determine packing."
+    ],
+    "challenge": {
+      "task": "Refactor a loop that strips and lowercases [\" Tea \", \"\", \" MILK \"] and keeps only nonempty results. Print the cleaned list.",
+      "hint": "Use word.strip() as the condition and word.strip().lower() as the expression.",
+      "starter": "words = [\" Tea \", \"\", \" MILK \"]\n# Build cleaned with one comprehension.\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "The condition removes blank strings after whitespace is stripped.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "words = [\" Tea \", \"\", \" MILK \"]\ncleaned = [word.strip().lower() for word in words if word.strip()]\nprint(cleaned)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "['tea', 'milk']"
+      }
+    },
+    "recap": [
+      "A comprehension constructs a collection.",
+      "lambda is useful for a short key function.",
+      "* and ** pack in definitions and unpack in calls."
+    ],
+    "references": [
+      {
+        "label": "Python comprehensions",
+        "href": "https://docs.python.org/3.14/tutorial/datastructures.html#list-comprehensions"
+      },
+      {
+        "label": "Python function arguments",
+        "href": "https://docs.python.org/3.14/tutorial/controlflow.html#more-on-defining-functions"
+      }
+    ]
+  },
+  {
+    "id": "apis-and-json",
+    "intro": "An API is a way for programs to ask each other for data or work. HTTP carries the request and response. JSON is a text format often used for the data. A Python dict is an in-memory object; JSON is text.",
+    "goals": [
+      "Convert a dictionary to JSON and back.",
+      "Make a GET request with a timeout and query parameters.",
+      "Check HTTP errors before using response data."
+    ],
+    "sections": [
+      {
+        "title": "Dictionary and JSON are different things",
+        "paragraphs": [
+          "json.dumps(value) serializes compatible Python data into a JSON string. json.loads(text) parses JSON text into Python values. JSON uses double-quoted keys, true/false and null; Python uses True/False and None. Do not create JSON by manually joining strings."
+        ],
+        "diagram": "Python dict          JSON string             Python dict\n{\"ok\": True} --dumps--> '{\"ok\": true}' --loads--> {\"ok\": True}"
+      },
+      {
+        "title": "A GET request asks for data",
+        "paragraphs": [
+          "requests.get(url, params={...}, timeout=5) puts query parameters in the URL. The response contains a status and body. raise_for_status() raises an HTTPError for 4xx/5xx responses. response.json() parses the response body; it does not itself prove the HTTP request succeeded.",
+          "Set a timeout so a slow connection does not wait indefinitely. In requests, timeout=5 limits connection/read waits; it is not a guaranteed total wall-clock deadline. A connection can fail, the server can return an error, or the body can be invalid JSON."
+        ],
+        "diagram": "GET: URL + query parameters\n        |\n        v\npublic API -> status + JSON body -> raise_for_status()\n                                         |\n                                         v\n                              response.json() -> dict or list"
+      },
+      {
+        "title": "Sending JSON is a separate operation",
+        "paragraphs": [
+          "When an API expects a JSON request body, local requests.post(url, json=payload, timeout=5) serializes the payload for you. A common POST path is dict -> JSON request body -> HTTP -> JSON response -> response.json(). GET requests usually use params rather than a JSON body.",
+          "The public examples here use JSONPlaceholder’s fake demonstration data. They need internet access and the service may be unavailable. A fake API’s create response does not necessarily mean data was permanently stored."
+        ]
+      },
+      {
+        "title": "Run the two public examples",
+        "paragraphs": [
+          "In Sukoaa, open the example in the Python playground, open Options and enable demo API access before pressing Run. This mode allows GET/HEAD to jsonplaceholder.typicode.com, at most five requests in one run. It does not allow arbitrary sites, POST, cookies or API keys.",
+          "Locally, install requests into your environment as shown in Chapter 8 and run main.py. No API key is needed for these two endpoints. The successful output below is a sample from the demo service; a network problem will print the error message instead."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "JSON round trip without a network",
+        "explanation": "The JSON text uses true. Parsing turns it back into Python’s True.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import json\n\nperson = {\"name\": \"Subo\", \"active\": True}\ntext = json.dumps(person)\nprint(text)\nrestored = json.loads(text)\nprint(restored[\"name\"], restored[\"active\"])\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "{\"name\": \"Subo\", \"active\": true}\nSubo True"
+      },
+      {
+        "title": "Public API 1: one user",
+        "explanation": "GET /users/1 returns one user object.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import requests\n\ntry:\n    response = requests.get(\"https://jsonplaceholder.typicode.com/users/1\", timeout=5)\n    response.raise_for_status()\n    user = response.json()\n    print(user[\"id\"], user[\"name\"])\nexcept (requests.RequestException, ValueError, KeyError) as error:\n    print(\"Could not read the user:\", error)\n"
+          }
+        ],
+        "mode": "python-http",
+        "notes": [],
+        "output": "1 Leanne Graham",
+        "outputNote": "Example success response from JSONPlaceholder; remote data and availability can change."
+      },
+      {
+        "title": "Public API 2: posts for a user",
+        "explanation": "params builds ?userId=1. The returned JSON is a list, not one dictionary.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import requests\n\ntry:\n    response = requests.get(\n        \"https://jsonplaceholder.typicode.com/posts\",\n        params={\"userId\": 1},\n        timeout=5,\n    )\n    response.raise_for_status()\n    posts = response.json()\n    print(\"Post count:\", len(posts))\n    print(\"First post ID:\", posts[0][\"id\"])\nexcept (requests.RequestException, ValueError, KeyError, IndexError) as error:\n    print(\"Could not read the posts:\", error)\n"
+          }
+        ],
+        "mode": "python-http",
+        "notes": [],
+        "output": "Post count: 10\nFirst post ID: 1",
+        "outputNote": "Example success response from JSONPlaceholder; handle an error if the service is unavailable."
+      }
+    ],
+    "mistakes": [
+      "Do not confuse json.loads(text) with json.dumps(value).",
+      "Do not skip HTTP status checks just because response.json() worked.",
+      "Never paste secret API keys into shared code or a browser playground."
+    ],
+    "challenge": {
+      "task": "Mini-app: fetch /todos?userId=1, count tasks whose completed field is True, and print “Completed: <count>”. Handle a network or JSON error.",
+      "hint": "Use params={\"userId\": 1}; sum(1 for task in todos if task[\"completed\"]) counts completed tasks.",
+      "starter": "import requests\n# Fetch the user’s todos, check status and count completed tasks.\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "This makes one allowed GET request.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import requests\n\ntry:\n    response = requests.get(\"https://jsonplaceholder.typicode.com/todos\", params={\"userId\": 1}, timeout=5)\n    response.raise_for_status()\n    todos = response.json()\n    completed = sum(1 for task in todos if task[\"completed\"])\n    print(\"Completed:\", completed)\nexcept (requests.RequestException, ValueError, KeyError, TypeError) as error:\n    print(\"Could not load tasks:\", error)\n"
+          }
+        ],
+        "mode": "python-http",
+        "notes": [],
+        "output": "Completed: 11",
+        "outputNote": "Example success output from demo data; the count can change if the service data changes."
+      }
+    },
+    "recap": [
+      "JSON is text; a dictionary is a Python object.",
+      "Check status, then parse and inspect the response.",
+      "Network examples need enabled API access and failure handling."
+    ],
+    "references": [
+      {
+        "label": "Python json module",
+        "href": "https://docs.python.org/3.14/library/json.html"
+      },
+      {
+        "label": "Requests quickstart",
+        "href": "https://requests.readthedocs.io/en/latest/user/quickstart/"
+      },
+      {
+        "label": "JSONPlaceholder API",
+        "href": "https://jsonplaceholder.typicode.com/"
+      }
+    ]
+  },
+  {
+    "id": "everyday-python",
+    "intro": "You do not need to memorize every function. Learn the job each one solves, keep a few examples nearby, and look up the details when needed. Functions use name(value); methods use object.method(...).",
+    "goals": [
+      "Reach for a built-in before writing extra bookkeeping.",
+      "Clean text and inspect collections.",
+      "Recognize returns-new, changes-in-place and iterator behavior."
+    ],
+    "sections": [
+      {
+        "title": "Start with these daily jobs",
+        "paragraphs": [
+          "A built-in such as len(items) works without importing a module. A method such as items.append(value) belongs to an object. The dot means “use this object’s operation.”"
+        ],
+        "table": {
+          "headers": [
+            "Need",
+            "Reach for",
+            "Remember"
+          ],
+          "rows": [
+            [
+              "Position and item",
+              "enumerate(items, start=1)",
+              "start changes the counter"
+            ],
+            [
+              "Pair two collections",
+              "zip(names, scores, strict=True)",
+              "strict detects unequal lengths"
+            ],
+            [
+              "Count items",
+              "len(items)",
+              "Not the highest index"
+            ],
+            [
+              "Order items",
+              "sorted(items)",
+              "Returns a new list"
+            ],
+            [
+              "Total or extremes",
+              "sum / min / max",
+              "Guard an empty min/max input"
+            ],
+            [
+              "Check conditions",
+              "any / all",
+              "all([]) is True; any([]) is False"
+            ],
+            [
+              "Clean text",
+              "strip / lower / split / join",
+              "Strings return new values"
+            ],
+            [
+              "Read dictionary pairs",
+              "record.items()",
+              "Unpack key, value"
+            ],
+            [
+              "Default for missing key",
+              "record.get(key, default)",
+              "An existing None stays None"
+            ],
+            [
+              "Repeat numbers",
+              "range(start, stop, step)",
+              "stop is excluded"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Built-ins and methods have different return behavior",
+        "paragraphs": [
+          "sorted(items) creates a new list; items.sort() changes the existing list and returns None. append, extend, insert, remove, clear and dict.update also change the object and return None. pop changes the collection and returns the removed item. String methods make new strings because strings are immutable.",
+          "zip stops at the shortest iterable by default. Use strict=True when a length mismatch is a bug; it raises ValueError during iteration. enumerate and zip return iterators: they produce items as you loop, and an already-consumed iterator does not restart."
+        ]
+      },
+      {
+        "title": "Use the right numeric tool",
+        "paragraphs": [
+          "int(\"12\") converts integer text. int(\"12.5\") fails; float(\"12.5\") handles decimal text. round uses Python’s rounding rules, including ties to even for exact halfway cases. Binary floats are approximate, so round(2.675, 2) can surprise you. For exact decimal money arithmetic, learn decimal.Decimal.",
+          "min and max raise ValueError on an empty iterable unless you provide a default. sum([]) is 0. For introspection, type(value) shows a type; isinstance(value, SomeType) also accepts subclasses. bool is a subclass of int, so isinstance(True, int) is True."
+        ]
+      },
+      {
+        "title": "Printing, input and finding help",
+        "paragraphs": [
+          "print displays values. f\"Hello, {name}\" puts values into text. input() returns a string; convert it before arithmetic. In Sukoaa, place input lines in the compiler’s input field before running. help(str.split) or the official docs explain an unfamiliar operation.",
+          "Use the examples below as a quick reference. map and filter appear in Chapter 9; pathlib, datetime and collections.Counter are useful standard-library tools to explore next, once these basics feel comfortable."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "enumerate: number a list",
+        "explanation": "No manual counter is needed.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "for number, task in enumerate([\"read\", \"code\"], start=1):\n    print(f\"{number}. {task}\")\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "1. read\n2. code"
+      },
+      {
+        "title": "zip: pair related items",
+        "explanation": "strict=True asks Python to report unequal lengths instead of silently dropping unmatched items.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "names = [\"Subo\", \"Mira\"]\nscores = [8, 9]\nfor name, score in zip(names, scores, strict=True):\n    print(name, score)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Subo 8\nMira 9"
+      },
+      {
+        "title": "len, sum, min, max and round",
+        "explanation": "Guard empty collections when computing averages. default gives min a result for an empty iterable.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "prices = [12, 8, 10]\nprint(len(prices), sum(prices))\nprint(min(prices), max(prices))\nprint(round(sum(prices) / len(prices), 2))\nprint(min([], default=0))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "3 30\n8 12\n10.0\n0"
+      },
+      {
+        "title": "sorted, sort and reversed",
+        "explanation": "sorted leaves scores alone. sort changes scores and returns None. reversed produces an iterator.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "scores = [3, 1, 2]\nordered = sorted(scores)\nprint(scores, ordered)\nprint(list(reversed(ordered)))\nresult = scores.sort()\nprint(scores, result)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "[3, 1, 2] [1, 2, 3]\n[3, 2, 1]\n[1, 2, 3] None"
+      },
+      {
+        "title": "any and all",
+        "explanation": "any means at least one passes. all means no item fails, which is also true for an empty collection.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "checks = [True, False, True]\nprint(any(checks), all(checks))\nprint(any([]), all([]))\nprint(all(n > 0 for n in [1, 2, 3]))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "True False\nFalse True\nTrue"
+      },
+      {
+        "title": "Convert and check types",
+        "explanation": "abs removes the sign. divmod returns quotient and remainder together.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "count = int(\"12\")\nprice = float(\"2.5\")\nprint(count + 1, price * 2)\nprint(str(count), bool([]))\nprint(type(count).__name__)\nprint(isinstance(count, int))\nprint(abs(-7), divmod(10, 3))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "13 5.0\n12 False\nint\nTrue\n7 (3, 1)"
+      },
+      {
+        "title": "Clean and split text",
+        "explanation": "strip removes surrounding whitespace. split makes a list; separator.join(parts) builds a string.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "raw = \"  Tea,Milk,Water  \"\ncleaned = raw.strip().lower()\nparts = cleaned.split(\",\")\nprint(parts)\nprint(\" | \".join(parts))\nprint(cleaned.replace(\"tea\", \"coffee\"))\nprint(cleaned.startswith(\"tea\"), cleaned.endswith(\"water\"))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [
+          "strip(\"abc\") removes any of those characters at the ends; it does not remove one exact prefix. Use removeprefix for that."
+        ],
+        "output": "['tea', 'milk', 'water']\ntea | milk | water\ncoffee,milk,water\nTrue True"
+      },
+      {
+        "title": "Search and format strings",
+        "explanation": "find returns -1 when missing. in is clearer for a yes/no membership question. Formatting .2f displays two decimal places.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "name = \"subo\"\nprint(name.upper(), name.capitalize())\nprint(\"py\" in \"python\")\nprint(\"python\".find(\"th\"), \"python\".find(\"z\"))\nprint(\"prefix_name\".removeprefix(\"prefix_\"))\nprint(f\"Total: {12.5:.2f}\")\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "SUBO Subo\nTrue\n2 -1\nname\nTotal: 12.50"
+      },
+      {
+        "title": "Edit a list: append, extend, insert, remove, pop",
+        "explanation": "append adds one object; extend adds each item from an iterable. remove and index raise ValueError if the value is absent.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "items = [\"tea\"]\nitems.append(\"milk\")\nitems.extend([\"bread\", \"rice\"])\nitems.insert(1, \"coffee\")\nitems.remove(\"bread\")\nlast = items.pop()\nprint(items)\nprint(last)\nprint(items.count(\"tea\"), items.index(\"milk\"))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "['tea', 'coffee', 'milk']\nrice\n1 2"
+      },
+      {
+        "title": "Dictionary get, items, keys, values and update",
+        "explanation": "keys and values provide views of the dictionary. list(...) shows their current contents.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "user = {\"name\": \"Subo\"}\nprint(user.get(\"city\", \"Unknown\"))\nuser.update({\"city\": \"Pune\"})\nprint(list(user.keys()))\nprint(list(user.values()))\nfor key, value in user.items():\n    print(key, value)\nprint(user.pop(\"city\"))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "Unknown\n['name', 'city']\n['Subo', 'Pune']\nname Subo\ncity Pune\nPune"
+      },
+      {
+        "title": "range, slicing and unpacking",
+        "explanation": "Slicing excludes the end position. A starred target collects the remaining values into a list.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "print(list(range(2, 8, 2)))\nitems = [10, 20, 30, 40]\nprint(items[:2], items[-1])\nfirst, *rest = items\nprint(first, rest)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "[2, 4, 6]\n[10, 20] 40\n10 [20, 30, 40]"
+      },
+      {
+        "title": "iter and next: consume one item at a time",
+        "explanation": "next advances an iterator. Its optional default avoids StopIteration after the last item.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "iterator = iter([\"tea\", \"milk\"])\nprint(next(iterator))\nprint(next(iterator))\nprint(next(iterator, \"Finished\"))\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "tea\nmilk\nFinished"
+      },
+      {
+        "title": "input and print: greet a person",
+        "explanation": "input() reads one text line from standard input. In Sukoaa, provide it in the compiler input field. This example link prefills Subo for you.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "name = input().strip()\nprint(f\"Hello, {name}!\")\n"
+          }
+        ],
+        "mode": "python",
+        "stdin": "Subo",
+        "output": "Hello, Subo!",
+        "notes": [
+          "Locally, the program waits for you to type your name and press Enter."
+        ]
+      }
+    ],
+    "mistakes": [
+      "Do not assign the return from append, sort or update back to the collection.",
+      "Do not assume zip checks lengths without strict=True.",
+      "Do not use a consumed iterator as if it were a reusable list."
+    ],
+    "challenge": {
+      "task": "Pair [\"Subo\", \"Mira\", \"Dev\"] with [8, 10, 6], sort by score from highest to lowest, and print a numbered leaderboard starting at 1.",
+      "hint": "Use zip(..., strict=True), sorted(..., key=lambda row: row[1], reverse=True), then enumerate(..., start=1).",
+      "starter": "names = [\"Subo\", \"Mira\", \"Dev\"]\nscores = [8, 10, 6]\n# Pair, sort and number the results.\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "Small built-ins combine to replace bookkeeping code.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "names = [\"Subo\", \"Mira\", \"Dev\"]\nscores = [8, 10, 6]\nranked = sorted(zip(names, scores, strict=True), key=lambda row: row[1], reverse=True)\nfor rank, (name, score) in enumerate(ranked, start=1):\n    print(rank, name, score)\n"
+          }
+        ],
+        "mode": "python",
+        "notes": [],
+        "output": "1 Mira 10\n2 Subo 8\n3 Dev 6"
+      }
+    },
+    "recap": [
+      "Know the job a tool solves; look up details when needed.",
+      "Check whether an operation returns a new value or changes an object.",
+      "Prefer a clear built-in over a manual counter or unnecessary loop."
+    ],
+    "references": [
+      {
+        "label": "Python built-in functions",
+        "href": "https://docs.python.org/3.14/library/functions.html"
+      },
+      {
+        "label": "String methods",
+        "href": "https://docs.python.org/3.14/library/stdtypes.html#string-methods"
+      },
+      {
+        "label": "List and dictionary operations",
+        "href": "https://docs.python.org/3.14/tutorial/datastructures.html"
+      }
+    ]
+  },
+  {
+    "id": "track-fastapi",
+    "intro": "A backend receives requests, validates their data, runs Python code and sends responses. Start with one file, test it in /docs, then move related routes into a separate router module.",
+    "goals": [
+      "Run a small local FastAPI server.",
+      "Validate an incoming JSON body with a Pydantic model.",
+      "Split routes into a package and test them in Swagger UI."
+    ],
+    "sections": [
+      {
+        "title": "Follow one request",
+        "paragraphs": [
+          "The client sends JSON. FastAPI reads it and asks Pydantic to validate it against UserInput. If valid, your route receives a UserInput object. Your Python code returns data, and FastAPI serializes the response. Invalid input normally receives a 422 validation response."
+        ],
+        "diagram": "client: POST /users {\"name\": \"Subo\"}\n                  |\n                  v\n         Pydantic: UserInput\n          | valid      | invalid\n          v            v\n    create_user()    422 error response\n          |\n          v\n    201 JSON {\"id\": 1, \"name\": \"Subo\"}"
+      },
+      {
+        "title": "Run locally or try the lab",
+        "paragraphs": [
+          "Locally, save main.py, install fastapi and uvicorn using the commands below, then open http://127.0.0.1:8000/docs. Keep the terminal open while using the API. Ctrl+C stops the server. main:app means “load the app object from main.py.” --reload restarts it when source changes.",
+          "The Sukoaa FastAPI lab runs an ASGI app locally inside your browser’s Python runtime and offers API/Swagger testing. It does not publish a public URL or run Uvicorn. Open the provided example, run it, load or refresh docs, expand an endpoint, choose Try it out, then Execute."
+        ]
+      },
+      {
+        "title": "Read the important lines",
+        "paragraphs": [
+          "from fastapi import FastAPI loads the app class. app = FastAPI(...) creates your ASGI application. class UserInput(BaseModel) describes accepted body fields. name: str requires text; Field(min_length=1) rejects an empty string. It does not reject whitespace-only text without further validation.",
+          "@app.get(\"/users\") registers a function for GET requests at that path. @app.post(\"/users\", status_code=201) registers creation work. The decorator connects a URL and method to a Python function; it does not call the function immediately. user: UserInput tells FastAPI to validate a JSON body.",
+          "return sends Python data back to FastAPI. /openapi.json describes paths and schemas; /docs uses that schema to build an interactive Swagger UI. Docs execute real requests against your running app. Refresh the schema after changing routes."
+        ]
+      },
+      {
+        "title": "Split by responsibility",
+        "paragraphs": [
+          "APIRouter groups routes in a separate module. The prefix /users joins with each route path: @router.get(\"\") becomes GET /users. app.include_router(users.router) connects those routes to the main app.",
+          "Create the exact folder structure below. __init__.py files are empty. Select main.py as the entry file in the lab. Do not paste every file into main.py: imports require real separate project files."
+        ],
+        "diagram": "project/\n|-- main.py\n`-- app/\n    |-- __init__.py\n    `-- routers/\n        |-- __init__.py\n        `-- users.py\n\nmain.py -- include_router --> users.router"
+      },
+      {
+        "title": "Keep storage expectations small",
+        "paragraphs": [
+          "The users list is temporary process memory. A server restart or source reload clears it. Separate workers would not share it. This is a learning example, not a persistent user database. Do not use len(users) + 1 as a production ID strategy. Add a database and suitable IDs for a real service."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "Start with one main.py",
+        "explanation": "Run this app, then test those requests in order. The response IDs assume a fresh run.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI(title=\"My first API\")\nusers = []\n\nclass UserInput(BaseModel):\n    name: str = Field(min_length=1, max_length=80)\n\n@app.get(\"/health\")\ndef health():\n    return {\"ok\": True}\n\n@app.get(\"/users\")\ndef list_users():\n    return users\n\n@app.post(\"/users\", status_code=201)\ndef create_user(user: UserInput):\n    created = {\"id\": len(users) + 1, \"name\": user.name}\n    users.append(created)\n    return created\n"
+          }
+        ],
+        "mode": "fastapi",
+        "notes": [
+          "In /docs, send {} or {\"name\": \"\"} to POST /users and inspect the 422 response.",
+          "In Sukoaa, use the Swagger/API panel; do not install or run Uvicorn inside the browser lab."
+        ],
+        "output": "GET /health -> 200 {\"ok\": true}\nPOST /users with {\"name\": \"Subo\"} -> 201 {\"id\": 1, \"name\": \"Subo\"}\nGET /users -> 200 [{\"id\": 1, \"name\": \"Subo\"}]",
+        "commands": [
+          {
+            "label": "Local Windows PowerShell",
+            "code": "py -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install fastapi uvicorn\n.\\.venv\\Scripts\\python.exe -m uvicorn main:app --reload"
+          },
+          {
+            "label": "Local macOS / Linux",
+            "code": "python3 -m venv .venv\n.venv/bin/python -m pip install fastapi uvicorn\n.venv/bin/python -m uvicorn main:app --reload"
+          }
+        ]
+      },
+      {
+        "title": "Move Users routes into their own file",
+        "explanation": "This is a second, separate project layout with the same Users behavior.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "from fastapi import FastAPI\nfrom app.routers import users\n\napp = FastAPI(title=\"Users project\")\napp.include_router(users.router)\n"
+          },
+          {
+            "name": "app/__init__.py",
+            "code": ""
+          },
+          {
+            "name": "app/routers/__init__.py",
+            "code": ""
+          },
+          {
+            "name": "app/routers/users.py",
+            "code": "from fastapi import APIRouter\nfrom pydantic import BaseModel, Field\n\nrouter = APIRouter(prefix=\"/users\", tags=[\"Users\"])\nusers = []\n\nclass UserInput(BaseModel):\n    name: str = Field(min_length=1, max_length=80)\n\n@router.get(\"\")\ndef list_users():\n    return users\n\n@router.post(\"\", status_code=201)\ndef create_user(user: UserInput):\n    created = {\"id\": len(users) + 1, \"name\": user.name}\n    users.append(created)\n    return created\n"
+          }
+        ],
+        "mode": "fastapi",
+        "notes": [],
+        "output": "POST /users with {\"name\": \"Subo\"} -> 201 {\"id\": 1, \"name\": \"Subo\"}\nGET /users -> 200 [{\"id\": 1, \"name\": \"Subo\"}]",
+        "commands": [
+          {
+            "label": "Local Windows PowerShell",
+            "code": "py -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install fastapi uvicorn\n.\\.venv\\Scripts\\python.exe -m uvicorn main:app --reload"
+          },
+          {
+            "label": "Local macOS / Linux",
+            "code": "python3 -m venv .venv\n.venv/bin/python -m pip install fastapi uvicorn\n.venv/bin/python -m uvicorn main:app --reload"
+          }
+        ]
+      }
+    ],
+    "mistakes": [
+      "No module named app means the file tree, current directory or entry file is wrong.",
+      "Keep @router decorators in the router file and include the router in main.py.",
+      "A response from the browser ASGI app is not a publicly hosted API."
+    ],
+    "challenge": {
+      "task": "Add GET /users/{user_id}. Return the matching user, or raise HTTPException(status_code=404, detail=\"User not found\"). Test an existing ID and an absent ID.",
+      "hint": "Add the function below to app/routers/users.py in the multi-file example. Import HTTPException there.",
+      "starter": "@router.get(\"/{user_id}\")\ndef get_user(user_id: int):\n    # Look up one user or return a 404.\n    pass\n",
+      "solution": {
+        "title": "One complete solution project",
+        "explanation": "Create a user first, then test both lookup paths in /docs.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "from fastapi import FastAPI\nfrom app.routers import users\n\napp = FastAPI(title=\"Users lookup project\")\napp.include_router(users.router)\n"
+          },
+          {
+            "name": "app/__init__.py",
+            "code": ""
+          },
+          {
+            "name": "app/routers/__init__.py",
+            "code": ""
+          },
+          {
+            "name": "app/routers/users.py",
+            "code": "from fastapi import APIRouter, HTTPException\nfrom pydantic import BaseModel, Field\n\nrouter = APIRouter(prefix=\"/users\", tags=[\"Users\"])\nusers = []\n\nclass UserInput(BaseModel):\n    name: str = Field(min_length=1, max_length=80)\n\n@router.get(\"\")\ndef list_users():\n    return users\n\n@router.post(\"\", status_code=201)\ndef create_user(user: UserInput):\n    created = {\"id\": len(users) + 1, \"name\": user.name}\n    users.append(created)\n    return created\n\n@router.get(\"/{user_id}\")\ndef get_user(user_id: int):\n    for user in users:\n        if user[\"id\"] == user_id:\n            return user\n    raise HTTPException(status_code=404, detail=\"User not found\")\n"
+          }
+        ],
+        "mode": "fastapi",
+        "notes": [],
+        "output": "POST /users with {\"name\": \"Subo\"} -> 201\nGET /users/1 -> 200 {\"id\": 1, \"name\": \"Subo\"}\nGET /users/99 -> 404 {\"detail\": \"User not found\"}",
+        "commands": [
+          {
+            "label": "Local Windows PowerShell",
+            "code": "py -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install fastapi uvicorn\n.\\.venv\\Scripts\\python.exe -m uvicorn main:app --reload"
+          },
+          {
+            "label": "Local macOS / Linux",
+            "code": "python3 -m venv .venv\n.venv/bin/python -m pip install fastapi uvicorn\n.venv/bin/python -m uvicorn main:app --reload"
+          }
+        ]
+      }
+    },
+    "recap": [
+      "Pydantic validates the request shape and constraints.",
+      "Decorators connect HTTP methods and paths to functions.",
+      "include_router connects separate route files to the app."
+    ],
+    "references": [
+      {
+        "label": "FastAPI first steps and docs",
+        "href": "https://fastapi.tiangolo.com/tutorial/first-steps/"
+      },
+      {
+        "label": "FastAPI request bodies",
+        "href": "https://fastapi.tiangolo.com/tutorial/body/"
+      },
+      {
+        "label": "FastAPI multiple files",
+        "href": "https://fastapi.tiangolo.com/tutorial/bigger-applications/"
+      }
+    ]
+  },
+  {
+    "id": "track-ai-agents",
+    "intro": "An LLM can propose a function call; your application executes an allowed Python function and sends the result back. The model then uses that result to answer. This lesson uses Google’s GenAI SDK and a deliberately fictional weather tool.",
+    "goals": [
+      "Run an SDK script locally with a private environment key.",
+      "Explain the request, tool result and answer loop.",
+      "Validate a structured JSON response with Pydantic."
+    ],
+    "sections": [
+      {
+        "title": "The agent loop is a controlled conversation",
+        "paragraphs": [
+          "Your app sends a user prompt and tool descriptions. The model can request a tool and provide arguments. Python runs the allowed tool. The tool result is returned to the model, which can then answer. It may also answer without a tool; a prompt is not a guarantee of a particular call.",
+          "The SDK can manage that loop automatically for Python callables. Only the supplied get_weather function is available here. The two-call limit bounds model round trips; stop and inspect the response if it does not produce an answer. Do not give a beginner agent arbitrary code execution or write access."
+        ],
+        "diagram": "user prompt + allowed tool descriptions\n                 |\n                 v\n                LLM\n          /               \\\n tool request?            direct answer\n       |\n       v\nPython executes allowed get_weather(city)\n       | tool result\n       +--------> LLM --------> final answer"
+      },
+      {
+        "title": "Set up your own local environment",
+        "paragraphs": [
+          "This example calls an external model provider and needs an account, an API key, internet access and available quota; usage may be billed by that provider. Choose a current model ID in your provider account that supports the features you use. The commands prompt for it instead of hard-coding a model that may be unavailable to you.",
+          "Run these scripts locally. Do not paste your key into Sukoaa, a share link, a Git repository or client-side JavaScript. The terminal commands read the key without storing it in the script. On macOS/Linux, the provided key-entry commands are for Bash. Environment variables still exist in the local process environment; do not print them.",
+          "This track teaches SDK usage; it does not turn on a website AI service or require adding a key to Vercel. If the provider returns an authentication, model-access or quota error, fix that account setting rather than changing your Python logic."
+        ]
+      },
+      {
+        "title": "Read the tool example",
+        "paragraphs": [
+          "get_weather is an ordinary Python function. Its name, docstring and city annotation describe the tool to the SDK. The returned dict explicitly labels its data as fictional. The model is asked to explain that limitation.",
+          "genai.Client reads the key from the local environment. chats.create configures the conversation; send_message sends the prompt. tools=[get_weather] exposes only that function. automatic_function_calling lets the SDK execute requested calls and feed the results back, within its configured limit. response.text is generated prose, so exact wording varies."
+        ]
+      },
+      {
+        "title": "Structured output is a different contract",
+        "paragraphs": [
+          "Tool calling asks your application to perform an operation. Structured output asks the model to produce data matching a schema. In the second example, StudyPlan defines the expected fields and bounds. model_validate_json parses and validates the response locally.",
+          "A valid schema does not make the answer factually correct. Handle validation failures, refusals and missing output in a real app. Keep this second example separate from the tool-calling script so each idea is easy to understand."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "A minimal weather tool agent",
+        "explanation": "Save this as main.py. The weather value is a fixed teaching fixture, never a live forecast.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import os\nfrom google import genai\nfrom google.genai import types\n\ndef get_weather(city: str) -> dict:\n    \"\"\"Return fictional demo weather for a city, never live weather.\"\"\"\n    return {\"city\": city, \"temperature_c\": 24, \"source\": \"fictional demo\"}\n\nmodel = os.environ.get(\"GEMINI_MODEL\")\nif not model:\n    raise SystemExit(\"Set GEMINI_MODEL to an available tool-capable model ID.\")\nif not os.environ.get(\"GEMINI_API_KEY\"):\n    raise SystemExit(\"Set GEMINI_API_KEY in your local terminal first.\")\n\nwith genai.Client(api_key=os.environ[\"GEMINI_API_KEY\"]) as client:\n    chat = client.chats.create(\n        model=model,\n        config=types.GenerateContentConfig(\n            tools=[get_weather],\n            automatic_function_calling=types.AutomaticFunctionCallingConfig(\n                maximum_remote_calls=2,\n            ),\n        ),\n    )\n    response = chat.send_message(\"Use get_weather for Pune and clearly say this is fictional demo data.\")\n    print(response.text or \"No text answer returned; inspect the provider response.\")\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [
+          "The model decides whether to request the tool. Your local Python process executes it."
+        ],
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": "py -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install google-genai pydantic\n$secureKey = Read-Host \"Gemini API key\" -AsSecureString\n$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new(\"\", $secureKey).Password\n$env:GEMINI_MODEL = Read-Host \"Available Gemini model ID\"\n.\\.venv\\Scripts\\python.exe main.py"
+          },
+          {
+            "label": "macOS / Linux (Bash)",
+            "code": "python3 -m venv .venv\n.venv/bin/python -m pip install google-genai pydantic\nread -r -s -p \"Gemini API key: \" GEMINI_API_KEY\nexport GEMINI_API_KEY\nread -r -p \"Available Gemini model ID: \" GEMINI_MODEL\nexport GEMINI_MODEL\n.venv/bin/python main.py"
+          }
+        ],
+        "outputNote": "Generated wording varies. Look for Pune, 24°C and a clear fictional-demo label. No live provider call runs just by opening this lesson."
+      },
+      {
+        "title": "Get a Pydantic-shaped study plan",
+        "explanation": "Replace main.py with this separate example, keep the environment variables set and run it with the same environment’s Python.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import os\nfrom google import genai\nfrom google.genai import types\nfrom pydantic import BaseModel, Field\n\nclass StudyPlan(BaseModel):\n    topic: str\n    minutes: int = Field(ge=5, le=60)\n    tasks: list[str]\n\nmodel = os.environ.get(\"GEMINI_MODEL\")\nif not model or not os.environ.get(\"GEMINI_API_KEY\"):\n    raise SystemExit(\"Set GEMINI_MODEL and GEMINI_API_KEY in your local terminal.\")\n\nwith genai.Client(api_key=os.environ[\"GEMINI_API_KEY\"]) as client:\n    response = client.models.generate_content(\n        model=model,\n        contents=\"Make a 20-minute beginner Python loops study plan.\",\n        config=types.GenerateContentConfig(\n            response_mime_type=\"application/json\",\n            response_schema=StudyPlan,\n        ),\n    )\n    if not response.text:\n        raise SystemExit(\"No JSON text returned; inspect the provider response.\")\n    plan = StudyPlan.model_validate_json(response.text)\n    print(plan.topic, plan.minutes)\n    for task in plan.tasks:\n        print(\"-\", task)\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [],
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": ".\\.venv\\Scripts\\python.exe main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": ".venv/bin/python main.py"
+          }
+        ],
+        "outputNote": "The topic and tasks vary. The script validates a minutes value between 5 and 60 before printing."
+      }
+    ],
+    "mistakes": [
+      "A model does not execute Python by itself; the SDK or application does.",
+      "A weather-shaped response is not proof of live weather.",
+      "Do not commit keys or assume schema validation guarantees truth."
+    ],
+    "challenge": {
+      "task": "Add a read-only calculate_total(price, quantity) tool using an integer unit price. Reject negative inputs. Ask the model to total 3 items at 12 each and clearly label the result as a calculation.",
+      "hint": "Define the Python function with typed parameters, then pass it as the only entry in tools.",
+      "starter": "def calculate_total(price: int, quantity: int) -> dict:\n    # Reject negative values, then return a total.\n    pass\n",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "Run with your local SDK environment. The mathematical result should be 36; generated wording varies.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import os\nfrom google import genai\nfrom google.genai import types\n\ndef calculate_total(price: int, quantity: int) -> dict:\n    \"\"\"Calculate a total from a nonnegative integer unit price and quantity.\"\"\"\n    if price < 0 or quantity < 0:\n        return {\"error\": \"Inputs must be nonnegative\"}\n    return {\"total\": price * quantity, \"source\": \"Python calculation\"}\n\nmodel = os.environ.get(\"GEMINI_MODEL\")\nif not model:\n    raise SystemExit(\"Set GEMINI_MODEL to an available tool-capable model ID.\")\nif not os.environ.get(\"GEMINI_API_KEY\"):\n    raise SystemExit(\"Set GEMINI_API_KEY in your local terminal first.\")\n\nwith genai.Client(api_key=os.environ[\"GEMINI_API_KEY\"]) as client:\n    chat = client.chats.create(\n        model=model,\n        config=types.GenerateContentConfig(\n            tools=[calculate_total],\n            automatic_function_calling=types.AutomaticFunctionCallingConfig(\n                maximum_remote_calls=2,\n            ),\n        ),\n    )\n    response = chat.send_message(\"Use calculate_total to total 3 items at 12 each. Say it is a calculation.\")\n    print(response.text or \"No text answer returned; inspect the provider response.\")\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [],
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": ".\\.venv\\Scripts\\python.exe main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": ".venv/bin/python main.py"
+          }
+        ],
+        "outputNote": "Expected calculation: 36. A live model request still depends on model access, quota and the model requesting the tool."
+      }
+    },
+    "recap": [
+      "The model requests; your Python application executes.",
+      "Expose a small allowlist of tools and bound the loop.",
+      "Structured output validates shape, not truth."
+    ],
+    "references": [
+      {
+        "label": "Google GenAI Python SDK",
+        "href": "https://googleapis.github.io/python-genai/"
+      },
+      {
+        "label": "Gemini function calling",
+        "href": "https://ai.google.dev/gemini-api/docs/function-calling"
+      },
+      {
+        "label": "Gemini structured output",
+        "href": "https://ai.google.dev/gemini-api/docs/structured-output"
+      },
+      {
+        "label": "Pydantic models",
+        "href": "https://docs.pydantic.dev/latest/concepts/models/"
+      }
+    ]
+  },
+  {
+    "id": "track-pandas",
+    "intro": "A DataFrame is a table in memory: named columns, rows and an index. pandas helps apply the same operation to a whole column or group instead of manually managing many loops.",
+    "goals": [
+      "Build and read a small table.",
+      "Filter rows and calculate a derived column.",
+      "Group totals and export a clean CSV."
+    ],
+    "sections": [
+      {
+        "title": "From Python values to a table",
+        "paragraphs": [
+          "A list of dictionaries is a collection of records. A DataFrame organizes records into columns with an index. The default index starts at 0; it is a row label, not automatically your database ID."
+        ],
+        "diagram": "Python list of records:\n[{\"item\": \"Pen\", \"qty\": 5}, {\"item\": \"Mug\", \"qty\": 3}]\n                     | pd.DataFrame(records)\n                     v\nindex | item | qty\n------+-------+----\n0     | Pen  | 5\n1     | Mug  | 3"
+      },
+      {
+        "title": "Install locally, then run the script",
+        "paragraphs": [
+          "Use a local Python 3.11+ environment and install pandas. Save the script below as main.py. It creates its input from a string, so you do not need to download a dataset. It writes category_totals.csv in the current folder.",
+          "The Sukoaa quick Python compiler does not currently promise pandas support. Use the local commands here. This lesson does not upload your files or create a hosted analysis service."
+        ]
+      },
+      {
+        "title": "Four operations you will use often",
+        "paragraphs": [
+          "read_csv reads CSV data into a DataFrame. StringIO lets the example treat a string like an opened text file. For your own file, use pd.read_csv(\"sales.csv\").",
+          "sales[sales[\"quantity\"] >= 2] builds a boolean condition for every row and keeps matching rows. sales[\"revenue\"] = ... creates a column using elementwise multiplication. groupby(\"category\")[\"revenue\"].sum() gathers rows by category and totals their revenue.",
+          "to_csv(\"category_totals.csv\", index=False) writes the result without an extra index column. Export only the columns you intend to share. In this example, totals come from selected rows, not from all original rows."
+        ],
+        "table": {
+          "headers": [
+            "Stage",
+            "Rows / output",
+            "What changed"
+          ],
+          "rows": [
+            [
+              "Read",
+              "Notebook, Pen, Lamp, Mug",
+              "Four original sales"
+            ],
+            [
+              "Filter quantity >= 2",
+              "Notebook, Pen, Mug",
+              "Lamp is excluded"
+            ],
+            [
+              "Group revenue",
+              "Home: 24; Stationery: 30",
+              "Sum only selected rows"
+            ],
+            [
+              "Export",
+              "category,revenue",
+              "Two data rows, no index column"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Check the data before trusting totals",
+        "paragraphs": [
+          "Inspect column names and dtypes, check missing values with isna(), and verify units. A price stored as text may need conversion. Empty strings, missing values and zero are different. This toy example uses integer prices to keep the arithmetic easy.",
+          "A DataFrame is not automatically a database or a spreadsheet file. It lives in the Python process until you save it. Avoid changing chained selections; assign deliberately, or use .loc when editing selected rows."
+        ]
+      }
+    ],
+    "walkthrough": [],
+    "examples": [
+      {
+        "title": "Create a DataFrame from records",
+        "explanation": "The list supplies rows; dictionary keys become columns.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "import pandas as pd\n\nrecords = [{\"item\": \"Pen\", \"qty\": 5}, {\"item\": \"Mug\", \"qty\": 3}]\nframe = pd.DataFrame(records)\nprint(frame.to_csv(index=False), end=\"\")\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [],
+        "output": "item,qty\nPen,5\nMug,3",
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": "py -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install pandas\n.\\.venv\\Scripts\\python.exe main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": "python3 -m venv .venv\n.venv/bin/python -m pip install pandas\n.venv/bin/python main.py"
+          }
+        ]
+      },
+      {
+        "title": "Read, filter, group and export sales",
+        "explanation": "The filter removes the one-quantity Lamp row before the category totals are calculated.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "from io import StringIO\nimport pandas as pd\n\ncsv_text = \"\"\"category,item,quantity,price\nStationery,Notebook,2,10\nStationery,Pen,5,2\nHome,Lamp,1,30\nHome,Mug,3,8\n\"\"\"\n\nsales = pd.read_csv(StringIO(csv_text))\nsales[\"revenue\"] = sales[\"quantity\"] * sales[\"price\"]\nselected = sales[sales[\"quantity\"] >= 2]\ntotals = selected.groupby(\"category\", as_index=False)[\"revenue\"].sum()\ntotals.to_csv(\"category_totals.csv\", index=False)\nprint(totals.to_csv(index=False), end=\"\")\nprint(\"Saved category_totals.csv\")\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [
+          "Open category_totals.csv from your local project folder to inspect the saved result."
+        ],
+        "output": "category,revenue\nHome,24\nStationery,30\nSaved category_totals.csv",
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": ".\\.venv\\Scripts\\python.exe main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": ".venv/bin/python main.py"
+          }
+        ]
+      }
+    ],
+    "mistakes": [
+      "Do not sum all rows if your question is about a filtered subset.",
+      "Use index=False when you do not want a generated index column in CSV.",
+      "A CSV export is text; formulas, formatting and multiple Excel sheets are separate concerns."
+    ],
+    "challenge": {
+      "task": "Mini-app: using the same dataset, keep rows with revenue >= 20, group by category and export high_value.csv. Print its CSV text. Expected totals: Home 54 and Stationery 20.",
+      "hint": "Change the filter to sales[\"revenue\"] >= 20. Notebook, Lamp and Mug remain.",
+      "starter": "Use the sales dataset from the complete example. Filter by revenue and export the grouped result.",
+      "solution": {
+        "title": "One possible solution",
+        "explanation": "The result changes because this question uses revenue rather than quantity.",
+        "files": [
+          {
+            "name": "main.py",
+            "code": "from io import StringIO\nimport pandas as pd\n\ncsv_text = \"\"\"category,item,quantity,price\nStationery,Notebook,2,10\nStationery,Pen,5,2\nHome,Lamp,1,30\nHome,Mug,3,8\n\"\"\"\n\nsales = pd.read_csv(StringIO(csv_text))\nsales[\"revenue\"] = sales[\"quantity\"] * sales[\"price\"]\nselected = sales[sales[\"revenue\"] >= 20]\ntotals = selected.groupby(\"category\", as_index=False)[\"revenue\"].sum()\ntotals.to_csv(\"high_value.csv\", index=False)\nprint(totals.to_csv(index=False), end=\"\")\nprint(\"Saved high_value.csv\")\n"
+          }
+        ],
+        "mode": "local",
+        "notes": [],
+        "output": "category,revenue\nHome,54\nStationery,20\nSaved high_value.csv",
+        "commands": [
+          {
+            "label": "Windows PowerShell",
+            "code": ".\\.venv\\Scripts\\python.exe main.py"
+          },
+          {
+            "label": "macOS / Linux",
+            "code": ".venv/bin/python main.py"
+          }
+        ]
+      }
+    },
+    "recap": [
+      "A DataFrame is a labelled table in memory.",
+      "Filter first, then group the rows relevant to your question.",
+      "Save the output explicitly with to_csv."
+    ],
+    "references": [
+      {
+        "label": "pandas introductory tutorials",
+        "href": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html"
+      },
+      {
+        "label": "Read and write tables",
+        "href": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/02_read_write.html"
+      },
+      {
+        "label": "Select a subset",
+        "href": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/03_subset_data.html"
+      },
+      {
+        "label": "Summary statistics",
+        "href": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/06_calculate_statistics.html"
+      }
+    ]
+  }
+]

@@ -1886,3 +1886,11 @@ Validation: typecheck, 344 tests and production build passed. Closed menu and fo
 - Automated validation covers real FastAPI WASM nested imports, generated schema, CRUD persistence, 404/422/204 responses, module edits/removals, router source errors, lifespan and local data files; bridge tests cover request/response forwarding, rejected external URLs and size/header guards. Browser Swagger UI interaction remains unverified because the managed Next.js preview is unavailable. This update has not been deployed from this workspace.
 
 Validation result: Node 24.22.3 typecheck, all 367 tests and production build pass. Protected metadata, H1 text, canonicals and JSON-LD remain unchanged across 368 generated pages. Swagger dependency installation reporting is disabled with the documented root scarfSettings preference. Browser end-to-end confirmation and deployment are still pending.
+
+## Python learning addition — 29 November 2026
+
+User-authorized scope: a simple beginner Python curriculum covering ten chapters, common everyday functions and methods, and three practical follow-on tracks. Added the course as new Learn pages and discovery links, preserving existing lesson content and compiler behavior.
+
+Teaching boundaries are explicit: memory drawings are conceptual; stepped visuals are fixed illustrations; progress is self-reported on the device; browser files are temporary; demo networking requires opt-in and the existing allowlist; multi-file local Python, venv/pip, pandas and model SDK commands need a local environment. FastAPI lab examples use the already working ASGI project runtime. Weather tool data is fictional and labelled; structured validation does not imply factual correctness. No external API runs on lesson load, no secret-key input was added, and no website AI service was enabled.
+
+Validation evidence and the browser-preview limitation are recorded in the matching CHANGES.md entry. This delivery is source code for the existing GitHub/Vercel workflow, not a deployment claim.

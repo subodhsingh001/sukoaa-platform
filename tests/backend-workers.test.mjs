@@ -49,3 +49,18 @@ test('real FastAPI starts lifespan once per project and imports a nested entry w
  const result=await execute('fastapi',[{...project,path:'/state'},{...project,path:'/state'},{...project,action:'schema'}]);
  for(const r of result.slice(0,2)){assert.equal(r.status,200,JSON.stringify(r));assert.deepEqual(JSON.parse(r.body),{starts:1,data:{ready:true}});}assert.ok(JSON.parse(result[2].body).paths['/state']);
 });
+
+const pythonCourse=JSON.parse(await readFile(new URL('../lib/python-course/lessons.json',import.meta.url),'utf8'));
+const fastapiLesson=pythonCourse.find(x=>x.id==='track-fastapi');
+for(const [index,example] of [...fastapiLesson.examples,fastapiLesson.challenge.solution].entries()){
+ test(`Python backend course project ${index+1}: real ASGI requests and generated schema`,async()=>{
+  const files=Object.fromEntries(example.files.map(f=>[f.name,f.code]));const project={files,entry:'main.py'};
+  const requests=[{...project,path:'/users',method:'POST',body:'{"name":"Subo"}'},{...project,path:'/users'},{...project,path:'/users',method:'POST',body:'{"name":""}'},{...project,action:'schema'}];
+  if(index===2)requests.push({...project,path:'/users/1'},{...project,path:'/users/99'});
+  const results=await execute('fastapi',requests);
+  assert.equal(results[0].status,201,JSON.stringify(results));assert.deepEqual(JSON.parse(results[0].body),{id:1,name:'Subo'});
+  assert.deepEqual(JSON.parse(results[1].body),[{id:1,name:'Subo'}]);assert.equal(results[2].status,422);
+  const schema=JSON.parse(results[3].body);assert.ok(schema.paths['/users'].get);assert.ok(schema.paths['/users'].post);assert.ok(schema.components.schemas.UserInput);
+  if(index===2){assert.equal(results[4].status,200);assert.equal(results[5].status,404);}
+ });
+}

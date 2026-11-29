@@ -1,7 +1,10 @@
+import {pythonSummaries,pythonHref,pythonLabel} from '../python-course/catalog';
 import {workbenchTools} from '../workbench/catalog';
 import {visibleCompilerLinks} from '../tool-order';
 export type Item={label:string;hint:string;href:string;group:string};
 const extra:Item[]=[
+ {label:'Python tutorial for beginners',hint:'10 chapters, everyday functions and FastAPI, AI and pandas tracks',href:'/learn/python',group:'Learn'},
+ ...pythonSummaries.map(item=>({label:pythonLabel(item),hint:item.description+' '+item.keywords,href:pythonHref(item.id),group:'Learn Python'})),
  ...workbenchTools.map(t=>({label:t.name,hint:t.description,href:'/tools/'+t.slug,group:'File and data tools'})),
  {label:'File and data tools',hint:'CSV, Excel, images, PDF and test fixtures',href:'/tools/data-workbench',group:'Tools'},
  {label:'System design tutorials',hint:'25 concepts, narrated animations and interview practice',href:'/learn/system-design',group:'Learn'},

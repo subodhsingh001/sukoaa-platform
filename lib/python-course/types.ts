@@ -1,0 +1,10 @@
+export type CourseGroup = 'Core fundamentals' | 'Project-ready Python' | 'Everyday reference' | 'Project tracks';
+export type RunMode = 'python' | 'python-http' | 'local' | 'fastapi';
+export type PythonSummary = {id:string; title:string; description:string; group:CourseGroup; chapter?:number; minutes:number; keywords:string};
+export type CourseTable = {headers:string[]; rows:string[][]};
+export type CourseSection = {title:string; paragraphs:string[]; diagram?:string; table?:CourseTable};
+export type WalkStep = {title:string; code:string; diagram:string; explanation:string};
+export type ExampleFile = {name:string; code:string};
+export type PythonExample = {title:string; explanation:string; files:ExampleFile[]; mode:RunMode; output?:string; stdin?:string; outputNote?:string; commands?:{label:string; code:string}[]; notes:string[]};
+export type PythonChallenge = {task:string; hint:string; starter:string; solution:PythonExample};
+export type PythonLesson = {id:string; intro:string; goals:string[]; sections:CourseSection[]; walkthrough:WalkStep[]; examples:PythonExample[]; mistakes:string[]; challenge:PythonChallenge; recap:string[]; references:{label:string; href:string}[]};

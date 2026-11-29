@@ -1,3 +1,4 @@
+import './python-course.test';
 import './genai-course.test';
 import './seo-remediation.test';
 import './workbench.test';

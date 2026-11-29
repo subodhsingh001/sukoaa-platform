@@ -1,0 +1,124 @@
+[
+  {
+    "id": "variables-and-memory",
+    "title": "Variables, data types & memory",
+    "description": "Understand names, values and shared objects with small Python examples and visual memory walkthroughs.",
+    "chapter": 1,
+    "minutes": 25,
+    "keywords": "int float str bool None type mutable immutable assignment references copy",
+    "group": "Core fundamentals"
+  },
+  {
+    "id": "conditionals-and-truthiness",
+    "title": "Decisions & truthiness",
+    "description": "Learn if, elif, else and indentation with simple decisions, truthy values and practical Python examples.",
+    "chapter": 2,
+    "minutes": 25,
+    "keywords": "if elif else truthy falsy bool comparison indentation and or not",
+    "group": "Core fundamentals"
+  },
+  {
+    "id": "loops",
+    "title": "Loops, range & enumerate",
+    "description": "Repeat work with for and while, trace changing values, and learn range, enumerate, break and continue.",
+    "chapter": 3,
+    "minutes": 30,
+    "keywords": "enumerate for while range break continue iteration counter trace modulo",
+    "group": "Core fundamentals"
+  },
+  {
+    "id": "data-structures",
+    "title": "Lists, tuples, dictionaries & sets",
+    "description": "Choose the right container and practise indexes, keys, unique values and common collection operations.",
+    "chapter": 4,
+    "minutes": 30,
+    "keywords": "list tuple dict set append extend pop get items keys values slice index membership",
+    "group": "Core fundamentals"
+  },
+  {
+    "id": "functions-and-scope",
+    "title": "Functions, scope & return values",
+    "description": "Build small reusable functions and follow parameters, return values and local names through a call stack.",
+    "chapter": 5,
+    "minutes": 30,
+    "keywords": "def function parameter argument return print scope local global call stack default",
+    "group": "Core fundamentals"
+  },
+  {
+    "id": "errors-and-files",
+    "title": "Errors, exceptions & files",
+    "description": "Handle expected failures and use with open to read and write small UTF-8 files safely.",
+    "chapter": 6,
+    "minutes": 30,
+    "keywords": "try except else finally raise with open file read write append UTF-8 traceback ValueError",
+    "group": "Core fundamentals"
+  },
+  {
+    "id": "classes-and-objects",
+    "title": "Classes, objects, __init__ & self",
+    "description": "Understand a class as a blueprint and an object as one instance with its own data and methods.",
+    "chapter": 7,
+    "minutes": 30,
+    "keywords": "class object instance __init__ self method attribute blueprint OOP",
+    "group": "Core fundamentals"
+  },
+  {
+    "id": "modules-packages-and-venv",
+    "title": "Modules, packages, venv & pip",
+    "description": "Split a Python project into files, import your own functions and isolate dependencies in a virtual environment.",
+    "chapter": 8,
+    "minutes": 35,
+    "keywords": "import module package __init__ venv pip requirements virtual environment ModuleNotFoundError multiple files",
+    "group": "Project-ready Python"
+  },
+  {
+    "id": "pythonic-shortcuts",
+    "title": "Comprehensions, lambda, *args & **kwargs",
+    "description": "Write clear collection transformations and understand how Python packs and unpacks function arguments.",
+    "chapter": 9,
+    "minutes": 30,
+    "keywords": "comprehension lambda map filter args kwargs unpack sorted key",
+    "group": "Project-ready Python"
+  },
+  {
+    "id": "apis-and-json",
+    "title": "APIs, JSON & requests",
+    "description": "Turn Python data into JSON and read two public API endpoints with requests, timeouts and error handling.",
+    "chapter": 10,
+    "minutes": 35,
+    "keywords": "API HTTP JSON requests get params dumps loads response timeout raise_for_status",
+    "group": "Project-ready Python"
+  },
+  {
+    "id": "everyday-python",
+    "title": "Everyday Python: functions & methods",
+    "description": "A practical reference for enumerate, zip, len, sorted, sum, strings, lists, dictionaries and other common Python tools.",
+    "minutes": 35,
+    "keywords": "enumerate zip len range sorted sort sum min max round abs divmod any all int float str bool type isinstance input print strip split join replace find startswith endswith append extend insert remove pop get items keys values update iter next reversed",
+    "group": "Everyday reference"
+  },
+  {
+    "id": "track-fastapi",
+    "title": "Build a backend with FastAPI & Pydantic",
+    "description": "Create GET and POST endpoints, validate JSON and split routes into files with APIRouter and interactive API docs.",
+    "minutes": 45,
+    "keywords": "backend API FastAPI Pydantic uvicorn Swagger docs OpenAPI APIRouter include_router multiple files validation GET POST",
+    "group": "Project tracks"
+  },
+  {
+    "id": "track-ai-agents",
+    "title": "Build an AI tool-calling script",
+    "description": "Connect a Python function to a Gemini model and learn how tool calling differs from structured output.",
+    "minutes": 45,
+    "keywords": "AI LLM agent Google Gemini genai SDK tool function calling Pydantic structured output API key",
+    "group": "Project tracks"
+  },
+  {
+    "id": "track-pandas",
+    "title": "Analyze and automate data with pandas",
+    "description": "Read a small sales dataset, filter rows, group by category, calculate totals and export a CSV file.",
+    "minutes": 40,
+    "keywords": "pandas data analysis automation DataFrame CSV read_csv filter groupby sum to_csv",
+    "group": "Project tracks"
+  }
+]
