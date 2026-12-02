@@ -1,3 +1,5 @@
+import './graded-practice.test';
+import './learner-entry.test';
 import './dropdown-dismiss.test';
 import './python-course.test';
 import './genai-course.test';

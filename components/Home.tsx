@@ -1,4 +1,5 @@
 'use client';
+import {homeHeading,homeFaqs,learningGoals} from '@/lib/marketing/home-content';
 import {workbenchTools} from '@/lib/workbench/catalog';
 import {learningModules} from '@/lib/learning/modules';
 import {useAccount} from '@/components/AccountSession';
@@ -36,9 +37,6 @@ const tools=[
  {href:'/workspace?language=json',name:'JSON Validator',category:'Code',desc:'Validate JSON, locate syntax errors and read a neatly formatted result in your browser.',icon:'</>',color:'purple',status:'Available',tags:['JSON','Formatting','No setup']},
  {href:'/workspace?language=javascript',name:'JavaScript Playground',category:'Code',desc:'Run JavaScript in an isolated browser worker. Read console output and jump to error locations.',icon:'JS',color:'yellow',status:'Available',tags:['JavaScript','No setup']},
  {href:'/workspace?language=html',name:'HTML & CSS Studio',category:'Code',desc:'Edit HTML and CSS and inspect the result in a side-by-side browser preview.',icon:'</>',color:'orange',status:'Available',tags:['HTML','CSS','Live preview']},
- {href:'/browser',name:'Sukoaa Browser',category:'Browse',desc:'Check Sukoaa Browser release availability and installation requirements.',icon:'browser',color:'green',status:'In development',tags:['Desktop','Mobile']},
- {href:'/extensions/web-pdf-studio',name:'Web PDF Studio',category:'Extensions',desc:'Select web content and edit its layout before exporting a PDF.',icon:'pdf',color:'pink',status:'Planned',tags:['PDF','Productivity']},
- {href:'/extensions/quick-replies',name:'Quick Replies',category:'Extensions',desc:'Store reusable text snippets for replies and form fields.',icon:'reply',color:'purple',status:'Planned',tags:['Snippets','Everyday']},
  {href:'/studio?framework=react',name:'React Project Studio',category:'Code',desc:'Build React projects with files, folders, imports, preview and console.',icon:'react',color:'blue',status:'Available',tags:['React','TSX','Files']},
  {href:'/studio?framework=nextjs',name:'Next.js Project Studio',category:'Code',desc:'Try a Next.js project with a browser Node runtime and terminal. Runtime requirements apply.',icon:'N',color:'green',status:'Available',tags:['Next.js','Node','Files']},
  {href:'/workspace?language=typescript',name:'TypeScript Playground',category:'Code',desc:'Transpile TypeScript and inspect console output with source error locations.',icon:'TS',color:'blue',status:'Available',tags:['TypeScript','Console']}
@@ -62,17 +60,22 @@ export default function Home({stats}: {stats: HomeStats}){
  <main id="main-content" tabIndex={-1} className="home-page">
   <section className="home-intro" aria-labelledby="home-title">
    <div className="home-intro-copy">
-   <h1 id="home-title">Online compilers and online coding tools</h1>
-   <p>Run JavaScript, Python and PHP in your browser. Choose an online compiler, build React interfaces or practise with explained examples. Browser playgrounds work without an account. Check each tool’s browser requirements before you start.</p>
-   <a className="home-primary" href="/workspace?language=javascript">Open JavaScript compiler</a>
+   <h1 id="home-title">{homeHeading}</h1>
+   <p>Start with a short lesson, run its example and change one thing. Learn Python, practise JavaScript and SQL, or explore backend and GenAI engineering. Browser playgrounds work without an account.</p>
+   <div className="home-intro-actions"><a className="home-primary" href="#start-here">Find your starting point</a><a href="/workspace?language=javascript">Try JavaScript now</a></div>
    {!accountLoading && user && <p className="home-session">You’re signed in. <a href="/workspace?language=javascript">Open your workspace</a>.</p>}
    </div>
    <HomeIntroVisual/>
   </section>
+  <section id="start-here" className="home-section" aria-labelledby="home-start-title">
+   <h2 id="home-start-title">Start here: choose your goal</h2>
+   <p>Pick a path that matches what you want to learn. You can start without signing in.</p>
+   <div className="home-goals">{learningGoals.map(goal=><article key={goal.title}><h3>{goal.title}</h3><p>{goal.description}</p><div className="home-goal-links">{goal.links.map(link=><a key={link.href} href={link.href}>{link.label}</a>)}</div></article>)}</div>
+  </section>
   <section id="tools" className="home-directory" aria-labelledby="home-tools-title">
    <div className="home-section-heading"><h2 id="home-tools-title">Tools</h2><a href="/tools">All tool guides</a></div>
    <div className="home-filters">
-    <div className="home-categories" role="group" aria-label="Filter tools by category">{['All tools','Code','Data','Images','Write','Documents','Browse','Extensions'].map(c=><button aria-pressed={category===c} onClick={()=>setCategory(c)} key={c}>{c}{c==='All tools'&&<span className="home-count">{homeTools.length}</span>}</button>)}</div>
+    <div className="home-categories" role="group" aria-label="Filter tools by category">{['All tools','Code','Data','Images','Write','Documents'].filter(c=>c==='All tools'||homeTools.some(t=>t.category===c||(c==='Data'&&dataToolHrefs.has(t.href)))).map(c=><button aria-pressed={category===c} onClick={()=>setCategory(c)} key={c}>{c}{c==='All tools'&&<span className="home-count">{homeTools.length}</span>}</button>)}</div>
     <div className="home-search-row"><div className="home-search" role="search"><Search size={18} aria-hidden="true"/><input aria-label="Search tools" placeholder="Search tools" value={query} onChange={e=>setQuery(e.target.value)}/></div><button className="home-saved-filter" aria-label="Show saved tools" title="Show saved tools" aria-pressed={onlySaved} onClick={()=>setOnlySaved(!onlySaved)}><Bookmark size={18} aria-hidden="true"/>Saved</button></div>
    </div>
    <p className="home-results" role="status">{filtered.length} {filtered.length===1?'tool':'tools'}{onlySaved?' in your saved list':''}{category!=='All tools'?` in ${category}`:''}{query?` matching “${query}”`:''}</p>
@@ -96,28 +99,26 @@ export default function Home({stats}: {stats: HomeStats}){
   </section>
   <section id="why" className="home-section" aria-labelledby="home-how-title">
    <h2 id="home-how-title">How Sukoaa works</h2>
-   <dl className="home-facts"><div><dt>Execute code</dt><dd>Browser playgrounds run supported code in workers or isolated previews. Project studios have their own runtime requirements.</dd></div><div><dt>Save your work</dt><dd>Use Save local or export a file before leaving an editor. Cloud projects require sign-in and a configured deployment.</dd></div><div><dt>Choose external access</dt><dd>Some tools download runtime packages or contact external APIs when you enable the relevant action. <a href="/privacy">Read the privacy policy</a> for these data flows.</dd></div></dl>
+   <dl className="home-facts"><div><dt>Execute code</dt><dd>Browser playgrounds run supported code in workers or isolated previews. Project studios have their own runtime requirements.</dd></div><div><dt>Save your work</dt><dd>Use Save local or export a file before leaving an editor. Sign in to use cloud project saves when available.</dd></div><div><dt>Choose external access</dt><dd>Some tools download runtime packages or contact external APIs when you enable the relevant action. <a href="/privacy">Read the privacy policy</a> for these data flows.</dd></div></dl>
   </section>
   <section id="more" className="home-section" aria-labelledby="home-more-title">
    <h2 id="home-more-title">Backend, database and AI learning tools</h2><p>Use the matching lab or utility to inspect a query, request or model prompt. Each page explains its supported features and limits.</p>
    <div className="home-resource-grid">{[['/learn/python','Python tutorial for beginners','Learn core Python with simple visuals, runnable examples, everyday functions and three project tracks.'],['/learn/gen-ai','GenAI engineering preparation','Study 40 concepts with guided visuals, coding tasks, worked calculations and mock interviews.'],['/learn/system-design','System design tutorials','Study 25 concepts with narrated animations, worked examples and interview practice.'],['/labs/php','PHP online compiler','Run PHP 8.3 with includes and request testing.'],['/labs/laravel','Laravel playground','Test supported routes, JSON responses and validation without Composer.'],['/labs/postgresql','PostgreSQL compiler','Run PostgreSQL queries with PGlite in a disposable browser database.'],['/labs/tailwindcss','Tailwind CSS playground','Compile CSS utilities and inspect responsive previews.'],['/labs/fastapi','FastAPI playground','Test supported Python APIs and validation errors.'],['/tools/rag-playground','RAG playground','Inspect chunking, embeddings, retrieval and the final prompt.'],['/tools/token-counter','LLM token counter','Count tokens with supported GPT encodings and estimate cost.'],['/demo-api','Free demo API','Test REST, GraphQL and simulated streaming chat responses.']].map(([href,title,description])=><article key={href}><h3><a href={href}>{title}</a></h3><p>{description}</p></article>)}</div>
   </section>
   <section id="roadmap" className="home-section" aria-labelledby="home-requirements-title">
-   <h2 id="home-requirements-title">Runtime requirements and project status</h2>
+   <h2 id="home-requirements-title">What runs in your browser</h2>
    <div className="home-table-scroll" role="region" aria-label="Runtime requirements" tabIndex={0}><table className="home-runtime-table"><thead><tr><th scope="col">Environment</th><th scope="col">What to expect</th></tr></thead><tbody>
     <tr><th scope="row">Browser playgrounds</th><td>JavaScript, TypeScript, Python, HTML/CSS, SQL and JSON work without sign-in. PHP, Laravel, PostgreSQL, Tailwind CSS and FastAPI have dedicated labs with stated compatibility limits.</td></tr>
     <tr><th scope="row">Project Studio</th><td>React and React Native Web support multi-file projects and local previews. Angular and Next.js download project packages and need a compatible browser Node runtime.</td></tr>
-    <tr><th scope="row">Remote compilers</th><td>C, C++, Java, C#, Rust and Go execution requires a configured isolated runner and sign-in. Read the language page before using it.</td></tr>
     <tr><th scope="row">AI learning tools</th><td>Count tokens and explore RAG retrieval in your browser. Embedding mode downloads a model. To generate an answer, connect an external provider with your own API key in the RAG playground.</td></tr>
-    <tr><th scope="row">Browser and extensions</th><td>Check <a href="/downloads">Downloads</a> for published packages and checksums, or visit the <a href="/extensions">extension pages</a> for store availability.</td></tr>
    </tbody></table></div>
   </section>
   <section className="home-section home-faq" aria-labelledby="home-faq-title">
    <h2 id="home-faq-title">Frequently asked questions</h2>
-   <div>{[{q:'Can I use Sukoaa without an account?',a:'Yes. Browser-local JavaScript, TypeScript, Python, HTML/CSS, SQL and JSON tools work without an account. Local notes, Portal-Ready, practice and learning activities also work without sign-in. Cloud saves and configured remote execution require an account; individual studios have runtime requirements.'},{q:'Which coding tools work today?',a:'Quick snippets run in the playground. Project Studio adds multi-file React and Next.js projects, imports, preview and debugging. React Fast runs locally; Next.js needs its browser Node runtime prerequisites. Python runs locally in the browser without sign-in. Remote languages require configured execution and sign-in.'},{q:'Where can I download the browser and extensions?',a:'Open Downloads for published application packages and checksums. Extension pages link to Chrome Web Store when a listing is connected; otherwise they show their current availability.'},{q:'Will my code be saved?',a:'Use Save local to keep a draft on this device, or export your source file. Cloud project saving requires sign-in and availability on this deployment. Unsaved changes can be lost when you leave.'}].map((item,i)=><article key={item.q}><h3><button aria-expanded={faq===i} aria-controls={'home-faq-'+i} onClick={()=>setFaq(faq===i?null:i)}>{item.q}<ChevronDown size={18} aria-hidden="true" style={{transform:faq===i?'rotate(180deg)':''}}/></button></h3><p id={'home-faq-'+i} hidden={faq!==i}>{item.a}</p></article>)}</div>
+   <div>{homeFaqs.map((item,i)=><article key={item.q}><h3><button aria-expanded={faq===i} aria-controls={'home-faq-'+i} onClick={()=>setFaq(faq===i?null:i)}>{item.q}<ChevronDown size={18} aria-hidden="true" style={{transform:faq===i?'rotate(180deg)':''}}/></button></h3><p id={'home-faq-'+i} hidden={faq!==i}>{item.a}</p></article>)}</div>
   </section>
   <section className="home-section home-practice" aria-labelledby="home-practice-title">
-   <h2 id="home-practice-title">Online compilers and coding practice.</h2><p>Run JavaScript or Python online, try HTML/CSS previews, or explore React projects. Practise arrays, Python dictionaries, typed functions and SQL queries with examples and expected output.</p>
+   <h2 id="home-practice-title">Keep learning with coding practice</h2><p>Run JavaScript or Python online, try HTML/CSS previews, or explore React projects. Practise arrays, Python dictionaries, typed functions and SQL queries with examples and expected output.</p>
    <p><a href="/practice">Explore practice exercises</a></p>
    <nav aria-label="Coding tool guides">{[['/interview-prep','GenAI & Frontend interview preparation'],['/tools/python','Run Python online'],['/tools/javascript','JavaScript console playground'],['/tools/typescript','TypeScript playground'],['/tools/sql','Practise SQLite queries'],['/tools/json','Validate JSON'],['/tools/html-css','HTML and CSS live preview'],['/tools/react','React project playground'],['/tools/react-native','React Native web preview'],['/tools','Browse all coding tools']].map(([href,label])=><a key={href} href={href}>{label}</a>)}</nav>
    <p className="home-back-link"><a href="#tools">Back to tools</a></p>

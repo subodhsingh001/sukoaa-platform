@@ -17,7 +17,7 @@ export function UtilityPage({slug}:{slug:string}){
   <div className="pl"><Crumbs name={t.name} parent={{label:'Tools',href:'/tools'}}/>
    <div className="lab-intro"><div><h1>{t.h1}</h1><p>{t.description}</p></div></div>
    {t.kind==='schema'?<ToolSchemaStudio/>:t.kind==='rag'?<RagPlayground/>:<UtilityTool kind={t.kind}/>}
-   <section className="ut-seo" aria-labelledby="ut-about"><h2 id="ut-about">About this tool</h2><p>{t.lead}</p><h3>What you can do</h3><ul>{t.uses.map(u=><li key={u}>{u}</li>)}</ul><p><a href="/tools">All tools</a> · <a href="/play/tracks/llm-api">LLM API exercises</a> · <a href="/demo-api">Free demo API</a></p><Questions items={t.faq}/></section>
+   <section className="ut-seo" aria-labelledby="ut-about"><h2 id="ut-about">About this tool</h2><p>{t.lead}</p><h3>What you can do</h3><ul>{t.uses.map(u=><li key={u}>{u}</li>)}</ul><p><a href="/tools">All tools</a> · <a href="/play/tracks/llm-api">LLM API exercises</a> · <a href="/demo-api">Free demo API</a></p>{slug==='jwt-decoder'&&<p><a href="/learn/python/apis-and-json">Learn how APIs exchange JSON</a>. A decoded token is readable data; decoding does not verify who issued it.</p>}{slug==='token-counter'&&<p><a href="/learn/gen-ai/tokens">Learn about tokens and context windows</a>, then use this tool to inspect an example prompt.</p>}{slug==='rag-playground'&&<p><a href="/learn/gen-ai/rag">Study the RAG lesson</a> to connect chunking and retrieval to the example you run here.</p>}<Questions items={t.faq}/></section>
   </div>
  </SiteFrame>;
 }

@@ -1,8 +1,12 @@
+import {dsaProblems} from '../practice/problems';
 import {pythonSummaries,pythonHref,pythonLabel} from '../python-course/catalog';
 import {workbenchTools} from '../workbench/catalog';
 import {visibleCompilerLinks} from '../tool-order';
 export type Item={label:string;hint:string;href:string;group:string};
 const extra:Item[]=[
+ ...dsaProblems.map(problem=>({label:problem.title,hint:problem.pattern+' · '+problem.difficulty+' JavaScript checks',href:'/practice/dsa/'+problem.id,group:'DSA practice'})),
+ {label:'DSA pattern practice',hint:'JavaScript problems, automatic checks, hints, maps, stacks, sliding windows and binary search',href:'/practice/dsa',group:'Practice'},
+ {label:'GenAI engineering course',hint:'Learn tokens, retrieval, evaluation and agents',href:'/learn/gen-ai',group:'Learn'},
  {label:'Python tutorial for beginners',hint:'10 chapters, everyday functions and FastAPI, AI and pandas tracks',href:'/learn/python',group:'Learn'},
  ...pythonSummaries.map(item=>({label:pythonLabel(item),hint:item.description+' '+item.keywords,href:pythonHref(item.id),group:'Learn Python'})),
  ...workbenchTools.map(t=>({label:t.name,hint:t.description,href:'/tools/'+t.slug,group:'File and data tools'})),
@@ -35,7 +39,7 @@ const extra:Item[]=[
  {label:'Colour converter',hint:'HEX, RGB, HSL, contrast',href:'/tools/color-converter',group:'Tools'},
  {label:'LLM API exercises',hint:'Messages, streaming, keys',href:'/play/tracks/llm-api',group:'Practice'},
  {label:'RAG exercises',hint:'Chunks, embeddings, retrieval',href:'/play/tracks/rag',group:'Practice'},
- {label:'Downloads',hint:'Browser and extensions',href:'/downloads',group:'Pages'},
+ {label:'Downloads',hint:'Developer projects, FastAPI, PostgreSQL and local starters',href:'/downloads',group:'Pages'},
  {label:'About',hint:'What Sukoaa is building',href:'/about',group:'Pages'},
  {label:'Contact',hint:'Feedback and bug reports',href:'/contact',group:'Pages'},
 ];

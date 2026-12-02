@@ -1,4 +1,5 @@
 'use client';
+import {learningTagline} from '@/lib/marketing/home-content';
 import {ChevronUp} from 'lucide-react';
 import {footerGroups} from '@/lib/navigation';
 import {SukoaaLogo} from '@/components/SukoaaLogo';
@@ -8,5 +9,5 @@ function FooterLinks() {
 }
 export function SiteFooter({compact = false}: {compact?: boolean}) {
   if (compact) return <footer className="site-footer-compact"><details data-dropdown><summary>Site links <ChevronUp size={14} aria-hidden="true"/></summary><div className="site-footer-popover"><FooterLinks/><p>© {new Date().getFullYear()} Sukoaa</p></div></details></footer>;
-  return <footer className="site-footer"><div className="site-footer-inner"><div className="site-footer-brand"><a href="/" aria-label="Sukoaa home"><SukoaaLogo height={38}/></a><p>Free browser-based coding tools.</p></div><FooterLinks/><p className="site-copyright">© {new Date().getFullYear()} Sukoaa</p></div></footer>;
+  return <footer className="site-footer"><div className="site-footer-inner"><div className="site-footer-brand"><a href="/" aria-label="Sukoaa home"><SukoaaLogo height={38}/></a><p>{learningTagline}</p></div><FooterLinks/><p className="site-copyright">© {new Date().getFullYear()} Sukoaa</p></div></footer>;
 }

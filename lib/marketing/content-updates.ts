@@ -1,3 +1,5 @@
+import {practiceLessonPaths} from './practice-lessons';
+import {dsaPaths} from '../practice/problems';
 import {pythonPaths} from '../python-course/catalog';
 import {genPaths} from '../genai/catalog';
 import {interviewPaths} from '../interview/catalog';
@@ -14,12 +16,13 @@ const updates: Record<string, string> = Object.fromEntries([
   ].map(path => [path, '2026-11-24'])
 ]);
 
-updates['/'] = '2026-11-29'; // Python course discovery link added.
-
 // Search Console-led presentation updates; lesson data and URLs are unchanged.
 for (const path of ['/practice', '/practice/python', '/tools/pdf-organizer',
   '/learn/system-design/microservices', '/learn/system-design/zero-downtime-deployments',
   '/learn/system-design/rate-limiting']) updates[path] = '2026-11-28';
+
+// Learning-first homepage, project downloads and clearer course/lab copy.
+for (const path of ['/', '/about', '/privacy', '/tools/json-studio', '/tools/regex', '/tools/jwt-decoder', '/tools/token-counter', '/tools/rag-playground', '/downloads', '/learn/gen-ai', '/labs/postgresql', '/practice', '/practice/javascript', '/practice/python', '/practice/typescript', '/practice/sql', '/practice/json', ...practiceLessonPaths.filter(path=>path.startsWith('/practice/typescript/')), ...dsaPaths]) updates[path] = '2026-12-02';
 
 function validDate(value: string | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;

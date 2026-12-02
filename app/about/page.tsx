@@ -1,3 +1,4 @@
+import {dsaProblems} from '@/lib/practice/problems';
 import {supportContacts} from '@/lib/platform/support';
 import {practiceExercises} from '@/lib/marketing/practice';
 import {activities} from '@/lib/play/catalog';
@@ -9,7 +10,8 @@ export const metadata=pageMetadata('About Sukoaa: Browser Coding Tools & Practic
 export default function About(){
  const {support}=supportContacts();
  const collections=[
-  {name:'Coding practice exercises',count:practiceExercises.length,href:'/practice'},
+  {name:'DSA problems with code checks',count:dsaProblems.length,href:'/practice/dsa'},
+  {name:'Guided coding exercises',count:practiceExercises.length,href:'/practice'},
   {name:'Play & Learn activities',count:activities.length,href:'/play'},
   {name:'Interview preparation questions',count:questionSummaries.length,href:'/interview-prep'}
  ];
@@ -23,7 +25,8 @@ export default function About(){
    <p>JavaScript, TypeScript, Python, HTML/CSS and SQLite playgrounds run code on your device. Project studios support files, imports and previews for React, React Native Web, Angular and Next.js, with different runtime requirements. PHP, Laravel, FastAPI, PostgreSQL and Tailwind labs have their own documented scope. Check the matching tool guide for package support, execution limits and browser requirements.</p>
    <p>Languages that depend on a remote compiler require an available isolated runner. An editor or starter file does not establish that execution is available. The guide and workspace show the relevant requirements.</p>
    <h2>Learning content</h2>
-   <p>Practice exercises include starters, hints, expected results and written solutions. Play &amp; Learn activities include task-specific checks. Interview preparation provides reference answers and self-review rubrics. These are learning aids, not qualifications or hiring assessments.</p>
+   <p>Start with the <a href="/learn/python">Python tutorial</a> for core concepts, everyday functions and project tracks. The <a href="/learn/gen-ai">GenAI engineering course</a> and <a href="/learn/system-design">system design tutorials</a> combine explanations with worked tasks. Use the backend labs to test requests and queries.</p>
+   <p>Practice exercises include starters, hints, expected results and written solutions. TypeScript function exercises and the <a href="/practice/dsa">original JavaScript DSA problems</a> include automatic return-value checks against samples and additional cases. These checks run locally and do not measure every aspect of correctness or complexity. Play &amp; Learn activities include task-specific checks. Interview preparation provides reference answers and self-review rubrics. These are learning aids, not qualifications or hiring assessments.</p>
    <div className="fact-table"><table><thead><tr><th scope="col">Collection</th><th scope="col">Items</th></tr></thead><tbody>{collections.map(item=><tr key={item.href}><th scope="row"><a href={item.href}>{item.name}</a></th><td>{item.count}</td></tr>)}</tbody></table></div>
    <h2>AI and external services</h2>
    <p>Sukoaa does not run server-side AI agents. Token counting and the RAG playground’s retrieval and embedding steps run in your browser; the embedding option downloads its model when you use it. Tool schema generation uses a local rules-based parser.</p>

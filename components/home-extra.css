@@ -109,3 +109,11 @@
 @media(min-width:801px) and (max-width:1050px){.home-intro{gap:25px;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}.home-intro-visual{height:432px}.home-visual-browser{top:72px;left:6%;width:87%;height:240px}.home-visual-browser-body{padding-top:18px;gap:8px}.home-visual-editor{left:8%;top:228px;width:88%}.home-visual-callout{top:179px;padding:8px;font-size:12px}.home-visual-code{font-size:12px;padding-inline:9px}.home-visual-code>div{gap:8px}.home-visual-puzzle{width:55px;height:55px;right:2%;top:55px}}
 @media(max-width:800px){.home-intro{grid-template-columns:1fr;gap:28px}.home-intro-copy{max-width:660px}.home-intro-visual{width:100%;max-width:580px;justify-self:center;height:466px}.home-intro-copy>p{max-width:65ch}}
 @media(max-width:420px){.home-intro-visual{height:388px}.home-visual-label{left:18px;top:18px}.home-visual-browser{left:6%;top:63px;width:87%;height:240px}.home-visual-browser-body{padding-top:16px;gap:8px}.home-visual-puzzle{width:51px;height:51px;right:2%;top:52px;border-width:4px}.home-visual-puzzle>svg{width:27px;height:27px}.home-visual-callout{top:190px;left:3%;padding:8px;font-size:12px}.home-visual-editor{left:7%;top:210px;width:89%;height:166px}.home-visual-editor-bar{height:28px}.home-visual-code{font-size:12px;line-height:1.4;padding:8px}.home-visual-code>div{gap:7px}.home-visual-editor-foot{height:21px;padding-inline:8px}.home-visual-editor-foot>span:last-child{display:none}.home-visual-code>div:nth-child(3)>span:last-child{font-size:12px}}
+
+/* Learning entry points use their own grid, independent of global header styles. */
+.home-intro-actions,.home-goal-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.home-intro-actions>a,.home-goal-links>a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.home-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.home-goals>article{display:flex;flex-direction:column;padding:24px;border:1px solid var(--site-border);border-radius:var(--site-radius);background:var(--site-surface)}
+.home-goals .home-goal-links{margin-top:auto}
+@media(max-width:600px){.home-goals{grid-template-columns:minmax(0,1fr)}.home-goals>article{padding:18px}}

@@ -4,6 +4,7 @@ export function LearningToolGuide({kind}: {kind: 'json-studio' | 'text-compare'}
       <h2>How to validate, format and compare JSON</h2>
       <p>Paste an API response or configuration into Source JSON. Choose Validate &amp; format to check its syntax and indent the result, or Minify to remove formatting whitespace. JSON requires double-quoted property names and does not accept comments or trailing commas.</p>
       <p>To compare two documents, put the second one in Comparison JSON and choose Compare JSON. The result lists added, removed and changed values at their paths. Object property order is ignored; array order matters.</p>
+      <p>Want to understand the data behind an API response? <a href="/learn/python/apis-and-json">Learn how Python and APIs exchange JSON</a>, with small runnable examples.</p>
       <h3>Read a comparison result</h3>
       <p>If one document has <code>{'{"active":true}'}</code> and the other has <code>{'{"active":false}'}</code>, the result shows a changed value at <code>{'$["active"]'}</code>. Compare the before and after values before applying a change to your application.</p>
       <p>After formatting, expand the value tree and use Copy path to copy a bracket-notation path. Copy source copies the left input. Download JSON exports that input, including formatting changes you have applied; it does not export a difference report.</p>

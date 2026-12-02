@@ -4,6 +4,8 @@ import {browserReleaseUrl} from './browser-release';
 export const unavailableToolSlugs = ['c', 'cpp', 'rust', 'csharp', 'java'] as const;
 export const unlistedPaths: readonly string[] = [
   '/play/progress',
+  '/extensions',
+  '/publishing',
   '/labs/nodejs',
   ...unavailableToolSlugs.map(slug => '/tools/' + slug),
   '/extensions/quick-replies',
