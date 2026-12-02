@@ -90,3 +90,6 @@ await import('./prepare-python-packages.mjs');
 await import('./prepare-learning-runtimes.mjs');
 
 await import('./prepare-tokenizers.mjs');
+
+// Keep the downloadable handbook aligned with the authored course, using Node only.
+await import('./export-genai-guide.mjs');

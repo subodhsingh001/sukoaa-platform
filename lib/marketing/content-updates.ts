@@ -24,6 +24,9 @@ for (const path of ['/practice', '/practice/python', '/tools/pdf-organizer',
 // Learning-first homepage, project downloads and clearer course/lab copy.
 for (const path of ['/', '/about', '/privacy', '/tools/json-studio', '/tools/regex', '/tools/jwt-decoder', '/tools/token-counter', '/tools/rag-playground', '/downloads', '/learn/gen-ai', '/labs/postgresql', '/practice', '/practice/javascript', '/practice/python', '/practice/typescript', '/practice/sql', '/practice/json', ...practiceLessonPaths.filter(path=>path.startsWith('/practice/typescript/')), ...dsaPaths]) updates[path] = '2026-12-02';
 
+// Animated explainers and provider-resilience teaching added across the GenAI course.
+for(const path of genPaths) updates[path]='2026-12-02';
+
 function validDate(value: string | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
   const date = new Date(value + 'T00:00:00.000Z');

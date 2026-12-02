@@ -1,4 +1,5 @@
 'use client';
+import {CircuitBreakerLab} from './CircuitBreakerLab';
 import {useState} from 'react';
 import {probabilities,tokenCost,kvBytes,weightBytes,loraParameters,chainSuccess,judgeMetrics,contextBudget,initialAgent,advanceAgent,authorizeAction,retrieveToy} from '@/lib/genai/logic';
 function NumberField({label,value,onChange,min=0,max=1e9,step=1}:{label:string;value:number;onChange:(n:number)=>void;min?:number;max?:number;step?:number}){return <label>{label}<input type="number" min={min} max={max} step={step} value={value} onChange={e=>{const n=e.target.valueAsNumber;if(Number.isFinite(n)&&n>=min&&n<=max&&(step!==1||Number.isInteger(n)))onChange(n);}}/></label>;}
@@ -13,6 +14,7 @@ export function LearningLab({kind}:{kind:string}){
  const [input,setInput]=useState(1000),[output,setOutput]=useState(200),[ir,setIR]=useState(2),[or,setOR]=useState(8),[requests,setRequests]=useState(10000);
  const [layers,setLayers]=useState(32),[heads,setHeads]=useState(32),[dim,setDim]=useState(128),[tokens,setTokens]=useState(4096),[batch,setBatch]=useState(1),[bits,setBits]=useState(16),[billions,setBillions]=useState(7),[overhead,setOverhead]=useState(2),[gpu,setGPU]=useState(24);
  const [rank,setRank]=useState(8),[width,setWidth]=useState(4096),[matrices,setMatrices]=useState(1);
+ if(kind==='circuit')return <CircuitBreakerLab/>;
  let content:React.ReactNode;
  try{
  if(kind==='sampling'){const probs=probabilities([2,1,.2,-.5],temperature);content=<><p>Change temperature while keeping logits [2, 1, 0.2, −0.5] fixed. This is a deterministic probability calculation, not a language model or a truth score.</p><NumberField label="Temperature" value={temperature} onChange={setTemperature} min={.05} max={5} step={.05}/><div className="ga-bars">{probs.map((n,i)=><div key={i}><span>{['approve','reject','settled','pending'][i]}</span><meter min={0} max={1} value={n}/><strong>{pct(n)}</strong></div>)}</div><p>Predict which probability will grow before changing the value. The underlying facts remain unchanged.</p></>;}

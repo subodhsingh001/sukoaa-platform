@@ -1,9 +1,11 @@
+import {genSummaries} from '../genai/catalog';
 import {dsaProblems} from '../practice/problems';
 import {pythonSummaries,pythonHref,pythonLabel} from '../python-course/catalog';
 import {workbenchTools} from '../workbench/catalog';
 import {visibleCompilerLinks} from '../tool-order';
 export type Item={label:string;hint:string;href:string;group:string};
 const extra:Item[]=[
+ ...genSummaries.map(item=>({label:item.title+' tutorial',hint:item.simple+' '+(item.id==='next-token'?'LLM generation language model next token':item.id==='circuit-breakers'?'circuit breaker resilience retry':'GenAI animated explanation'),href:'/learn/gen-ai/'+item.id,group:'Learn GenAI'})),
  ...dsaProblems.map(problem=>({label:problem.title,hint:problem.pattern+' · '+problem.difficulty+' JavaScript checks',href:'/practice/dsa/'+problem.id,group:'DSA practice'})),
  {label:'DSA pattern practice',hint:'JavaScript problems, automatic checks, hints, maps, stacks, sliding windows and binary search',href:'/practice/dsa',group:'Practice'},
  {label:'GenAI engineering course',hint:'Learn tokens, retrieval, evaluation and agents',href:'/learn/gen-ai',group:'Learn'},

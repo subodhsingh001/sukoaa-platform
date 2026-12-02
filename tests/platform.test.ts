@@ -1,3 +1,4 @@
+import './genai-animation.test';
 import './graded-practice.test';
 import './learner-entry.test';
 import './dropdown-dismiss.test';

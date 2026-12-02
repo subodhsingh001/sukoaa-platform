@@ -1,0 +1,7 @@
+'use client';
+import {useState} from 'react';
+import {advanceCircuit,initialCircuit} from '@/lib/genai/circuit-breaker';
+export function CircuitBreakerLab(){
+ const [state,setState]=useState(initialCircuit);
+ return <section className="ga-lab"><h2>Try the circuit breaker yourself</h2><p>Three consecutive failures open this example breaker. While open, another request is blocked locally. Advance the example clock by 30 seconds, then try a successful or failed recovery probe. No API is contacted.</p><dl className="ga-metrics"><div><dt>State</dt><dd>{state.mode}</dd></div><div><dt>Provider calls</dt><dd>{state.providerCalls}</dd></div><div><dt>Blocked locally</dt><dd>{state.blocked}</dd></div></dl><p>Consecutive failures: {state.failures} · example clock: {state.now}s{state.mode==='open'?' · next probe after '+state.retryAt+'s':''}</p><div className="ga-actions"><button onClick={()=>setState(current=>advanceCircuit(current,'success'))}>Send successful request</button><button onClick={()=>setState(current=>advanceCircuit(current,'failure'))}>Send failing request</button><button onClick={()=>setState(current=>advanceCircuit(current,'advance'))}>Advance clock by 30s</button><button onClick={()=>setState(initialCircuit())}>Reset circuit experiment</button></div><output aria-live="polite">{state.message}</output><p className="ga-meta">Requests resolve immediately in this teaching model. It does not model concurrent probes or configure a production circuit breaker.</p></section>;
+}

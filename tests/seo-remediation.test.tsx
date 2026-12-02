@@ -13,7 +13,7 @@ test('page revisions preserve unchanged dates and reject malformed sitemap overr
   const date = (path: string, override = '') => contentLastModified(path, '2026-11-18', override).toISOString().slice(0, 10);
   assert.equal(date('/tools/text-compare'), '2026-11-24');
   assert.equal(date('/tools/token-counter'), '2026-12-02');
-  assert.equal(date('/learn/gen-ai/rag'), '2026-11-24');
+  assert.equal(date('/learn/gen-ai/rag'), '2026-12-02');
   assert.equal(date('/tools/python'), '2026-11-18');
   assert.equal(date('/tools/python', 'invalid'), '2026-11-18');
   assert.equal(date('/tools/python', '2026-02-30'), '2026-11-18');

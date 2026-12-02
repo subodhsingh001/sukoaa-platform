@@ -5,12 +5,13 @@ import {genLessons,genPaths} from '../lib/genai/catalog';
 import {probabilities,tokenCost,kvBytes,weightBytes,loraParameters,chainSuccess,judgeMetrics,contextBudget,initialAgent,advanceAgent,authorizeAction,retrieveToy,parseGenProgress,mergeGenProgress,blankProgress} from '../lib/genai/logic';
 import {codingTasks,mockRounds} from '../lib/genai/practice';
 import {learningLinks} from '../lib/navigation';
-test('GenAI curriculum covers all forty supplied concepts without duplicate routes',()=>{
- assert.equal(genLessons.length,40);assert.equal(new Set(genPaths).size,41);assert.equal(new Set(genLessons.map(x=>x.group)).size,10);
+test('GenAI curriculum preserves the forty core concepts and adds provider resilience without duplicate routes',()=>{
+ assert.equal(genLessons.length,41);assert.equal(new Set(genPaths).size,42);assert.equal(new Set(genLessons.map(x=>x.group)).size,10);
  assert.deepEqual(genLessons.slice(0,4).map(x=>x.title),['Tokens','Embeddings','Attention','Next token']);
- assert.deepEqual(genLessons.slice(-4).map(x=>x.title),['Token cost','KV cache','Quantization','Fine-tuning and LoRA']);
+ assert.deepEqual(genLessons.slice(36,40).map(x=>x.title),['Token cost','KV cache','Quantization','Fine-tuning and LoRA']);
  assert.ok(learningLinks.some(x=>x.href==='/learn/gen-ai'));
  for(const l of genLessons){assert.equal(l.stages.length,4);assert.ok(l.interview.followUpAnswer.length>120);assert.ok(l.exercise.solution.length>90);assert.ok(l.engineering.length>=2);assert.equal(new URL(l.references[0].url).protocol,'https:');}
+ assert.equal(genLessons[40].id,'circuit-breakers');assert.equal(genLessons[40].lab,'circuit');
  assert.equal(mockRounds.length,5);
 });
 test('sampling calculation remains normalized and stable at extreme logits',()=>{

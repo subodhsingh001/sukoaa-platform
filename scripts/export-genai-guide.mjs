@@ -1,0 +1,12 @@
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+const root=new URL('../',import.meta.url);
+const lessons=JSON.parse(await readFile(new URL('lib/genai/lessons.json',root),'utf8'));
+const modules=new Set(lessons.map(lesson=>lesson.group)).size;
+const lines=['# Sukoaa GenAI engineering preparation',`${lessons.length} concepts, ${modules} modules, original exercises and interview answers. Study material cannot guarantee a hiring outcome.`,'## How to study','Watch the animated explanation, pause at a step and read its caption. Try the alternative outcome when available. Work the example and attempt the task before reading its solution. Explain the mechanism, its assumptions and a failure case aloud, then use the interview answer to identify gaps. The integrated course includes local progress, experiments, coding tasks and mock rounds.','## Concepts',...lessons.map(lesson=>lesson.order+'. '+lesson.title)];
+for(const lesson of lessons)lines.push('## '+lesson.order+'. '+lesson.title,'Module: '+lesson.group,'### Mechanism',lesson.simple,'### Everyday explanation',lesson.analogy,'### Engineering detail',...lesson.engineering,'### Worked example',lesson.example,'### Walkthrough',...lesson.stages.map(step=>'**'+step.title+':** '+step.detail),'### Common misconception',lesson.misconception,'### Try it',lesson.exercise.prompt,'### Worked solution',lesson.exercise.solution,'### Interview question',lesson.interview.question,lesson.interview.answer,'### Follow-up',lesson.interview.followUp,lesson.interview.followUpAnswer,'### Primary background reference',...lesson.references.map(reference=>'- ['+reference.title+']('+reference.url+')'));
+lines.push('## Technical boundaries','Animations and toy experiments are teaching examples, not live models or a security certification. Circuit-breaker thresholds and clock values are illustrative. The integrated RAG and circuit-breaker animations include alternate outcomes. Cost and memory estimates require measured assumptions. Local course progress requires a backup before clearing browser data.');
+const directory=new URL('public/learn/gen-ai/',root),target=new URL('course-guide.md',directory),text=lines.join('\n\n')+'\n';
+await mkdir(directory,{recursive:true});
+if(await readFile(target,'utf8').catch(()=>null)!==text)await writeFile(target,text);
+console.log('Prepared GenAI handbook with '+lessons.length+' concepts: '+fileURLToPath(target));

@@ -2042,5 +2042,61 @@
       }
     ],
     "lab": "production"
+  },
+  {
+    "id": "circuit-breakers",
+    "title": "Circuit breakers and retries",
+    "simple": "A circuit breaker temporarily stops calls to a failing model provider. It allows a limited recovery probe before letting normal traffic resume.",
+    "analogy": "Think of a road that keeps leading to a broken bridge. A traffic gate closes so more cars do not get stuck. After a waiting period, one inspection vehicle checks the bridge before the road reopens. The gate does not repair the bridge.",
+    "engineering": [
+      "Scope the breaker to the dependency and failure class you want to protect. This sequential teaching example opens after three consecutive failures, waits 30 seconds and allows one probe. Production systems may use rolling failure windows, multiple probes, distributed coordination and other thresholds.",
+      "Set deadlines and timeouts as well as a breaker. Retry only appropriate transient failures, with bounded attempts and backoff; respect provider retry guidance and idempotency. Bad requests and authentication errors usually need correction rather than blind retries. A fallback must preserve permissions and be labelled clearly.",
+      "Measure provider calls, blocked calls, latency, errors and state transitions separately. Test persistent failure, recovery, a failed probe, concurrent traffic and a fallback outage. A breaker reduces repeated pressure; it cannot guarantee provider recovery or remove every cascading failure."
+    ],
+    "example": "An LLM provider times out on three consecutive calls. The example breaker opens. Two more incoming requests are rejected locally, so there have been three provider calls and two blocked calls. After 30 seconds, one probe reaches the provider. A successful probe closes the breaker; a failed probe opens it for another cooldown.",
+    "misconception": "Open does not mean traffic is allowed. An open breaker blocks calls. A cooldown expiring does not mean the provider is healthy, and a breaker is not the same as a retry loop.",
+    "exercise": {
+      "prompt": "Use the experiment to send three failing requests, then another request while open. Advance the clock and send a failing recovery probe. Explain which actions contacted the provider and why the failure starts a new cooldown.",
+      "solution": "The first three failures are provider calls; the third opens the breaker. A request while open is blocked locally and does not increase providerCalls. Advancing the clock makes the breaker half-open. The next failure is a real probe call and reopens the breaker with a fresh retry deadline. A later successful probe would reset failures and close it."
+    },
+    "interview": {
+      "question": "How would you protect a GenAI application when its model provider is timing out?",
+      "answer": "Use a bounded request deadline, sensible transient-error classification and a breaker around the affected provider. Fail fast while open, expose a clear temporary-unavailable or suitable fallback response, and probe recovery under controlled traffic. Keep retries bounded, observable and safe for the operation.",
+      "followUp": "What could go wrong with one breaker shared by every model and every tenant?",
+      "followUpAnswer": "Failures from one model, region, account quota or operation could block unrelated healthy work. Choose a scope matching the dependency and failure mode, and avoid mixing invalid user requests into outage statistics. In a distributed application, coordinate probe limits where needed, bound resources, preserve tenant permissions, and measure recovery and fallback behavior under concurrent load."
+    },
+    "stages": [
+      {
+        "title": "Closed",
+        "detail": "Pass requests and observe classified provider failures."
+      },
+      {
+        "title": "Open",
+        "detail": "After the threshold, block locally during a cooldown."
+      },
+      {
+        "title": "Half-open",
+        "detail": "Permit limited probes after the cooldown."
+      },
+      {
+        "title": "Probe outcome",
+        "detail": "Close after success, or reopen after another failure."
+      }
+    ],
+    "order": 41,
+    "group": "Production engineering",
+    "minutes": 18,
+    "prerequisites": "Understand an HTTP request, a timeout and the difference between a user error and a provider failure.",
+    "references": [
+      {
+        "title": "Microsoft Azure Architecture Center: Circuit Breaker pattern",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+      },
+      {
+        "title": "Microsoft Azure Architecture Center: Retry pattern",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+      }
+    ],
+    "lab": "circuit"
   }
 ]
