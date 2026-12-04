@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Workload question. Find recent orders for one customer.
+
+00:00:07.000 --> 00:00:14.000
+Candidate index. Place the common equality key first, then the ordering keys.
+
+00:00:14.000 --> 00:00:21.000
+Planner chooses a path. An index is available; this diagram does not predict the real plan.
+
+00:00:21.000 --> 00:00:28.000
+Measure before deciding. The query result stays the same; performance needs a real plan and workload.

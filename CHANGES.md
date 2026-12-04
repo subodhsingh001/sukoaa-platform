@@ -619,3 +619,22 @@ Validation result: Node 24.22.3 typecheck, all 367 tests and production build pa
   boundaries. Regenerated downloads automatically; retained existing source URLs.
 - Fixed the new RAG landing header against the site's navigation-header flex and
   fixed-height styles so the course title grows naturally on small screens.
+
+
+## SQL and PostgreSQL learning course — 4 December 2026
+
+- Added /learn/sql, sixteen lesson pages and a searchable daily reference with
+  34 common functions, operators and SQL constructs. Explain prerequisites,
+  row grain, types, NULLs, dates, joins, grouped results, windows and safe writes.
+- Added 32 original four-stage visual walkthroughs, controls, full written steps,
+  reduced-motion support and eight 28-second captioned MP4 recaps. Videos are
+  served locally, start only on request and have posters, captions and transcripts.
+- Added disposable real PostgreSQL practice through the existing pinned PGlite
+  worker, editable examples, sample-result feedback, hints and worked answers.
+  Corrected module-worker loading after real-browser QA caught the issue.
+- Added 48 foundation/applied/senior scenario answers with follow-ups, a reporting
+  project, local setup commands, SQL assertions and an automatically generated
+  handbook. Explain isolation, parameters, pooling, index costs and EXPLAIN limits.
+- Linked the course from the homepage, Learn menu, search and sitemap. Preserved
+  all existing URLs, metadata and analytics settings. Progress is optional local
+  checkmarks; no production database is connected or modified by the course.

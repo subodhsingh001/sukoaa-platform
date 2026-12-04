@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+First order. The frame initially contains order 101.
+
+00:00:07.000 --> 00:00:14.000
+Add the next row. 5900 + 2400 = 8300.
+
+00:00:14.000 --> 00:00:21.000
+Expand the frame. 8300 + 3600 = 11900.
+
+00:00:21.000 --> 00:00:28.000
+Finish the sequence. This example includes all statuses; a paid-only report needs its own filter.

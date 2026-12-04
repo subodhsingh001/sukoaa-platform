@@ -1,0 +1,4073 @@
+{
+  "reviewed": "2026-12-04",
+  "title": "SQL and PostgreSQL, from first query to real-world work",
+  "setup": "DROP SCHEMA IF EXISTS sql_school CASCADE;\nCREATE SCHEMA sql_school;\nSET search_path TO sql_school;\nSET TIME ZONE 'UTC';\nCREATE TABLE customers(id integer PRIMARY KEY, name text NOT NULL, city text, email text UNIQUE);\nCREATE TABLE products(id integer PRIMARY KEY, title text NOT NULL, category text NOT NULL, price_cents integer NOT NULL CHECK(price_cents>=0), stock integer NOT NULL CHECK(stock>=0), metadata jsonb NOT NULL DEFAULT '{}');\nCREATE TABLE orders(id integer PRIMARY KEY, customer_id integer NOT NULL REFERENCES customers(id), status text NOT NULL CHECK(status IN ('paid','pending','cancelled')), total_cents integer NOT NULL CHECK(total_cents>=0), created_at timestamptz NOT NULL);\nCREATE TABLE order_items(order_id integer REFERENCES orders(id), product_id integer REFERENCES products(id), quantity integer NOT NULL CHECK(quantity>0), unit_price_cents integer NOT NULL CHECK(unit_price_cents>=0), PRIMARY KEY(order_id,product_id));\nINSERT INTO customers VALUES(1,'Subo','Kolkata','subo@example.test'),(2,'Mira','Delhi','mira@example.test'),(3,'Dev',NULL,NULL);\nINSERT INTO products VALUES(1,'Notebook','Stationery',1200,5,'{\"color\":\"green\"}'),(2,'Lamp','Home',3500,2,'{\"color\":\"white\"}'),(3,'Bag','Travel',2400,0,'{\"color\":\"blue\"}'),(4,'Pen','Stationery',100,20,'{\"color\":\"blue\"}');\nINSERT INTO orders VALUES(101,1,'paid',5900,'2026-01-10T10:00:00Z'),(102,1,'pending',2400,'2026-01-11T10:00:00Z'),(103,2,'paid',3600,'2026-02-01T10:00:00Z'),(104,2,'cancelled',100,'2026-02-03T10:00:00Z');\nINSERT INTO order_items VALUES(101,1,2,1200),(101,2,1,3500),(102,3,1,2400),(103,1,3,1200),(104,4,1,100);\n",
+  "lessons": [
+    {
+      "id": "tables-and-select",
+      "title": "Tables, SQL and your first query",
+      "level": "Foundation",
+      "minutes": 30,
+      "goal": "Read rows and columns, distinguish SQL from PostgreSQL, and select only the fields you need.",
+      "analogy": "A table is a labeled register: each row is one recorded thing and each column describes one property.",
+      "where": "Product lists, customer records and report endpoints all begin with choosing the correct table and row meaning.",
+      "parts": [
+        {
+          "id": "read",
+          "title": "Read a table without changing it",
+          "explanation": "SQL is the language for querying and changing relational data. PostgreSQL is a database system that understands SQL and adds its own capabilities. SELECT reads a result; it does not automatically change the stored table. A query result is not ordered unless you ask for an order.",
+          "code": "SELECT id, title FROM products ORDER BY id;",
+          "expected": [
+            {
+              "id": 1,
+              "title": "Notebook"
+            },
+            {
+              "id": 2,
+              "title": "Lamp"
+            },
+            {
+              "id": 3,
+              "title": "Bag"
+            },
+            {
+              "id": 4,
+              "title": "Pen"
+            }
+          ],
+          "frames": [
+            {
+              "title": "Start with stored rows",
+              "detail": "Each product has its own ID, title, price and stock.",
+              "columns": [
+                "title",
+                "price",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "Notebook",
+                  1200,
+                  5
+                ],
+                [
+                  "Lamp",
+                  3500,
+                  2
+                ],
+                [
+                  "Bag",
+                  2400,
+                  0
+                ],
+                [
+                  "Pen",
+                  100,
+                  20
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Choose columns",
+              "detail": "SELECT id, title keeps only those columns in the result.",
+              "columns": [
+                "id",
+                "title"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Notebook"
+                ],
+                [
+                  2,
+                  "Lamp"
+                ],
+                [
+                  3,
+                  "Bag"
+                ],
+                [
+                  4,
+                  "Pen"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Choose order",
+              "detail": "ORDER BY id makes the displayed order deterministic.",
+              "columns": [
+                "id",
+                "title"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Notebook"
+                ],
+                [
+                  2,
+                  "Lamp"
+                ],
+                [
+                  3,
+                  "Bag"
+                ],
+                [
+                  4,
+                  "Pen"
+                ]
+              ],
+              "active": [
+                1
+              ]
+            },
+            {
+              "title": "Return a result",
+              "detail": "All four products remain stored. The query returned a projection.",
+              "columns": [
+                "id",
+                "title"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Notebook"
+                ],
+                [
+                  2,
+                  "Lamp"
+                ],
+                [
+                  3,
+                  "Bag"
+                ],
+                [
+                  4,
+                  "Pen"
+                ]
+              ],
+              "active": [
+                0,
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "care": [
+            "Prefer explicit columns in API queries so response shape is deliberate.",
+            "An ID identifies a row; it is not a promise that rows are physically stored in ID order."
+          ],
+          "video": "select"
+        },
+        {
+          "id": "aliases",
+          "title": "Name calculated output clearly",
+          "explanation": "An alias names an output column. It does not rename the stored column. We store whole cents in this sample: 1200 cents means 12.00 units, avoiding floating-point money arithmetic. A real system chooses an appropriate currency and numeric representation.",
+          "code": "SELECT title AS product, stock * 2 AS double_stock FROM products WHERE id = 1;",
+          "expected": [
+            {
+              "product": "Notebook",
+              "double_stock": 10
+            }
+          ],
+          "frames": [
+            {
+              "title": "Locate the row",
+              "detail": "id = 1 selects Notebook.",
+              "columns": [
+                "title",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "Notebook",
+                  5
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Calculate",
+              "detail": "For this row, stock times two is 10.",
+              "columns": [
+                "expression",
+                "value"
+              ],
+              "rows": [
+                [
+                  "5 * 2",
+                  10
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Apply aliases",
+              "detail": "The result column names become product and double_stock.",
+              "columns": [
+                "product",
+                "double_stock"
+              ],
+              "rows": [
+                [
+                  "Notebook",
+                  10
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Keep storage unchanged",
+              "detail": "The stored stock is still 5, not 10.",
+              "columns": [
+                "stored stock",
+                "result"
+              ],
+              "rows": [
+                [
+                  5,
+                  10
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Aliases describe returned columns; UPDATE changes stored data.",
+            "Do not use binary floating point casually for exact monetary amounts."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Return only product titles in alphabetical order.",
+        "starter": "SELECT title FROM products;",
+        "solution": "SELECT title FROM products ORDER BY title;",
+        "expected": [
+          {
+            "title": "Bag"
+          },
+          {
+            "title": "Lamp"
+          },
+          {
+            "title": "Notebook"
+          },
+          {
+            "title": "Pen"
+          }
+        ],
+        "hint": "Use ORDER BY on the text column.",
+        "reason": "ORDER BY title defines alphabetical ordering for this fixture. In general, text order follows the database collation."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "Does SELECT change the table?",
+          "answer": "A normal SELECT reads a result. It can choose columns, filter rows and calculate values without changing the stored rows.",
+          "followUp": "Is the returned row order guaranteed?",
+          "followUpAnswer": "Only an explicit ORDER BY defines an order; physical storage and a previous run are not a contract."
+        },
+        "Applied": {
+          "question": "An API starts returning a new field after a schema change. What might cause it?",
+          "answer": "A SELECT * query can change shape when columns are added. Choose response columns explicitly and map them to a documented API response.",
+          "followUp": "Does explicit selection solve authorization?",
+          "followUpAnswer": "No. The server must also restrict which rows and columns the caller may access."
+        },
+        "Senior": {
+          "question": "How do you define the grain of a query?",
+          "answer": "State what one output row represents before writing joins or aggregates. A product list has one row per product; an order-item report has a different grain.",
+          "followUp": "What will you verify?",
+          "followUpAnswer": "Check primary keys, join cardinality and result uniqueness with representative data, including missing and multiple matches."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: SQL tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+        }
+      ]
+    },
+    {
+      "id": "filter-sort-pagination",
+      "title": "Filtering, sorting and pagination",
+      "level": "Foundation",
+      "minutes": 30,
+      "goal": "Use WHERE, boolean conditions and deterministic paging.",
+      "analogy": "A shop assistant first selects suitable items, then arranges them and takes the requested page.",
+      "where": "Search screens, in-stock product filters and order-history endpoints.",
+      "parts": [
+        {
+          "id": "filter",
+          "title": "Keep only matching rows",
+          "explanation": "WHERE keeps rows where the condition is true. AND requires both conditions; OR requires at least one. Parentheses make mixed conditions readable. The animation describes logical results, not the physical query plan.",
+          "code": "SELECT title, stock FROM products WHERE stock > 0 AND price_cents < 2000 ORDER BY id;",
+          "expected": [
+            {
+              "title": "Notebook",
+              "stock": 5
+            },
+            {
+              "title": "Pen",
+              "stock": 20
+            }
+          ],
+          "frames": [
+            {
+              "title": "Input products",
+              "detail": "Four products are available to inspect.",
+              "columns": [
+                "title",
+                "price",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "Notebook",
+                  1200,
+                  5
+                ],
+                [
+                  "Lamp",
+                  3500,
+                  2
+                ],
+                [
+                  "Bag",
+                  2400,
+                  0
+                ],
+                [
+                  "Pen",
+                  100,
+                  20
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Check stock",
+              "detail": "Bag has zero stock and fails the stock condition.",
+              "columns": [
+                "title",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "Notebook",
+                  5
+                ],
+                [
+                  "Lamp",
+                  2
+                ],
+                [
+                  "Pen",
+                  20
+                ]
+              ],
+              "active": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "title": "Check price",
+              "detail": "Lamp costs 3500 cents and fails the price condition.",
+              "columns": [
+                "title",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "Notebook",
+                  5
+                ],
+                [
+                  "Pen",
+                  20
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Return matching rows",
+              "detail": "Both required conditions are true for Notebook and Pen.",
+              "columns": [
+                "title",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "Notebook",
+                  5
+                ],
+                [
+                  "Pen",
+                  20
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            }
+          ],
+          "care": [
+            "Parenthesize mixed AND/OR conditions.",
+            "WHERE is not a replacement for verified tenant or user authorization."
+          ]
+        },
+        {
+          "id": "page",
+          "title": "Sort with a stable tie-breaker",
+          "explanation": "A page needs a deterministic order. ORDER BY price_cents, id breaks ties by ID. OFFSET can become expensive or unstable as data changes; keyset pagination continues after a previously returned ordering key.",
+          "code": "SELECT id, title FROM products WHERE (price_cents, id) > (1200, 1) ORDER BY price_cents, id LIMIT 2;",
+          "expected": [
+            {
+              "id": 3,
+              "title": "Bag"
+            },
+            {
+              "id": 2,
+              "title": "Lamp"
+            }
+          ],
+          "frames": [
+            {
+              "title": "Sort by price and ID",
+              "detail": "The ascending order is Pen, Notebook, Bag, Lamp.",
+              "columns": [
+                "id",
+                "title",
+                "price"
+              ],
+              "rows": [
+                [
+                  4,
+                  "Pen",
+                  100
+                ],
+                [
+                  1,
+                  "Notebook",
+                  1200
+                ],
+                [
+                  3,
+                  "Bag",
+                  2400
+                ],
+                [
+                  2,
+                  "Lamp",
+                  3500
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Choose the cursor",
+              "detail": "The previous page ended at price 1200, id 1.",
+              "columns": [
+                "cursor price",
+                "cursor id"
+              ],
+              "rows": [
+                [
+                  1200,
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Continue after it",
+              "detail": "Rows greater than the cursor key remain.",
+              "columns": [
+                "id",
+                "title"
+              ],
+              "rows": [
+                [
+                  3,
+                  "Bag"
+                ],
+                [
+                  2,
+                  "Lamp"
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Limit the result",
+              "detail": "LIMIT 2 returns the next two rows in this order.",
+              "columns": [
+                "id",
+                "title"
+              ],
+              "rows": [
+                [
+                  3,
+                  "Bag"
+                ],
+                [
+                  2,
+                  "Lamp"
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            }
+          ],
+          "care": [
+            "Keep cursor comparison and ORDER BY consistent, including NULL and direction rules.",
+            "Keyset pagination changes access patterns; it does not provide a snapshot of changing data automatically."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "List the two cheapest in-stock products, breaking price ties by ID.",
+        "starter": "SELECT title FROM products ORDER BY id;",
+        "solution": "SELECT title FROM products WHERE stock > 0 ORDER BY price_cents, id LIMIT 2;",
+        "expected": [
+          {
+            "title": "Pen"
+          },
+          {
+            "title": "Notebook"
+          }
+        ],
+        "hint": "Filter first logically, then order by price and ID.",
+        "reason": "The stock filter excludes Bag; the explicit ordering makes Pen and Notebook the first two rows."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "Why can LIMIT return surprising rows?",
+          "answer": "Without ORDER BY the database can choose any convenient row order. LIMIT restricts the number, not which business ordering is intended.",
+          "followUp": "How do you handle ties?",
+          "followUpAnswer": "Add a unique tie-breaker, such as id, to the sorting key."
+        },
+        "Applied": {
+          "question": "The order-history page gets slower at large page numbers. What do you inspect?",
+          "answer": "Look at the plan, row counts and OFFSET depth. Consider a keyset cursor over a stable indexed ordering key when sequential navigation fits the product.",
+          "followUp": "What happens if dates tie?",
+          "followUpAnswer": "Include a unique ID in both the ORDER BY and cursor comparison."
+        },
+        "Senior": {
+          "question": "Can keyset pagination guarantee an unchanged dataset across requests?",
+          "answer": "No. New inserts, updates and deletes can still affect subsequent pages. Define the consistency requirement and use a version or snapshot strategy when it is actually needed.",
+          "followUp": "What do you test?",
+          "followUpAnswer": "Ties, concurrent writes, null ordering, forward/backward navigation, and whether the cursor can escape the caller’s scope."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: SELECT",
+          "url": "https://www.postgresql.org/docs/current/sql-select.html"
+        }
+      ]
+    },
+    {
+      "id": "null-and-conditions",
+      "title": "NULL, CASE and missing values",
+      "level": "Foundation",
+      "minutes": 30,
+      "goal": "Handle unknown values explicitly and distinguish NULL from empty text or zero.",
+      "analogy": "A blank form field can mean unknown; it is not automatically the number zero.",
+      "where": "Optional addresses, missing profile data, unpaid totals and user-facing fallback labels.",
+      "parts": [
+        {
+          "id": "null",
+          "title": "Test for missing values",
+          "explanation": "NULL represents a missing or unknown value. Equality with NULL is not a true/false shortcut: use IS NULL or IS NOT NULL. An empty string is a real text value and differs from NULL.",
+          "code": "SELECT name FROM customers WHERE city IS NULL ORDER BY id;",
+          "expected": [
+            {
+              "name": "Dev"
+            }
+          ],
+          "frames": [
+            {
+              "title": "Read customers",
+              "detail": "Dev has no recorded city.",
+              "columns": [
+                "name",
+                "city"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  "Kolkata"
+                ],
+                [
+                  "Mira",
+                  "Delhi"
+                ],
+                [
+                  "Dev",
+                  null
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Apply IS NULL",
+              "detail": "Known city values do not match the missing-value condition.",
+              "columns": [
+                "name",
+                "city"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  "Kolkata"
+                ],
+                [
+                  "Mira",
+                  "Delhi"
+                ],
+                [
+                  "Dev",
+                  null
+                ]
+              ],
+              "active": [
+                2
+              ]
+            },
+            {
+              "title": "Keep the unknown row",
+              "detail": "Only Dev remains.",
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Dev"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Do not invent a city",
+              "detail": "The query reports missing data, not an assumed location.",
+              "columns": [
+                "name",
+                "city"
+              ],
+              "rows": [
+                [
+                  "Dev",
+                  null
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "column = NULL is not the missing-value test.",
+            "NOT IN can produce unknown results when its subquery contains NULL; understand the semantics before using it."
+          ]
+        },
+        {
+          "id": "fallback",
+          "title": "Use COALESCE and CASE deliberately",
+          "explanation": "COALESCE returns the first non-NULL argument. CASE selects a value according to conditions. They are SQL expressions, not evidence that the underlying data has been repaired.",
+          "code": "SELECT name, COALESCE(city, 'Not supplied') AS city_label, CASE WHEN city IS NULL THEN 'incomplete' ELSE 'ready' END AS profile FROM customers ORDER BY id;",
+          "expected": [
+            {
+              "name": "Subo",
+              "city_label": "Kolkata",
+              "profile": "ready"
+            },
+            {
+              "name": "Mira",
+              "city_label": "Delhi",
+              "profile": "ready"
+            },
+            {
+              "name": "Dev",
+              "city_label": "Not supplied",
+              "profile": "incomplete"
+            }
+          ],
+          "frames": [
+            {
+              "title": "Missing city",
+              "detail": "Dev has NULL in the stored city column.",
+              "columns": [
+                "name",
+                "city"
+              ],
+              "rows": [
+                [
+                  "Dev",
+                  null
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Choose display fallback",
+              "detail": "COALESCE substitutes a label in the result.",
+              "columns": [
+                "city_label"
+              ],
+              "rows": [
+                [
+                  "Not supplied"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Classify with CASE",
+              "detail": "The missing city produces incomplete.",
+              "columns": [
+                "profile"
+              ],
+              "rows": [
+                [
+                  "incomplete"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Keep the distinction",
+              "detail": "Display fallback does not overwrite the stored NULL.",
+              "columns": [
+                "stored",
+                "display"
+              ],
+              "rows": [
+                [
+                  null,
+                  "Not supplied"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Do not replace unknown numeric values with zero unless that matches the domain.",
+            "NULLIF can prevent division by zero, but you still need to define what the missing result means."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Return customers who supplied a city.",
+        "starter": "SELECT name FROM customers ORDER BY id;",
+        "solution": "SELECT name FROM customers WHERE city IS NOT NULL ORDER BY id;",
+        "expected": [
+          {
+            "name": "Subo"
+          },
+          {
+            "name": "Mira"
+          }
+        ],
+        "hint": "Use IS NOT NULL rather than != NULL.",
+        "reason": "A known value passes IS NOT NULL; Dev’s missing city does not."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "Are NULL, empty text and zero the same?",
+          "answer": "No. NULL is missing or unknown, empty text is a text value, and zero is a numeric value. Compare or substitute them only according to the business meaning.",
+          "followUp": "Does COUNT(city) count NULLs?",
+          "followUpAnswer": "No. COUNT(*) counts rows; COUNT(city) counts non-NULL city values."
+        },
+        "Applied": {
+          "question": "Why did NOT IN unexpectedly return no rows?",
+          "answer": "A NULL in the compared set can make the predicate unknown. If the intent is absence of a matching row, a correctly correlated NOT EXISTS often expresses it more clearly.",
+          "followUp": "Is replacement always equivalent?",
+          "followUpAnswer": "No. Confirm the intended NULL semantics and compare boundary cases before rewriting."
+        },
+        "Senior": {
+          "question": "Should an analytics pipeline turn all missing revenue into zero?",
+          "answer": "Only when missing truly means no revenue. Unknown ingestion, unavailable rates or incomplete transactions need a separate state; replacing them with zero can distort decisions.",
+          "followUp": "What would you measure?",
+          "followUpAnswer": "Missingness by source and time, downstream denominator changes, and whether reported totals separate known zero from unknown."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Comparison functions",
+          "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+        },
+        {
+          "title": "PostgreSQL: Conditional expressions",
+          "url": "https://www.postgresql.org/docs/current/functions-conditional.html"
+        }
+      ]
+    },
+    {
+      "id": "everyday-functions",
+      "title": "Everyday text, number and date functions",
+      "level": "Foundation",
+      "minutes": 30,
+      "goal": "Use common functions without losing meaning, units or time-zone boundaries.",
+      "analogy": "A function is a small transformation: trim a label, round a displayed amount, or group a timestamp into a month.",
+      "where": "Cleaned search labels, price formatting, monthly reports and time-based filters.",
+      "parts": [
+        {
+          "id": "text",
+          "title": "Clean and display text",
+          "explanation": "TRIM removes boundary spaces and LOWER changes case. These operations can help display or comparison, but normalization rules vary by domain. Keep the original value when it has business or audit value.",
+          "code": "SELECT LOWER(TRIM('  Notebook  ')) AS cleaned, LENGTH('SQL') AS letters, SPLIT_PART('staff@example.test','@',2) AS domain;",
+          "expected": [
+            {
+              "cleaned": "notebook",
+              "letters": 3,
+              "domain": "example.test"
+            }
+          ],
+          "frames": [
+            {
+              "title": "Input label",
+              "detail": "Spaces and case are visible in the source.",
+              "columns": [
+                "value"
+              ],
+              "rows": [
+                [
+                  "  Notebook  "
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Trim boundary spaces",
+              "detail": "TRIM removes leading and trailing spaces.",
+              "columns": [
+                "value"
+              ],
+              "rows": [
+                [
+                  "Notebook"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Normalize case",
+              "detail": "LOWER produces notebook for this example.",
+              "columns": [
+                "value"
+              ],
+              "rows": [
+                [
+                  "notebook"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Return named outputs",
+              "detail": "The other expressions calculate length and split the email.",
+              "columns": [
+                "cleaned",
+                "letters",
+                "domain"
+              ],
+              "rows": [
+                [
+                  "notebook",
+                  3,
+                  "example.test"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "LOWER(column) can need an expression index or a different design for indexed lookup.",
+            "Case folding and collation are not identical across every language and dataset."
+          ]
+        },
+        {
+          "id": "dates",
+          "title": "Filter a time range precisely",
+          "explanation": "Use a half-open range: start included, next boundary excluded. It avoids guessing the last fraction of a day. For real timestamps define the intended time zone; a reporting month is a business choice, not always UTC.",
+          "code": "SELECT id FROM orders WHERE created_at >= TIMESTAMPTZ '2026-01-01 00:00:00+00' AND created_at < TIMESTAMPTZ '2026-02-01 00:00:00+00' ORDER BY id;",
+          "expected": [
+            {
+              "id": 101
+            },
+            {
+              "id": 102
+            }
+          ],
+          "frames": [
+            {
+              "title": "Four orders",
+              "detail": "Two are in January and two in February.",
+              "columns": [
+                "id",
+                "month"
+              ],
+              "rows": [
+                [
+                  101,
+                  "Jan"
+                ],
+                [
+                  102,
+                  "Jan"
+                ],
+                [
+                  103,
+                  "Feb"
+                ],
+                [
+                  104,
+                  "Feb"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Include the start",
+              "detail": "January 1 is inside the requested interval.",
+              "columns": [
+                "boundary",
+                "rule"
+              ],
+              "rows": [
+                [
+                  "Jan 1",
+                  "included"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Exclude the next boundary",
+              "detail": "February 1 belongs to the next interval.",
+              "columns": [
+                "boundary",
+                "rule"
+              ],
+              "rows": [
+                [
+                  "Feb 1",
+                  "excluded"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Keep January rows",
+              "detail": "Orders 101 and 102 meet the timestamp range.",
+              "columns": [
+                "id"
+              ],
+              "rows": [
+                [
+                  101
+                ],
+                [
+                  102
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            }
+          ],
+          "care": [
+            "Do not convert timestamps to formatted text just to filter them.",
+            "Date-truncation, time zones and daylight-saving transitions require explicit report rules."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Return the first three letters of Notebook in upper case.",
+        "starter": "SELECT title FROM products WHERE id=1;",
+        "solution": "SELECT UPPER(SUBSTRING(title FROM 1 FOR 3)) AS short_name FROM products WHERE id=1;",
+        "expected": [
+          {
+            "short_name": "NOT"
+          }
+        ],
+        "hint": "Combine SUBSTRING and UPPER.",
+        "reason": "SUBSTRING selects Not; UPPER returns NOT. The alias matches the expected output column."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "When would you use COALESCE, LOWER and ROUND?",
+          "answer": "COALESCE chooses a non-NULL fallback, LOWER normalizes text case, and ROUND controls numeric rounding. Each has a distinct meaning; none is a universal data-cleaning fix.",
+          "followUp": "Where can you practise more?",
+          "followUpAnswer": "Use the common-functions reference; it includes runnable PostgreSQL examples and notes on NULLs and types."
+        },
+        "Applied": {
+          "question": "Why prefer a timestamp range to EXTRACT(month) = 1 for an order screen?",
+          "answer": "A proper range can include the year and exact time zone boundaries, and can work well with a suitable timestamp index. A month-only comparison mixes years.",
+          "followUp": "Does that guarantee an index scan?",
+          "followUpAnswer": "No. Check the actual plan, selectivity and statistics on representative data."
+        },
+        "Senior": {
+          "question": "A report differs between Kolkata and UTC. What do you clarify?",
+          "answer": "Whether grouping is based on a business-local calendar day/month or an absolute UTC interval. Store and transform timestamps consistently, and compute boundaries deliberately.",
+          "followUp": "What edge cases matter?",
+          "followUpAnswer": "Midnight boundaries, daylight-saving regions, input offsets, missing time zones and repeated or nonexistent local times."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: String functions",
+          "url": "https://www.postgresql.org/docs/current/functions-string.html"
+        },
+        {
+          "title": "PostgreSQL: Date/time functions",
+          "url": "https://www.postgresql.org/docs/current/functions-datetime.html"
+        }
+      ]
+    },
+    {
+      "id": "aggregation",
+      "title": "COUNT, GROUP BY and HAVING",
+      "level": "Foundation",
+      "minutes": 30,
+      "goal": "Choose a row grain, aggregate at that grain and filter groups correctly.",
+      "analogy": "Sort receipts into labeled piles, then total each pile.",
+      "where": "Sales dashboards, stock summaries and customer-spend reports.",
+      "parts": [
+        {
+          "id": "counts",
+          "title": "Count rows versus known values",
+          "explanation": "COUNT(*) counts rows. COUNT(column) counts non-NULL values in that column. SUM adds values and can return NULL for an empty input. COUNT is an aggregate function; GROUP BY decides which rows form each group.",
+          "code": "SELECT COUNT(*)::int AS customers, COUNT(city)::int AS known_cities FROM customers;",
+          "expected": [
+            {
+              "customers": 3,
+              "known_cities": 2
+            }
+          ],
+          "frames": [
+            {
+              "title": "Three customer rows",
+              "detail": "All three rows exist.",
+              "columns": [
+                "name",
+                "city"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  "Kolkata"
+                ],
+                [
+                  "Mira",
+                  "Delhi"
+                ],
+                [
+                  "Dev",
+                  null
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Count all rows",
+              "detail": "COUNT(*) counts Subo, Mira and Dev.",
+              "columns": [
+                "count"
+              ],
+              "rows": [
+                [
+                  3
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Count known cities",
+              "detail": "COUNT(city) excludes Dev’s NULL.",
+              "columns": [
+                "known_cities"
+              ],
+              "rows": [
+                [
+                  2
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Return both measures",
+              "detail": "The counts answer different questions.",
+              "columns": [
+                "customers",
+                "known_cities"
+              ],
+              "rows": [
+                [
+                  3,
+                  2
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "COUNT(*) and COUNT(nullable_column) are not interchangeable.",
+            "SUM of an empty set is NULL; a zero fallback must match the domain."
+          ]
+        },
+        {
+          "id": "groups",
+          "title": "Group first, then filter totals",
+          "explanation": "GROUP BY creates one output row per group. WHERE filters input rows; HAVING filters the grouped result. Decide whether the report includes paid, pending or cancelled orders before summing.",
+          "code": "SELECT customer_id, SUM(total_cents)::int AS paid_cents FROM orders WHERE status='paid' GROUP BY customer_id HAVING SUM(total_cents) > 4000 ORDER BY customer_id;",
+          "expected": [
+            {
+              "customer_id": 1,
+              "paid_cents": 5900
+            }
+          ],
+          "frames": [
+            {
+              "title": "Choose paid orders",
+              "detail": "Pending and cancelled orders are outside this report.",
+              "columns": [
+                "customer",
+                "paid cents"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ],
+                [
+                  2,
+                  3600
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Group by customer",
+              "detail": "Customer 1 and customer 2 have separate piles.",
+              "columns": [
+                "group",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ],
+                [
+                  2,
+                  3600
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Apply HAVING",
+              "detail": "Only totals greater than 4000 remain.",
+              "columns": [
+                "customer",
+                "paid cents"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Return one row per group",
+              "detail": "The result grain is a customer, not an order item.",
+              "columns": [
+                "customer",
+                "paid cents"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Filter business statuses deliberately.",
+            "Never add order totals after a one-to-many join without checking duplication."
+          ],
+          "video": "grouping"
+        }
+      ],
+      "practice": {
+        "prompt": "Count products in each category, ordered by category.",
+        "starter": "SELECT category FROM products ORDER BY category;",
+        "solution": "SELECT category, COUNT(*)::int AS product_count FROM products GROUP BY category ORDER BY category;",
+        "expected": [
+          {
+            "category": "Home",
+            "product_count": 1
+          },
+          {
+            "category": "Stationery",
+            "product_count": 2
+          },
+          {
+            "category": "Travel",
+            "product_count": 1
+          }
+        ],
+        "hint": "Use GROUP BY category and COUNT(*).",
+        "reason": "Each group becomes one row; Stationery contains Notebook and Pen."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "What is the difference between WHERE and HAVING?",
+          "answer": "WHERE filters input rows. HAVING filters groups after aggregation in the logical result. Use WHERE for paid rows and HAVING for a minimum paid total.",
+          "followUp": "Can you put SUM(total) directly in WHERE?",
+          "followUpAnswer": "Not as a normal aggregate at that query level; filter the aggregate with HAVING or an outer query."
+        },
+        "Applied": {
+          "question": "Revenue doubled after joining order_items. Why?",
+          "answer": "One order can have several items, repeating the order-level total. Either sum item-level extended prices or aggregate each side at the intended order grain before joining.",
+          "followUp": "Will SUM(DISTINCT total) fix it?",
+          "followUpAnswer": "Not generally: two different orders can have the same total, so distinct values can wrongly merge them."
+        },
+        "Senior": {
+          "question": "How would you validate a financial or operations report?",
+          "answer": "Define grain, statuses, currency units, refunds and time boundaries. Reconcile independent totals, test fan-out and missing joins, and document when late-arriving data changes historical results.",
+          "followUp": "What should an interview answer show?",
+          "followUpAnswer": "A small counterexample, a correct query shape and a verification strategy, rather than only naming GROUP BY."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Aggregate tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        },
+        {
+          "title": "PostgreSQL: Aggregate functions",
+          "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
+        }
+      ]
+    },
+    {
+      "id": "joins",
+      "title": "Joins, missing matches and duplicate totals",
+      "level": "Foundation",
+      "minutes": 30,
+      "goal": "Use INNER and LEFT joins while tracking one-to-many relationships.",
+      "analogy": "Match a customer register to receipts by customer ID, rather than matching names that may repeat.",
+      "where": "Order-history screens, customers with no purchases and reports combining related tables.",
+      "parts": [
+        {
+          "id": "inner",
+          "title": "Match related rows by key",
+          "explanation": "An INNER JOIN returns matching pairs. If a customer has two orders, that customer appears twice at order grain. This is expected cardinality, not automatically a duplicate bug.",
+          "code": "SELECT c.name, o.id AS order_id FROM customers c JOIN orders o ON o.customer_id=c.id ORDER BY o.id;",
+          "expected": [
+            {
+              "name": "Subo",
+              "order_id": 101
+            },
+            {
+              "name": "Subo",
+              "order_id": 102
+            },
+            {
+              "name": "Mira",
+              "order_id": 103
+            },
+            {
+              "name": "Mira",
+              "order_id": 104
+            }
+          ],
+          "frames": [
+            {
+              "title": "Customer IDs",
+              "detail": "Each customer is identified by a key.",
+              "columns": [
+                "id",
+                "name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Subo"
+                ],
+                [
+                  2,
+                  "Mira"
+                ],
+                [
+                  3,
+                  "Dev"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Order references",
+              "detail": "Several orders can reference the same customer.",
+              "columns": [
+                "order",
+                "customer"
+              ],
+              "rows": [
+                [
+                  101,
+                  1
+                ],
+                [
+                  102,
+                  1
+                ],
+                [
+                  103,
+                  2
+                ],
+                [
+                  104,
+                  2
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Make matching pairs",
+              "detail": "Subo matches both 101 and 102.",
+              "columns": [
+                "name",
+                "order"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  101
+                ],
+                [
+                  "Subo",
+                  102
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Return all matches",
+              "detail": "Dev has no order and is absent from an INNER JOIN.",
+              "columns": [
+                "name",
+                "order"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  101
+                ],
+                [
+                  "Subo",
+                  102
+                ],
+                [
+                  "Mira",
+                  103
+                ],
+                [
+                  "Mira",
+                  104
+                ]
+              ],
+              "active": [
+                0,
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "care": [
+            "Write the intended ON condition; a missing join condition can multiply rows.",
+            "Compare key counts before and after joining."
+          ]
+        },
+        {
+          "id": "left",
+          "title": "Keep customers without matching paid orders",
+          "explanation": "A LEFT JOIN retains every left-side customer. Put the paid-order condition in ON when customers without a paid match must remain. COUNT(o.id) counts matched orders; COUNT(*) would count the preserved customer row too.",
+          "code": "SELECT c.name, COUNT(o.id)::int AS paid_orders FROM customers c LEFT JOIN orders o ON o.customer_id=c.id AND o.status='paid' GROUP BY c.id,c.name ORDER BY c.id;",
+          "expected": [
+            {
+              "name": "Subo",
+              "paid_orders": 1
+            },
+            {
+              "name": "Mira",
+              "paid_orders": 1
+            },
+            {
+              "name": "Dev",
+              "paid_orders": 0
+            }
+          ],
+          "frames": [
+            {
+              "title": "Keep all customers",
+              "detail": "The left side contains Subo, Mira and Dev.",
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Subo"
+                ],
+                [
+                  "Mira"
+                ],
+                [
+                  "Dev"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Match only paid orders",
+              "detail": "The ON condition finds paid matches.",
+              "columns": [
+                "name",
+                "paid order"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  101
+                ],
+                [
+                  "Mira",
+                  103
+                ],
+                [
+                  "Dev",
+                  null
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Preserve no-match rows",
+              "detail": "Dev’s joined order is NULL, not a real order.",
+              "columns": [
+                "name",
+                "paid order"
+              ],
+              "rows": [
+                [
+                  "Dev",
+                  null
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Count the right key",
+              "detail": "COUNT(o.id) yields zero for Dev.",
+              "columns": [
+                "name",
+                "paid_orders"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  1
+                ],
+                [
+                  "Mira",
+                  1
+                ],
+                [
+                  "Dev",
+                  0
+                ]
+              ],
+              "active": [
+                2
+              ]
+            }
+          ],
+          "care": [
+            "A right-table WHERE condition can remove the NULL-preserved rows.",
+            "NULL keys and one-to-many relationships require explicit tests."
+          ],
+          "video": "joins"
+        }
+      ],
+      "practice": {
+        "prompt": "List every customer and their total paid amount in cents, including zero for no paid orders.",
+        "starter": "SELECT name FROM customers ORDER BY id;",
+        "solution": "SELECT c.name, COALESCE(SUM(o.total_cents),0)::int AS paid_cents FROM customers c LEFT JOIN orders o ON o.customer_id=c.id AND o.status='paid' GROUP BY c.id,c.name ORDER BY c.id;",
+        "expected": [
+          {
+            "name": "Subo",
+            "paid_cents": 5900
+          },
+          {
+            "name": "Mira",
+            "paid_cents": 3600
+          },
+          {
+            "name": "Dev",
+            "paid_cents": 0
+          }
+        ],
+        "hint": "Keep the paid filter in ON, then aggregate each customer.",
+        "reason": "LEFT JOIN retains Dev; SUM has no non-NULL match for Dev, and the report deliberately represents no paid orders as zero."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "When do INNER JOIN and LEFT JOIN differ?",
+          "answer": "INNER JOIN keeps matching pairs. LEFT JOIN also preserves unmatched left rows with NULL right-side values.",
+          "followUp": "Why is Dev missing from INNER JOIN?",
+          "followUpAnswer": "There is no order whose customer_id matches Dev’s id."
+        },
+        "Applied": {
+          "question": "Why did a LEFT JOIN stop showing customers with zero paid orders?",
+          "answer": "A WHERE condition such as o.status = paid rejects the NULL-preserved row. If the requirement is to retain all customers, restrict paid matches in ON or prefilter the right side.",
+          "followUp": "How do you count correctly?",
+          "followUpAnswer": "Count a non-NULL right-side key rather than COUNT(*) for matched rows."
+        },
+        "Senior": {
+          "question": "How do you prevent join fan-out from corrupting a dashboard?",
+          "answer": "Define the target grain, understand key uniqueness, pre-aggregate one-to-many inputs where appropriate and test adversarial data. DISTINCT is not a substitute for identifying the correct grain.",
+          "followUp": "What sample exposes a bad fix?",
+          "followUpAnswer": "Two separate orders with the same total expose why SUM(DISTINCT total) is incorrect."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Joins",
+          "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+        }
+      ]
+    },
+    {
+      "id": "subqueries-and-ctes",
+      "title": "EXISTS, subqueries and readable CTEs",
+      "level": "Applied",
+      "minutes": 30,
+      "goal": "Express existence checks and separate a complex query into understandable stages.",
+      "analogy": "Ask whether a matching receipt exists before deciding which customer belongs on a list.",
+      "where": "No-order customer segments, eligibility checks and multi-stage report queries.",
+      "parts": [
+        {
+          "id": "exists",
+          "title": "Find customers with no orders",
+          "explanation": "NOT EXISTS checks whether a correlated inner query has no matching row. It expresses absence without relying on a NULL-sensitive NOT IN list. The database may optimize the shape; the animation is logical.",
+          "code": "SELECT c.name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.id) ORDER BY c.id;",
+          "expected": [
+            {
+              "name": "Dev"
+            }
+          ],
+          "frames": [
+            {
+              "title": "Visit each customer",
+              "detail": "Check for an order matching the customer ID.",
+              "columns": [
+                "customer",
+                "has order"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  true
+                ],
+                [
+                  "Mira",
+                  true
+                ],
+                [
+                  "Dev",
+                  false
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Apply NOT EXISTS",
+              "detail": "Customers with a match are excluded.",
+              "columns": [
+                "customer",
+                "keep"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  false
+                ],
+                [
+                  "Mira",
+                  false
+                ],
+                [
+                  "Dev",
+                  true
+                ]
+              ],
+              "active": [
+                2
+              ]
+            },
+            {
+              "title": "Keep Dev",
+              "detail": "No matching order exists for Dev.",
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Dev"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Return the segment",
+              "detail": "No order content needs to be duplicated into this result.",
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Dev"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "A correlated predicate must refer to the intended outer row.",
+            "EXISTS tests row existence, not whether a selected expression is non-NULL."
+          ]
+        },
+        {
+          "id": "cte",
+          "title": "Name an intermediate result",
+          "explanation": "WITH gives a subquery a readable name. It helps explain intent but does not guarantee a speed improvement or materialization. PostgreSQL can inline or materialize CTEs according to query properties and options.",
+          "code": "WITH paid AS (SELECT customer_id, total_cents FROM orders WHERE status='paid') SELECT customer_id, SUM(total_cents)::int AS total FROM paid GROUP BY customer_id ORDER BY customer_id;",
+          "expected": [
+            {
+              "customer_id": 1,
+              "total": 5900
+            },
+            {
+              "customer_id": 2,
+              "total": 3600
+            }
+          ],
+          "frames": [
+            {
+              "title": "Filter paid orders",
+              "detail": "The paid step excludes pending and cancelled orders.",
+              "columns": [
+                "customer",
+                "cents"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ],
+                [
+                  2,
+                  3600
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Name the relation paid",
+              "detail": "A CTE is a named query result, not a new permanent table.",
+              "columns": [
+                "relation",
+                "rows"
+              ],
+              "rows": [
+                [
+                  "paid",
+                  2
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Aggregate that result",
+              "detail": "Sum the paid values per customer.",
+              "columns": [
+                "customer",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ],
+                [
+                  2,
+                  3600
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Inspect the actual plan separately",
+              "detail": "Readability and execution strategy are different concerns.",
+              "columns": [
+                "customer",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ],
+                [
+                  2,
+                  3600
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            }
+          ],
+          "care": [
+            "Do not assume WITH always runs once or is always faster.",
+            "Compare equivalent queries using EXPLAIN and representative data."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Return customers with at least one paid order.",
+        "starter": "SELECT name FROM customers ORDER BY id;",
+        "solution": "SELECT c.name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.id AND o.status='paid') ORDER BY c.id;",
+        "expected": [
+          {
+            "name": "Subo"
+          },
+          {
+            "name": "Mira"
+          }
+        ],
+        "hint": "Use EXISTS with both customer correlation and paid status.",
+        "reason": "Each qualifying customer appears once because the outer query reads customers rather than one row per matching order."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "What does EXISTS return conceptually?",
+          "answer": "Whether its subquery produces any row for the current condition. It is useful when you need existence rather than every matching detail.",
+          "followUp": "Does SELECT 1 have special counting behavior?",
+          "followUpAnswer": "No. It is a conventional expression; EXISTS is interested in row existence."
+        },
+        "Applied": {
+          "question": "When would EXISTS avoid a duplicate-customer problem?",
+          "answer": "When the requirement is customers having a match, a join can create one output per order. EXISTS keeps one outer customer row without a DISTINCT cleanup.",
+          "followUp": "Could a join still be appropriate?",
+          "followUpAnswer": "Yes, when the result needs order details or the intended grain is a matching pair."
+        },
+        "Senior": {
+          "question": "Is a CTE an optimization boundary?",
+          "answer": "Not universally. PostgreSQL’s behavior depends on references, side effects, recursion and materialization controls. Read the plan rather than treating WITH as a performance rule.",
+          "followUp": "What would you compare?",
+          "followUpAnswer": "Actual row counts, repeated work, filtering opportunities, memory/spill and total latency under the same workload."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: WITH queries",
+          "url": "https://www.postgresql.org/docs/current/queries-with.html"
+        },
+        {
+          "title": "PostgreSQL: Subquery expressions",
+          "url": "https://www.postgresql.org/docs/current/functions-subquery.html"
+        }
+      ]
+    },
+    {
+      "id": "window-functions",
+      "title": "Ranking and running totals with windows",
+      "level": "Applied",
+      "minutes": 30,
+      "goal": "Keep individual rows while calculating over a defined partition and order.",
+      "analogy": "Write a running total beside each receipt instead of merging all receipts into one row.",
+      "where": "Customer leaderboards, latest orders per user, running totals and previous-row comparisons.",
+      "parts": [
+        {
+          "id": "rank",
+          "title": "Number rows inside each customer group",
+          "explanation": "ROW_NUMBER assigns a sequence within a partition. It does not collapse rows like GROUP BY. Choose a deterministic ordering key when ties are possible. RANK leaves gaps after ties; DENSE_RANK does not.",
+          "code": "SELECT customer_id, id, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at,id)::int AS position FROM orders ORDER BY customer_id,position;",
+          "expected": [
+            {
+              "customer_id": 1,
+              "id": 101,
+              "position": 1
+            },
+            {
+              "customer_id": 1,
+              "id": 102,
+              "position": 2
+            },
+            {
+              "customer_id": 2,
+              "id": 103,
+              "position": 1
+            },
+            {
+              "customer_id": 2,
+              "id": 104,
+              "position": 2
+            }
+          ],
+          "frames": [
+            {
+              "title": "Keep four order rows",
+              "detail": "Window calculations retain row identity.",
+              "columns": [
+                "customer",
+                "order"
+              ],
+              "rows": [
+                [
+                  1,
+                  101
+                ],
+                [
+                  1,
+                  102
+                ],
+                [
+                  2,
+                  103
+                ],
+                [
+                  2,
+                  104
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Partition by customer",
+              "detail": "The numbering restarts for each customer.",
+              "columns": [
+                "customer",
+                "order",
+                "position"
+              ],
+              "rows": [
+                [
+                  1,
+                  101,
+                  1
+                ],
+                [
+                  1,
+                  102,
+                  2
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Start the next partition",
+              "detail": "Customer 2 begins again at position 1.",
+              "columns": [
+                "customer",
+                "order",
+                "position"
+              ],
+              "rows": [
+                [
+                  2,
+                  103,
+                  1
+                ],
+                [
+                  2,
+                  104,
+                  2
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Return all rows with labels",
+              "detail": "No orders were merged into a single group row.",
+              "columns": [
+                "customer",
+                "order",
+                "position"
+              ],
+              "rows": [
+                [
+                  1,
+                  101,
+                  1
+                ],
+                [
+                  1,
+                  102,
+                  2
+                ],
+                [
+                  2,
+                  103,
+                  1
+                ],
+                [
+                  2,
+                  104,
+                  2
+                ]
+              ],
+              "active": [
+                0,
+                1,
+                2,
+                3
+              ]
+            }
+          ],
+          "care": [
+            "Use a unique tie-breaker for ROW_NUMBER when row selection matters.",
+            "Window values are not available to WHERE at the same query level; use a subquery or CTE."
+          ]
+        },
+        {
+          "id": "running",
+          "title": "Define the running-total frame",
+          "explanation": "A window frame controls which rows contribute to each calculation. ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW expresses a row-by-row running total under the chosen ordering.",
+          "code": "SELECT id, SUM(total_cents) OVER (ORDER BY created_at,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)::int AS running_cents FROM orders ORDER BY created_at,id;",
+          "expected": [
+            {
+              "id": 101,
+              "running_cents": 5900
+            },
+            {
+              "id": 102,
+              "running_cents": 8300
+            },
+            {
+              "id": 103,
+              "running_cents": 11900
+            },
+            {
+              "id": 104,
+              "running_cents": 12000
+            }
+          ],
+          "frames": [
+            {
+              "title": "First order",
+              "detail": "The frame initially contains order 101.",
+              "columns": [
+                "order",
+                "running"
+              ],
+              "rows": [
+                [
+                  101,
+                  5900
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Add the next row",
+              "detail": "5900 + 2400 = 8300.",
+              "columns": [
+                "order",
+                "running"
+              ],
+              "rows": [
+                [
+                  101,
+                  5900
+                ],
+                [
+                  102,
+                  8300
+                ]
+              ],
+              "active": [
+                1
+              ]
+            },
+            {
+              "title": "Expand the frame",
+              "detail": "8300 + 3600 = 11900.",
+              "columns": [
+                "order",
+                "running"
+              ],
+              "rows": [
+                [
+                  101,
+                  5900
+                ],
+                [
+                  102,
+                  8300
+                ],
+                [
+                  103,
+                  11900
+                ]
+              ],
+              "active": [
+                2
+              ]
+            },
+            {
+              "title": "Finish the sequence",
+              "detail": "This example includes all statuses; a paid-only report needs its own filter.",
+              "columns": [
+                "order",
+                "running"
+              ],
+              "rows": [
+                [
+                  101,
+                  5900
+                ],
+                [
+                  102,
+                  8300
+                ],
+                [
+                  103,
+                  11900
+                ],
+                [
+                  104,
+                  12000
+                ]
+              ],
+              "active": [
+                3
+              ]
+            }
+          ],
+          "care": [
+            "Default frames and peer rows can surprise you; state the intended frame.",
+            "Choose which business rows belong in the window before calculating it."
+          ],
+          "video": "windows"
+        }
+      ],
+      "practice": {
+        "prompt": "Return the latest order for each customer who has orders.",
+        "starter": "SELECT customer_id,id FROM orders ORDER BY id;",
+        "solution": "WITH ranked AS (SELECT customer_id,id,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY created_at DESC,id DESC) AS rn FROM orders) SELECT customer_id,id FROM ranked WHERE rn=1 ORDER BY customer_id;",
+        "expected": [
+          {
+            "customer_id": 1,
+            "id": 102
+          },
+          {
+            "customer_id": 2,
+            "id": 104
+          }
+        ],
+        "hint": "Rank descending inside each customer, then filter rn in an outer query.",
+        "reason": "The CTE computes row numbers before the outer WHERE chooses the first row per customer."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "How does a window aggregate differ from GROUP BY?",
+          "answer": "GROUP BY normally creates one output row per group. A window calculation can add a group-related value to each original row.",
+          "followUp": "What does PARTITION BY do?",
+          "followUpAnswer": "It defines independent groups over which the window calculation operates."
+        },
+        "Applied": {
+          "question": "How do you select the latest order per customer?",
+          "answer": "Rank each customer’s orders by created_at descending and a unique tie-breaker, then select row number one in an outer query. PostgreSQL DISTINCT ON is another option with its own ordering requirements.",
+          "followUp": "Why is MAX(date) alone insufficient?",
+          "followUpAnswer": "It finds a date, not necessarily the complete matching row, and ties still need a rule."
+        },
+        "Senior": {
+          "question": "Why did equal timestamps produce an unexpected running total?",
+          "answer": "The ordering may have peers, and a default RANGE-style frame can include them together. Specify a deterministic order and the frame that matches the business requirement.",
+          "followUp": "What test exposes it?",
+          "followUpAnswer": "Use multiple rows with the same timestamp and compare ROWS with the intended peer-sensitive behavior."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Window tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial-window.html"
+        },
+        {
+          "title": "PostgreSQL: Window functions",
+          "url": "https://www.postgresql.org/docs/current/functions-window.html"
+        }
+      ]
+    },
+    {
+      "id": "schema-and-constraints",
+      "title": "Schema design, keys and constraints",
+      "level": "Applied",
+      "minutes": 30,
+      "goal": "Protect valid relationships and choose types that match the domain.",
+      "analogy": "A well-designed form has required fields, unique reference numbers and checks that related records exist.",
+      "where": "New tables, foreign keys, product inventory and migration planning.",
+      "parts": [
+        {
+          "id": "keys",
+          "title": "Use keys to protect relationships",
+          "explanation": "A primary key identifies a row and is non-NULL and unique. A foreign key requires referenced values to exist, subject to its NULL rules and configured actions. These checks protect integrity; they do not authorize users.",
+          "code": "CREATE TABLE notes(id integer PRIMARY KEY, customer_id integer NOT NULL REFERENCES customers(id), body text NOT NULL CHECK(length(body)>0)); INSERT INTO notes VALUES(1,1,'Call after 5'); SELECT id,customer_id FROM notes;",
+          "expected": [
+            {
+              "id": 1,
+              "customer_id": 1
+            }
+          ],
+          "frames": [
+            {
+              "title": "Existing customers",
+              "detail": "Customer 1 exists.",
+              "columns": [
+                "id",
+                "name"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Subo"
+                ],
+                [
+                  2,
+                  "Mira"
+                ],
+                [
+                  3,
+                  "Dev"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "New note",
+              "detail": "The note refers to customer 1.",
+              "columns": [
+                "note",
+                "customer"
+              ],
+              "rows": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Check the foreign key",
+              "detail": "The relationship is valid because the referenced key exists.",
+              "columns": [
+                "referenced id",
+                "exists"
+              ],
+              "rows": [
+                [
+                  1,
+                  true
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Store the valid row",
+              "detail": "An unknown customer ID would be rejected.",
+              "columns": [
+                "note",
+                "customer"
+              ],
+              "rows": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Choose ON DELETE behavior deliberately; CASCADE can remove related rows.",
+            "Foreign-key columns are not automatically indexed merely because a foreign key exists."
+          ]
+        },
+        {
+          "id": "normalize",
+          "title": "Keep relationships in separate tables",
+          "explanation": "Store an order once and its items in another table. This avoids copying customer contact data into every line. Historical facts, such as the purchase-time item price, can deliberately be stored on the order item.",
+          "code": "SELECT oi.order_id, p.title, oi.quantity, oi.unit_price_cents FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=101 ORDER BY p.id;",
+          "expected": [
+            {
+              "order_id": 101,
+              "title": "Notebook",
+              "quantity": 2,
+              "unit_price_cents": 1200
+            },
+            {
+              "order_id": 101,
+              "title": "Lamp",
+              "quantity": 1,
+              "unit_price_cents": 3500
+            }
+          ],
+          "frames": [
+            {
+              "title": "One order",
+              "detail": "Order 101 is one business record.",
+              "columns": [
+                "order",
+                "customer"
+              ],
+              "rows": [
+                [
+                  101,
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Separate its items",
+              "detail": "The same order has two item rows.",
+              "columns": [
+                "order",
+                "product",
+                "qty"
+              ],
+              "rows": [
+                [
+                  101,
+                  1,
+                  2
+                ],
+                [
+                  101,
+                  2,
+                  1
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Preserve historical price",
+              "detail": "Each item records the price agreed for that purchase.",
+              "columns": [
+                "product",
+                "unit cents"
+              ],
+              "rows": [
+                [
+                  1,
+                  1200
+                ],
+                [
+                  2,
+                  3500
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Join labels when needed",
+              "detail": "Current product labels are joined without replacing historical prices.",
+              "columns": [
+                "title",
+                "qty",
+                "unit cents"
+              ],
+              "rows": [
+                [
+                  "Notebook",
+                  2,
+                  1200
+                ],
+                [
+                  "Lamp",
+                  1,
+                  3500
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            }
+          ],
+          "care": [
+            "Normalization reduces update anomalies; denormalization needs a clear maintenance contract.",
+            "CHECK allows NULL when its condition is unknown, so combine NOT NULL when required."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Create a wishlist table with a composite key, insert one product and return its IDs.",
+        "starter": "-- Create wishlist, insert customer 1 / product 2, then select.",
+        "solution": "CREATE TABLE wishlist(customer_id integer REFERENCES customers(id),product_id integer REFERENCES products(id),PRIMARY KEY(customer_id,product_id)); INSERT INTO wishlist VALUES(1,2); SELECT customer_id,product_id FROM wishlist;",
+        "expected": [
+          {
+            "customer_id": 1,
+            "product_id": 2
+          }
+        ],
+        "hint": "A composite primary key prevents the same pair from appearing twice.",
+        "reason": "The key establishes uniqueness of the relationship; foreign keys protect references."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "Why use primary and foreign keys?",
+          "answer": "Primary keys identify rows; foreign keys protect references between tables. They prevent certain invalid states regardless of which application writes the data.",
+          "followUp": "Do keys enforce business authorization?",
+          "followUpAnswer": "No. Permissions and caller-specific scope are separate controls."
+        },
+        "Applied": {
+          "question": "Where should an order item’s unit price live?",
+          "answer": "On the order item when it represents the agreed historical purchase price. Reading the current product price would rewrite history when the catalog changes.",
+          "followUp": "Is all copied data bad normalization?",
+          "followUpAnswer": "No. Historical facts and deliberate denormalization have different purposes from accidental duplicated current state."
+        },
+        "Senior": {
+          "question": "How do you add a constraint to a busy production table?",
+          "answer": "Plan data validation, lock impact, deployment compatibility and rollback. Some PostgreSQL constraints support staged validation; choose the applicable method and rehearse on representative data.",
+          "followUp": "What should you avoid promising?",
+          "followUpAnswer": "That a syntactically valid migration is automatically zero downtime or that every constraint can be added without meaningful locks."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "title": "PostgreSQL: Data types",
+          "url": "https://www.postgresql.org/docs/current/datatype.html"
+        }
+      ]
+    },
+    {
+      "id": "writes-and-upserts",
+      "title": "INSERT, UPDATE, DELETE and upserts",
+      "level": "Applied",
+      "minutes": 30,
+      "goal": "Write deliberately, inspect affected rows and distinguish an upsert from a complete workflow.",
+      "analogy": "A stock clerk changes a specific register entry and checks the receipt of what changed.",
+      "where": "Inventory adjustments, profile updates, deduplicated imports and retryable operations.",
+      "parts": [
+        {
+          "id": "update",
+          "title": "Change a bounded set and inspect RETURNING",
+          "explanation": "UPDATE changes rows that meet its WHERE condition. RETURNING reports changed rows and is useful for checking a write result. In this course the database is disposable; production writes need authorization and a rollback plan.",
+          "code": "UPDATE products SET stock=stock+2 WHERE id=1 RETURNING id,stock;",
+          "expected": [
+            {
+              "id": 1,
+              "stock": 7
+            }
+          ],
+          "frames": [
+            {
+              "title": "Original stock",
+              "detail": "Notebook starts with stock 5.",
+              "columns": [
+                "id",
+                "stock"
+              ],
+              "rows": [
+                [
+                  1,
+                  5
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Match the intended row",
+              "detail": "WHERE id=1 excludes all other products.",
+              "columns": [
+                "target id"
+              ],
+              "rows": [
+                [
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Apply the change",
+              "detail": "The update adds two to the stored value.",
+              "columns": [
+                "id",
+                "stock"
+              ],
+              "rows": [
+                [
+                  1,
+                  7
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Inspect RETURNING",
+              "detail": "The returned row confirms which record changed in this transaction.",
+              "columns": [
+                "id",
+                "stock"
+              ],
+              "rows": [
+                [
+                  1,
+                  7
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "An omitted WHERE can change every row.",
+            "A returned row does not prove an unrelated external side effect completed."
+          ]
+        },
+        {
+          "id": "upsert",
+          "title": "Handle a known conflict explicitly",
+          "explanation": "ON CONFLICT targets a unique or primary-key conflict. DO UPDATE can update the existing row, but the intended conflict key and duplicate-request behavior must be designed. Upsert alone is not end-to-end idempotency.",
+          "code": "CREATE TABLE preferences(customer_id integer PRIMARY KEY REFERENCES customers(id),theme text NOT NULL); INSERT INTO preferences VALUES(1,'light'); INSERT INTO preferences VALUES(1,'dark') ON CONFLICT(customer_id) DO UPDATE SET theme=EXCLUDED.theme; SELECT customer_id,theme FROM preferences;",
+          "expected": [
+            {
+              "customer_id": 1,
+              "theme": "dark"
+            }
+          ],
+          "frames": [
+            {
+              "title": "First preference",
+              "detail": "Customer 1 already has light theme.",
+              "columns": [
+                "customer",
+                "theme"
+              ],
+              "rows": [
+                [
+                  1,
+                  "light"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "New proposal",
+              "detail": "The insert proposes dark for the same unique customer.",
+              "columns": [
+                "customer",
+                "theme"
+              ],
+              "rows": [
+                [
+                  1,
+                  "dark"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Resolve the conflict",
+              "detail": "The declared conflict key routes to DO UPDATE.",
+              "columns": [
+                "action"
+              ],
+              "rows": [
+                [
+                  "update existing row"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Return stored preference",
+              "detail": "There is still one row for customer 1.",
+              "columns": [
+                "customer",
+                "theme"
+              ],
+              "rows": [
+                [
+                  1,
+                  "dark"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Do not silently overwrite meaningful data on the wrong unique key.",
+            "Retrying increments can apply twice; a uniqueness rule and operation ID may be needed."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Increase only the Lamp stock by one and return id and stock.",
+        "starter": "SELECT id,stock FROM products WHERE id=2;",
+        "solution": "UPDATE products SET stock=stock+1 WHERE id=2 RETURNING id,stock;",
+        "expected": [
+          {
+            "id": 2,
+            "stock": 3
+          }
+        ],
+        "hint": "Use UPDATE with WHERE id=2 and RETURNING.",
+        "reason": "The fixture begins with two Lamps, so the update returns three."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "Why inspect affected rows?",
+          "answer": "A successful statement can change zero rows if nothing matched. RETURNING or affected-row counts help distinguish a real update from a missing record or failed precondition.",
+          "followUp": "What if more rows changed than expected?",
+          "followUpAnswer": "Treat it as a failed assumption, investigate scope and avoid declaring the operation complete."
+        },
+        "Applied": {
+          "question": "How would you make a retryable import avoid duplicate rows?",
+          "answer": "Use a business-appropriate unique key and conflict policy. For side effects, also store an operation identity and define how repeated requests map to the same outcome.",
+          "followUp": "Is ON CONFLICT always enough?",
+          "followUpAnswer": "No. It handles a database conflict, not automatically a larger workflow spanning messages or payments."
+        },
+        "Senior": {
+          "question": "How do you safely remove old data from a large table?",
+          "answer": "Define retention, dependencies, authorization and recovery requirements. Consider bounded batches and index support, monitor locks/WAL/replication, and verify the final result.",
+          "followUp": "What should be rehearsed?",
+          "followUpAnswer": "Failure mid-batch, concurrent writers, foreign-key effects, restore procedure and whether the process can resume without deleting the wrong range."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: INSERT",
+          "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+        },
+        {
+          "title": "PostgreSQL: UPDATE",
+          "url": "https://www.postgresql.org/docs/current/sql-update.html"
+        }
+      ]
+    },
+    {
+      "id": "transactions",
+      "title": "Transactions, rollback and savepoints",
+      "level": "Applied",
+      "minutes": 30,
+      "goal": "Group related writes and understand what COMMIT and ROLLBACK promise.",
+      "analogy": "Keep all pages of a change together; either accept the set or discard it.",
+      "where": "Creating an order and items, inventory reservations and multi-step record changes.",
+      "parts": [
+        {
+          "id": "rollback",
+          "title": "Undo an unfinished transaction",
+          "explanation": "BEGIN starts a transaction. Changes become part of that transaction until COMMIT accepts them or ROLLBACK discards them. The example changes stock then rolls back, so the stored starting value returns.",
+          "code": "BEGIN; UPDATE products SET stock=stock-1 WHERE id=1; ROLLBACK; SELECT id,stock FROM products WHERE id=1;",
+          "expected": [
+            {
+              "id": 1,
+              "stock": 5
+            }
+          ],
+          "frames": [
+            {
+              "title": "Before BEGIN",
+              "detail": "Notebook stock is 5.",
+              "columns": [
+                "state",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "committed",
+                  5
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Inside the transaction",
+              "detail": "The transaction changes stock to 4.",
+              "columns": [
+                "state",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "uncommitted",
+                  4
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "ROLLBACK",
+              "detail": "Discard the transaction’s changes.",
+              "columns": [
+                "action"
+              ],
+              "rows": [
+                [
+                  "rollback"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "After rollback",
+              "detail": "The original committed stock is still 5.",
+              "columns": [
+                "state",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "committed",
+                  5
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "A database rollback cannot undo an email already sent to an external provider.",
+            "Keep transactions short and handle failure paths explicitly."
+          ],
+          "video": "transactions"
+        },
+        {
+          "id": "savepoint",
+          "title": "Undo only part of a transaction",
+          "explanation": "A SAVEPOINT marks a place inside a transaction. ROLLBACK TO can undo later changes while preserving earlier work. Decide whether partial progress is valid for your business operation.",
+          "code": "BEGIN; UPDATE products SET stock=stock+1 WHERE id=1; SAVEPOINT optional_step; UPDATE products SET stock=stock+10 WHERE id=1; ROLLBACK TO optional_step; COMMIT; SELECT stock FROM products WHERE id=1;",
+          "expected": [
+            {
+              "stock": 6
+            }
+          ],
+          "frames": [
+            {
+              "title": "First change",
+              "detail": "Stock changes from 5 to 6.",
+              "columns": [
+                "stock"
+              ],
+              "rows": [
+                [
+                  6
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Mark a savepoint",
+              "detail": "optional_step remembers the transaction position.",
+              "columns": [
+                "savepoint",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "optional_step",
+                  6
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Discard the later step",
+              "detail": "A temporary +10 is undone back to the savepoint.",
+              "columns": [
+                "discarded stock",
+                "kept stock"
+              ],
+              "rows": [
+                [
+                  16,
+                  6
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Commit the valid part",
+              "detail": "The earlier +1 is committed, leaving stock 6.",
+              "columns": [
+                "stock"
+              ],
+              "rows": [
+                [
+                  6
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Do not use savepoints to hide errors that should invalidate the whole operation.",
+            "Connection pooling requires transaction statements to use the same database connection."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Try reducing Bag stock inside a transaction, then roll back and return the original stock.",
+        "starter": "BEGIN;\nUPDATE products SET stock = stock + 1 WHERE id = 3;\n-- Undo the change, then read stock.",
+        "solution": "BEGIN;\nUPDATE products SET stock = stock + 1 WHERE id = 3;\nROLLBACK;\nSELECT stock FROM products WHERE id = 3;",
+        "expected": [
+          {
+            "stock": 0
+          }
+        ],
+        "hint": "Use BEGIN and ROLLBACK around a temporary write.",
+        "reason": "The rollback leaves the disposable fixture unchanged. A real negative stock attempt would also fail its CHECK constraint."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "What does atomicity mean?",
+          "answer": "The database treats the transaction as an all-or-nothing group of changes. It does not mean the entire distributed application becomes one atomic system.",
+          "followUp": "Does ROLLBACK undo an external HTTP request?",
+          "followUpAnswer": "No. External side effects need their own coordination or compensation design."
+        },
+        "Applied": {
+          "question": "Why can an application transaction fail when queries use different pool connections?",
+          "answer": "A transaction belongs to a database session. BEGIN on one connection does not wrap a query sent through another. Acquire one client, use it for the transaction and release it in cleanup.",
+          "followUp": "What must the error path do?",
+          "followUpAnswer": "Attempt rollback as appropriate and return or discard the client according to driver/pool behavior."
+        },
+        "Senior": {
+          "question": "How do you publish an event reliably with a database change?",
+          "answer": "One approach writes the business row and an outbox record in the same transaction, then a separate publisher sends and records progress with idempotent handling.",
+          "followUp": "What remains difficult?",
+          "followUpAnswer": "Duplicate delivery, publisher crashes, ordering requirements and monitoring; an outbox does not make arbitrary external effects exactly once."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        },
+        {
+          "title": "PostgreSQL: SAVEPOINT",
+          "url": "https://www.postgresql.org/docs/current/sql-savepoint.html"
+        }
+      ]
+    },
+    {
+      "id": "concurrency",
+      "title": "Concurrent writes, isolation and stock races",
+      "level": "Senior",
+      "minutes": 30,
+      "goal": "Recognize races, choose atomic writes and understand isolation and retry boundaries.",
+      "analogy": "Two people may reach for the last item; a separate check and later update is not one protected operation.",
+      "where": "Last-seat booking, inventory checkout, task claiming and concurrent profile changes.",
+      "parts": [
+        {
+          "id": "atomic",
+          "title": "Make the precondition part of the update",
+          "explanation": "Use one conditional UPDATE when the change can be expressed atomically. The row count or RETURNING result tells the application whether the stock precondition succeeded. This single-session demo does not simulate competing transactions.",
+          "code": "UPDATE products SET stock=stock-1 WHERE id=2 AND stock>=1 RETURNING id,stock;",
+          "expected": [
+            {
+              "id": 2,
+              "stock": 1
+            }
+          ],
+          "frames": [
+            {
+              "title": "Starting stock",
+              "detail": "Lamp stock is 2.",
+              "columns": [
+                "product",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "Lamp",
+                  2
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Check inside the statement",
+              "detail": "The WHERE predicate requires stock >= 1.",
+              "columns": [
+                "condition",
+                "passes"
+              ],
+              "rows": [
+                [
+                  "stock >= 1",
+                  true
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Apply the decrement",
+              "detail": "The matching row changes to 1 in this statement.",
+              "columns": [
+                "product",
+                "stock"
+              ],
+              "rows": [
+                [
+                  "Lamp",
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Inspect the outcome",
+              "detail": "No returned row would mean the precondition did not match.",
+              "columns": [
+                "returned id",
+                "stock"
+              ],
+              "rows": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "A prior SELECT followed by an unconditional UPDATE can race.",
+            "For multi-row invariants consider locks, constraints, isolation and bounded retry—not only one-row arithmetic."
+          ],
+          "video": "concurrency"
+        },
+        {
+          "id": "version",
+          "title": "Use an expected version for optimistic updates",
+          "explanation": "An optimistic update includes the version the caller read. The write proceeds only if that version still matches; it increments the version on success. Other writers must follow the same protocol.",
+          "code": "CREATE TABLE drafts(id integer PRIMARY KEY,body text NOT NULL,version integer NOT NULL); INSERT INTO drafts VALUES(1,'old',1); UPDATE drafts SET body='new',version=version+1 WHERE id=1 AND version=1; UPDATE drafts SET body='stale',version=version+1 WHERE id=1 AND version=1; SELECT body,version FROM drafts;",
+          "expected": [
+            {
+              "body": "new",
+              "version": 2
+            }
+          ],
+          "frames": [
+            {
+              "title": "Caller reads version 1",
+              "detail": "The draft is old, version 1.",
+              "columns": [
+                "body",
+                "version"
+              ],
+              "rows": [
+                [
+                  "old",
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "First write matches",
+              "detail": "The update changes the body and advances the version.",
+              "columns": [
+                "body",
+                "version"
+              ],
+              "rows": [
+                [
+                  "new",
+                  2
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Stale write does not match",
+              "detail": "A second request still expects version 1 and changes zero rows.",
+              "columns": [
+                "expected",
+                "current"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Keep the accepted version",
+              "detail": "The stale body did not overwrite the new value.",
+              "columns": [
+                "body",
+                "version"
+              ],
+              "rows": [
+                [
+                  "new",
+                  2
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Handle zero-row version conflicts explicitly.",
+            "Serializable or deadlock errors can require retrying the whole transaction, with limits and safe side effects."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Attempt to reserve one Bag only when stock is positive, and return no rows if unavailable.",
+        "starter": "SELECT id,stock FROM products WHERE id=3;",
+        "solution": "UPDATE products SET stock=stock-1 WHERE id=3 AND stock>0 RETURNING id,stock;",
+        "expected": [],
+        "hint": "Put stock>0 in the UPDATE predicate.",
+        "reason": "Bag starts at zero, so no row qualifies and the application must report unavailable."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "What is a race condition?",
+          "answer": "The outcome depends on how overlapping work interleaves. Reading a value and later writing based on it can lose the assumption made by the read.",
+          "followUp": "Can a frontend button disable prevent every race?",
+          "followUpAnswer": "No. Other clients, retries and workers can still write; enforce the invariant in the backend/database."
+        },
+        "Applied": {
+          "question": "How do you prevent overselling a single inventory row?",
+          "answer": "A conditional decrement with a stock predicate can atomically test and change that row. Check the returned row, enforce constraints and coordinate related writes in a transaction.",
+          "followUp": "What about multiple products?",
+          "followUpAnswer": "Define a consistent lock order or another invariant-preserving design and test contention on a real multi-session server."
+        },
+        "Senior": {
+          "question": "What does PostgreSQL Serializable require from an application?",
+          "answer": "It can abort transactions whose concurrent behavior cannot be serialized. The application needs bounded whole-transaction retries, stable request identity and care with external side effects.",
+          "followUp": "Does this browser lab verify concurrency guarantees?",
+          "followUpAnswer": "No. It is a single-connection PGlite exercise. Reproduce multi-session races, locks and retries on a real PostgreSQL server before drawing operational conclusions."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "title": "PostgreSQL: Explicit locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ]
+    },
+    {
+      "id": "query-optimization",
+      "title": "Indexes, EXPLAIN and measured optimization",
+      "level": "Senior",
+      "minutes": 30,
+      "goal": "Read evidence from query plans and optimize the workload instead of guessing.",
+      "analogy": "An index is an extra lookup structure: useful for some searches, with storage and write costs.",
+      "where": "Slow list pages, large order-history reports and high-volume database workloads.",
+      "parts": [
+        {
+          "id": "index",
+          "title": "Match an index to a query shape",
+          "explanation": "A B-tree index on customer_id, created_at, id can fit a customer filter plus timestamp/ID ordering. The planner decides whether to use it. Tiny tables may correctly use a sequential scan; indexes also cost writes and storage.",
+          "code": "CREATE INDEX orders_customer_time_idx ON orders(customer_id,created_at,id); SELECT id FROM orders WHERE customer_id=1 ORDER BY created_at,id LIMIT 2;",
+          "expected": [
+            {
+              "id": 101
+            },
+            {
+              "id": 102
+            }
+          ],
+          "frames": [
+            {
+              "title": "Workload question",
+              "detail": "Find recent orders for one customer.",
+              "columns": [
+                "filter",
+                "ordering"
+              ],
+              "rows": [
+                [
+                  "customer_id",
+                  "created_at, id"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Candidate index",
+              "detail": "Place the common equality key first, then the ordering keys.",
+              "columns": [
+                "index keys"
+              ],
+              "rows": [
+                [
+                  "customer_id, created_at, id"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Planner chooses a path",
+              "detail": "An index is available; this diagram does not predict the real plan.",
+              "columns": [
+                "choice"
+              ],
+              "rows": [
+                [
+                  "scan, filter, order, limit"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Measure before deciding",
+              "detail": "The query result stays the same; performance needs a real plan and workload.",
+              "columns": [
+                "id"
+              ],
+              "rows": [
+                [
+                  101
+                ],
+                [
+                  102
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            }
+          ],
+          "care": [
+            "Do not index every column or assume an index scan is always better.",
+            "Multicolumn behavior depends on predicates, index type, data distribution and PostgreSQL version."
+          ],
+          "video": "optimization"
+        },
+        {
+          "id": "explain",
+          "title": "Inspect an actual plan safely",
+          "explanation": "EXPLAIN shows a plan; EXPLAIN ANALYZE executes the statement and adds actual measurements. For read queries, EXPLAIN (ANALYZE, BUFFERS) helps compare estimates, rows, loops, I/O and spills. It can add overhead and it is not safe to run on arbitrary writes as a harmless inspection.",
+          "code": "EXPLAIN (FORMAT JSON) SELECT id FROM orders WHERE customer_id=1;",
+          "expected": null,
+          "frames": [
+            {
+              "title": "Read estimated rows",
+              "detail": "An estimate is a prediction based on statistics and the query.",
+              "columns": [
+                "measure",
+                "meaning"
+              ],
+              "rows": [
+                [
+                  "estimated rows",
+                  "planner prediction"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Compare actual rows",
+              "detail": "ANALYZE executes the statement; actual counts may differ.",
+              "columns": [
+                "measure",
+                "meaning"
+              ],
+              "rows": [
+                [
+                  "actual rows",
+                  "observed execution"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Inspect expensive work",
+              "detail": "Look at loops, filters, sorts, buffers and spilling.",
+              "columns": [
+                "check"
+              ],
+              "rows": [
+                [
+                  "rows, loops, buffers, sort spill"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Test a targeted change",
+              "detail": "Change one query/index/statistics assumption and compare equivalent results.",
+              "columns": [
+                "keep constant"
+              ],
+              "rows": [
+                [
+                  "data, result semantics, workload"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Plan text, estimates and timings vary; no fixed speedup is promised.",
+            "EXPLAIN ANALYZE on a write really performs the write; use controlled rehearsal and understand rollback limits."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Create an index for paid-order lookups, then return paid order IDs in order.",
+        "starter": "SELECT id FROM orders ORDER BY id;",
+        "solution": "CREATE INDEX paid_orders_idx ON orders(customer_id,created_at,id) WHERE status='paid'; SELECT id FROM orders WHERE status='paid' ORDER BY id;",
+        "expected": [
+          {
+            "id": 101
+          },
+          {
+            "id": 103
+          }
+        ],
+        "hint": "A partial index can represent the paid subset; preserve the result semantics.",
+        "reason": "The result check proves the query’s rows, not that a planner used the index or that production is faster."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "Why can a database ignore an index?",
+          "answer": "A sequential scan may be cheaper for a small table or a broad match. Statistics, query expressions, ordering and index compatibility also influence the plan.",
+          "followUp": "Does ignored mean broken?",
+          "followUpAnswer": "No. Read the plan and workload before deciding."
+        },
+        "Applied": {
+          "question": "A search wraps a timestamp in a function and gets slow. What do you try?",
+          "answer": "Check whether a direct half-open timestamp range expresses the same requirement and whether an appropriate index can support it. Compare plans and rows under realistic data.",
+          "followUp": "What else could explain slowness?",
+          "followUpAnswer": "Stale statistics, large output, locks, network time, sorting, join fan-out or repeated application queries."
+        },
+        "Senior": {
+          "question": "Describe an optimization review for a production endpoint.",
+          "answer": "Capture representative slow queries and latency, verify result semantics, inspect EXPLAIN ANALYZE/BUFFERS in a controlled setting, compare estimates with actuals and test a targeted change. Assess write cost, locks, plan stability and rollback.",
+          "followUp": "What should the report include?",
+          "followUpAnswer": "Before/after evidence, data distribution, concurrency, tail latency, correct results and operational trade-offs—not only a screenshot of a faster warm-cache run."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
+        },
+        {
+          "title": "PostgreSQL: Multicolumn indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+        }
+      ]
+    },
+    {
+      "id": "backend-integration",
+      "title": "SQL in an API: parameters, scope and pooling",
+      "level": "Senior",
+      "minutes": 30,
+      "goal": "Connect database queries to application boundaries without confusing validation, authorization and escaping.",
+      "analogy": "A prepared request keeps the form template separate from the user’s answers.",
+      "where": "Search endpoints, tenant-scoped customer data and transaction-aware connection pools.",
+      "parts": [
+        {
+          "id": "parameters",
+          "title": "Keep values separate from SQL structure",
+          "explanation": "Applications should bind values through their database driver rather than concatenate them into SQL text. Parameters represent values, not arbitrary table names or sort directions. The SQL PREPARE example demonstrates the separation locally.",
+          "code": "PREPARE customer_orders(integer) AS SELECT id FROM orders WHERE customer_id=$1 ORDER BY id; EXECUTE customer_orders(1); DEALLOCATE customer_orders;",
+          "expected": [
+            {
+              "id": 101
+            },
+            {
+              "id": 102
+            }
+          ],
+          "frames": [
+            {
+              "title": "Query structure",
+              "detail": "The SQL template contains a placeholder value.",
+              "columns": [
+                "SQL"
+              ],
+              "rows": [
+                [
+                  "customer_id = $1"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Bind a value",
+              "detail": "The caller’s customer ID is supplied as data.",
+              "columns": [
+                "parameter",
+                "value"
+              ],
+              "rows": [
+                [
+                  "$1",
+                  1
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Execute the prepared query",
+              "detail": "The driver/server applies the value without building a new SQL expression from user text.",
+              "columns": [
+                "matched order"
+              ],
+              "rows": [
+                [
+                  101
+                ],
+                [
+                  102
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Enforce access separately",
+              "detail": "A valid integer is not proof the caller owns that customer.",
+              "columns": [
+                "separate checks"
+              ],
+              "rows": [
+                [
+                  "validation, authorization, parameters"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Allowlist dynamic identifiers and ordering choices; do not interpolate arbitrary user syntax.",
+            "Do not expose privileged database credentials to frontend code."
+          ],
+          "video": "parameters"
+        },
+        {
+          "id": "nplusone",
+          "title": "Fetch related counts in one deliberate query",
+          "explanation": "A loop that queries orders separately for every customer can cause N+1 round trips. A grouped join or batched lookup can reduce round trips, but correctness and pagination still matter. Measure the full endpoint, not just SQL execution.",
+          "code": "SELECT c.id,c.name,COUNT(o.id)::int AS order_count FROM customers c LEFT JOIN orders o ON o.customer_id=c.id GROUP BY c.id,c.name ORDER BY c.id;",
+          "expected": [
+            {
+              "id": 1,
+              "name": "Subo",
+              "order_count": 2
+            },
+            {
+              "id": 2,
+              "name": "Mira",
+              "order_count": 2
+            },
+            {
+              "id": 3,
+              "name": "Dev",
+              "order_count": 0
+            }
+          ],
+          "frames": [
+            {
+              "title": "N+1 shape",
+              "detail": "One customer query plus one order query per customer.",
+              "columns": [
+                "customers",
+                "round trips"
+              ],
+              "rows": [
+                [
+                  3,
+                  4
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Choose a grouped result",
+              "detail": "A join and count can compute one row per customer.",
+              "columns": [
+                "customer",
+                "count"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  2
+                ],
+                [
+                  "Mira",
+                  2
+                ],
+                [
+                  "Dev",
+                  0
+                ]
+              ],
+              "active": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "title": "Keep the result grain",
+              "detail": "Count order IDs so unmatched customers have zero.",
+              "columns": [
+                "Dev order_count"
+              ],
+              "rows": [
+                [
+                  0
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Measure the endpoint",
+              "detail": "Fewer round trips is one factor; response size, sorting and locks still matter.",
+              "columns": [
+                "inspect"
+              ],
+              "rows": [
+                [
+                  "SQL + pool wait + network + mapping"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Use one acquired pool connection for a transaction.",
+            "A large join that breaks pagination or duplicates results is not automatically a good replacement for N+1."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Prepare a parameterized paid-order lookup and execute it for customer 2.",
+        "starter": "SELECT id FROM orders WHERE customer_id=2 ORDER BY id;",
+        "solution": "PREPARE paid_for(integer) AS SELECT id FROM orders WHERE customer_id=$1 AND status='paid' ORDER BY id; EXECUTE paid_for(2); DEALLOCATE paid_for;",
+        "expected": [
+          {
+            "id": 103
+          }
+        ],
+        "hint": "Use $1 as the customer value in a prepared query.",
+        "reason": "Parameters keep the value separate; the application still must determine which customer the caller may access."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "Do parameters and validation solve the same problem?",
+          "answer": "No. Validation checks whether input is acceptable. Bound parameters keep values separate from SQL syntax. Authorization decides whether the caller may access the requested resource.",
+          "followUp": "Can a valid ID still be forbidden?",
+          "followUpAnswer": "Yes. A correctly typed ID can belong to another user or tenant."
+        },
+        "Applied": {
+          "question": "How do you avoid N+1 when returning customers and order counts?",
+          "answer": "Use a correct grouped query or batch lookup, retaining the customer grain and no-order behavior. Compare query counts and endpoint latency.",
+          "followUp": "What pool issue can remain?",
+          "followUpAnswer": "Too many concurrent requests or long transactions can create pool wait even after query count is reduced."
+        },
+        "Senior": {
+          "question": "How would you design tenant isolation?",
+          "answer": "Derive tenant identity from trusted authentication, constrain every database path and consider database-level policy such as RLS as appropriate. Control privileged roles, connection/session state, caches and background jobs.",
+          "followUp": "What does this course not prove?",
+          "followUpAnswer": "The local fixture does not implement a real authentication or multi-tenant service. Test cross-tenant denial using your actual roles, connection pool and policy setup."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Prepared statements",
+          "url": "https://www.postgresql.org/docs/current/sql-prepare.html"
+        },
+        {
+          "title": "PostgreSQL: Row security",
+          "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+        }
+      ]
+    },
+    {
+      "id": "postgresql-features",
+      "title": "JSONB, time zones and database maintenance",
+      "level": "Senior",
+      "minutes": 30,
+      "goal": "Use PostgreSQL features while preserving types, access paths and operational discipline.",
+      "analogy": "A flexible document pocket can supplement a well-structured register; it should not erase the fields you need to validate and query.",
+      "where": "Product attributes, structured event payloads, local-time reports and growing databases.",
+      "parts": [
+        {
+          "id": "jsonb",
+          "title": "Read structured JSON values",
+          "explanation": "JSONB stores a structured JSON value. The -> operator returns JSON; ->> extracts text. Use explicit columns and constraints for core relationships and frequently validated facts. Index strategy depends on the operators used.",
+          "code": "SELECT title,metadata->>'color' AS color FROM products WHERE metadata->>'color'='blue' ORDER BY id;",
+          "expected": [
+            {
+              "title": "Bag",
+              "color": "blue"
+            },
+            {
+              "title": "Pen",
+              "color": "blue"
+            }
+          ],
+          "frames": [
+            {
+              "title": "Structured metadata",
+              "detail": "Bag and Pen have a color attribute.",
+              "columns": [
+                "title",
+                "metadata color"
+              ],
+              "rows": [
+                [
+                  "Bag",
+                  "blue"
+                ],
+                [
+                  "Pen",
+                  "blue"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Extract text",
+              "detail": "The ->> operator returns the color as text.",
+              "columns": [
+                "expression",
+                "value"
+              ],
+              "rows": [
+                [
+                  "metadata->>'color'",
+                  "blue"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Apply a predicate",
+              "detail": "Keep products whose extracted text equals blue.",
+              "columns": [
+                "title",
+                "color"
+              ],
+              "rows": [
+                [
+                  "Bag",
+                  "blue"
+                ],
+                [
+                  "Pen",
+                  "blue"
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Choose indexes by workload",
+              "detail": "A JSONB index is not automatically useful for every operator or expression.",
+              "columns": [
+                "design check"
+              ],
+              "rows": [
+                [
+                  "predicate + operator + index type"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "JSONB is not a substitute for all schema design.",
+            "Missing keys, JSON null and SQL NULL need deliberate handling."
+          ]
+        },
+        {
+          "id": "time",
+          "title": "Display an instant in a business time zone",
+          "explanation": "A timestamptz represents an instant; rendering and calendar grouping depend on the chosen time zone. AT TIME ZONE can produce a local timestamp view. Store business rules for reporting boundaries explicitly.",
+          "code": "SELECT to_char(TIMESTAMPTZ '2026-01-10 10:00:00+00' AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD HH24:MI') AS local_time;",
+          "expected": [
+            {
+              "local_time": "2026-01-10 15:30"
+            }
+          ],
+          "frames": [
+            {
+              "title": "One instant",
+              "detail": "The input instant is 10:00 UTC.",
+              "columns": [
+                "UTC"
+              ],
+              "rows": [
+                [
+                  "2026-01-10 10:00"
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Choose the business zone",
+              "detail": "This example renders Asia/Kolkata.",
+              "columns": [
+                "zone"
+              ],
+              "rows": [
+                [
+                  "Asia/Kolkata"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Render local time",
+              "detail": "The local clock reads 15:30 for this instant.",
+              "columns": [
+                "local time"
+              ],
+              "rows": [
+                [
+                  "2026-01-10 15:30"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Keep instant and display distinct",
+              "detail": "A formatted string is for display, not a replacement for a typed timestamp.",
+              "columns": [
+                "store",
+                "display"
+              ],
+              "rows": [
+                [
+                  "typed timestamp",
+                  "formatted text"
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Autovacuum, statistics, backups and restore tests are operational work, not optional SQL syntax trivia.",
+            "A local browser engine does not model replication, failover or production backup behavior."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Return the color of the Notebook from JSONB as text.",
+        "starter": "SELECT metadata FROM products WHERE id=1;",
+        "solution": "SELECT metadata->>'color' AS color FROM products WHERE id=1;",
+        "expected": [
+          {
+            "color": "green"
+          }
+        ],
+        "hint": "Use ->> rather than -> for a text output.",
+        "reason": "The JSONB field contains color green; extracting text returns the string rather than a JSON value."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "What is the difference between -> and ->>?",
+          "answer": "The first retrieves a JSON value; the second retrieves text. Choose the operator according to the next calculation, comparison or output type.",
+          "followUp": "What if the key is missing?",
+          "followUpAnswer": "Handle the resulting SQL NULL intentionally and distinguish it from a present JSON null when that distinction matters."
+        },
+        "Applied": {
+          "question": "When should a JSON field become a normal column?",
+          "answer": "When it is central to identity, relationships, validation or repeated querying and a typed column better enforces the contract. Keep flexible attributes where flexibility is useful.",
+          "followUp": "Should you always add a GIN index?",
+          "followUpAnswer": "No. Choose an index for the actual predicates and operators, then measure read and write costs."
+        },
+        "Senior": {
+          "question": "What must a team know beyond writing SELECT queries?",
+          "answer": "Connection limits, transaction duration, vacuum/statistics, migrations, monitoring, backup and restore, permissions and version behavior. Operational readiness requires rehearsals, not just correct syntax.",
+          "followUp": "What is a strong restore test?",
+          "followUpAnswer": "Restore into a separate environment, verify data and application invariants, and measure whether the documented recovery objectives are actually met."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: JSON functions",
+          "url": "https://www.postgresql.org/docs/current/functions-json.html"
+        },
+        {
+          "title": "PostgreSQL: Date/time functions",
+          "url": "https://www.postgresql.org/docs/current/functions-datetime.html"
+        },
+        {
+          "title": "PostgreSQL: Routine vacuuming",
+          "url": "https://www.postgresql.org/docs/current/routine-vacuuming.html"
+        }
+      ]
+    },
+    {
+      "id": "reporting-project",
+      "title": "Real-world reporting project and interview rehearsal",
+      "level": "Applied",
+      "minutes": 30,
+      "goal": "Build a correct customer revenue report and explain its assumptions, tests and trade-offs.",
+      "analogy": "A report is a business agreement written as a query, not merely a collection of SQL keywords.",
+      "where": "An ecommerce admin dashboard showing paid customer totals, inactive customers and monthly revenue.",
+      "parts": [
+        {
+          "id": "report",
+          "title": "Define a correct revenue report",
+          "explanation": "One row per customer, only paid orders, totals in cents, and zero for customers without paid orders. Join items only if you need item-level calculations; joining them to order totals can inflate revenue.",
+          "code": "WITH paid AS (SELECT customer_id,SUM(total_cents)::int AS paid_cents FROM orders WHERE status='paid' GROUP BY customer_id) SELECT c.name,COALESCE(p.paid_cents,0) AS paid_cents FROM customers c LEFT JOIN paid p ON p.customer_id=c.id ORDER BY c.id;",
+          "expected": [
+            {
+              "name": "Subo",
+              "paid_cents": 5900
+            },
+            {
+              "name": "Mira",
+              "paid_cents": 3600
+            },
+            {
+              "name": "Dev",
+              "paid_cents": 0
+            }
+          ],
+          "frames": [
+            {
+              "title": "Choose business rows",
+              "detail": "Only paid orders contribute.",
+              "columns": [
+                "customer",
+                "paid cents"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ],
+                [
+                  2,
+                  3600
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Aggregate at customer grain",
+              "detail": "The intermediate result has one row per paying customer.",
+              "columns": [
+                "customer",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  5900
+                ],
+                [
+                  2,
+                  3600
+                ]
+              ],
+              "active": [
+                0,
+                1
+              ]
+            },
+            {
+              "title": "Keep all customers",
+              "detail": "LEFT JOIN retains Dev with no paid match.",
+              "columns": [
+                "name",
+                "paid cents"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  5900
+                ],
+                [
+                  "Mira",
+                  3600
+                ],
+                [
+                  "Dev",
+                  null
+                ]
+              ],
+              "active": [
+                2
+              ]
+            },
+            {
+              "title": "Apply the defined zero",
+              "detail": "For this report, no paid orders deliberately means zero.",
+              "columns": [
+                "name",
+                "paid cents"
+              ],
+              "rows": [
+                [
+                  "Subo",
+                  5900
+                ],
+                [
+                  "Mira",
+                  3600
+                ],
+                [
+                  "Dev",
+                  0
+                ]
+              ],
+              "active": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "care": [
+            "Explain grain, statuses, currency units and time boundaries before presenting a number.",
+            "Validate against an independent item calculation rather than only rerunning the same query."
+          ]
+        },
+        {
+          "id": "reconcile",
+          "title": "Check the result through another path",
+          "explanation": "For paid orders, quantity times purchase-time unit price should reconcile with the sum of order totals in this fixture. This is a useful invariant, not a substitute for every real billing rule such as refunds, discounts or taxes.",
+          "code": "SELECT SUM(oi.quantity*oi.unit_price_cents)::int AS paid_item_cents FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status='paid';",
+          "expected": [
+            {
+              "paid_item_cents": 9500
+            }
+          ],
+          "frames": [
+            {
+              "title": "Paid order 101",
+              "detail": "Two Notebooks plus one Lamp cost 2400 + 3500.",
+              "columns": [
+                "order",
+                "item total"
+              ],
+              "rows": [
+                [
+                  101,
+                  5900
+                ]
+              ],
+              "active": []
+            },
+            {
+              "title": "Paid order 103",
+              "detail": "Three Notebooks cost 3600.",
+              "columns": [
+                "order",
+                "item total"
+              ],
+              "rows": [
+                [
+                  103,
+                  3600
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Add independent item totals",
+              "detail": "5900 + 3600 = 9500 cents.",
+              "columns": [
+                "paid item cents"
+              ],
+              "rows": [
+                [
+                  9500
+                ]
+              ],
+              "active": [
+                0
+              ]
+            },
+            {
+              "title": "Compare with order totals",
+              "detail": "Both paths agree for this controlled fixture.",
+              "columns": [
+                "order cents",
+                "item cents"
+              ],
+              "rows": [
+                [
+                  9500,
+                  9500
+                ]
+              ],
+              "active": [
+                0
+              ]
+            }
+          ],
+          "care": [
+            "Matching totals can still hide offsetting errors; inspect per-order discrepancies.",
+            "Real revenue rules need explicit refunds, fees, discounts, taxes and recognition timing."
+          ]
+        }
+      ],
+      "practice": {
+        "prompt": "Return paid order totals per month as YYYY-MM and integer cents.",
+        "starter": "SELECT id,total_cents FROM orders ORDER BY id;",
+        "solution": "SELECT to_char(date_trunc('month',created_at),'YYYY-MM') AS month,SUM(total_cents)::int AS paid_cents FROM orders WHERE status='paid' GROUP BY date_trunc('month',created_at) ORDER BY date_trunc('month',created_at);",
+        "expected": [
+          {
+            "month": "2026-01",
+            "paid_cents": 5900
+          },
+          {
+            "month": "2026-02",
+            "paid_cents": 3600
+          }
+        ],
+        "hint": "Filter paid rows, group by month and format only the output label.",
+        "reason": "The lab uses UTC. A business-local monthly report must define and apply its own zone consistently."
+      },
+      "interviews": {
+        "Foundation": {
+          "question": "How do you start a scenario-based SQL problem?",
+          "answer": "Clarify what one result row means, which records count, and how missing data should appear. Then sketch expected rows from a small fixture before writing the query.",
+          "followUp": "What is the first manual check?",
+          "followUpAnswer": "Check one known case and one boundary case, such as a customer with no orders."
+        },
+        "Applied": {
+          "question": "The dashboard revenue is wrong. How do you investigate?",
+          "answer": "Reproduce it on a small labeled dataset, inspect statuses and time boundaries, check join fan-out, and reconcile order-level totals with independent item-level facts.",
+          "followUp": "What is a useful counterexample?",
+          "followUpAnswer": "An order with two items and another order with the same total reveal both join duplication and bad SUM(DISTINCT) fixes."
+        },
+        "Senior": {
+          "question": "How do you defend a reporting design in an interview?",
+          "answer": "State assumptions, show a correct query, identify invariant tests and explain performance and operational risks. Separate measured facts from estimates and mention what has not been tested.",
+          "followUp": "What turns a query into a maintainable feature?",
+          "followUpAnswer": "Versioned metric definitions, fixtures and regression tests, ownership, monitoring, access controls and a safe change/rollback process."
+        }
+      },
+      "references": [
+        {
+          "title": "PostgreSQL: Queries",
+          "url": "https://www.postgresql.org/docs/current/queries.html"
+        },
+        {
+          "title": "PostgreSQL: EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
+        }
+      ]
+    }
+  ]
+}

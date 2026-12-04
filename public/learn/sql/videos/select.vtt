@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Start with stored rows. Each product has its own ID, title, price and stock.
+
+00:00:07.000 --> 00:00:14.000
+Choose columns. SELECT id, title keeps only those columns in the result.
+
+00:00:14.000 --> 00:00:21.000
+Choose order. ORDER BY id makes the displayed order deterministic.
+
+00:00:21.000 --> 00:00:28.000
+Return a result. All four products remain stored. The query returned a projection.

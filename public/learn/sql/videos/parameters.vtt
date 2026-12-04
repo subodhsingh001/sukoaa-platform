@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Query structure. The SQL template contains a placeholder value.
+
+00:00:07.000 --> 00:00:14.000
+Bind a value. The caller’s customer ID is supplied as data.
+
+00:00:14.000 --> 00:00:21.000
+Execute the prepared query. The driver/server applies the value without building a new SQL expression from user text.
+
+00:00:21.000 --> 00:00:28.000
+Enforce access separately. A valid integer is not proof the caller owns that customer.

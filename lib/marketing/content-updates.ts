@@ -1,3 +1,4 @@
+import {sqlCoursePaths} from '../sql-course/catalog';
 import {practiceLessonPaths} from './practice-lessons';
 import {dsaPaths} from '../practice/problems';
 import {pythonPaths} from '../python-course/catalog';
@@ -34,6 +35,8 @@ for(const path of genPaths) updates[path]='2026-12-02';
 for(const path of ['/learn/gen-ai',...agenticIds.map(id=>'/learn/gen-ai/'+id)]) updates[path]='2026-12-04';
 
 for(const path of ['/learn/rag','/learn/gen-ai','/learn/gen-ai/agent-reliability',...ragIds.map(id=>'/learn/gen-ai/'+id)]) updates[path]='2026-12-04';
+
+for(const path of sqlCoursePaths) updates[path]='2026-12-04';
 
 function validDate(value: string | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;

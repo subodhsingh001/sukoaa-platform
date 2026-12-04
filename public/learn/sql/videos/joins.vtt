@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Keep all customers. The left side contains Subo, Mira and Dev.
+
+00:00:07.000 --> 00:00:14.000
+Match only paid orders. The ON condition finds paid matches.
+
+00:00:14.000 --> 00:00:21.000
+Preserve no-match rows. Dev’s joined order is NULL, not a real order.
+
+00:00:21.000 --> 00:00:28.000
+Count the right key. COUNT(o.id) yields zero for Dev.

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "select",
+    "title": "Read a table without changing it",
+    "duration": 28,
+    "captioned": true,
+    "bytes": 77627
+  },
+  {
+    "id": "grouping",
+    "title": "Group first, then filter totals",
+    "duration": 28,
+    "captioned": true,
+    "bytes": 71868
+  },
+  {
+    "id": "joins",
+    "title": "Keep customers without matching paid orders",
+    "duration": 28,
+    "captioned": true,
+    "bytes": 75193
+  },
+  {
+    "id": "windows",
+    "title": "Define the running-total frame",
+    "duration": 28,
+    "captioned": true,
+    "bytes": 67472
+  },
+  {
+    "id": "transactions",
+    "title": "Undo an unfinished transaction",
+    "duration": 28,
+    "captioned": true,
+    "bytes": 62739
+  },
+  {
+    "id": "concurrency",
+    "title": "Make the precondition part of the update",
+    "duration": 28,
+    "captioned": true,
+    "bytes": 73557
+  },
+  {
+    "id": "optimization",
+    "title": "Match an index to a query shape",
+    "duration": 28,
+    "captioned": true,
+    "bytes": 79451
+  },
+  {
+    "id": "parameters",
+    "title": "Keep values separate from SQL structure",
+    "duration": 28,
+    "captioned": true,
+    "bytes": 83625
+  }
+]

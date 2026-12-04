@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Before BEGIN. Notebook stock is 5.
+
+00:00:07.000 --> 00:00:14.000
+Inside the transaction. The transaction changes stock to 4.
+
+00:00:14.000 --> 00:00:21.000
+ROLLBACK. Discard the transaction’s changes.
+
+00:00:21.000 --> 00:00:28.000
+After rollback. The original committed stock is still 5.

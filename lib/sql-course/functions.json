@@ -1,0 +1,452 @@
+[
+  {
+    "name": "COUNT",
+    "group": "Aggregates",
+    "kind": "Function",
+    "use": "Count all customers or only known city values.",
+    "code": "SELECT COUNT(*)::int AS all_rows, COUNT(city)::int AS known_cities FROM customers;",
+    "expected": [
+      {
+        "all_rows": 3,
+        "known_cities": 2
+      }
+    ],
+    "care": "COUNT(column) skips NULL; COUNT(*) counts rows. Joins can multiply those rows."
+  },
+  {
+    "name": "SUM",
+    "group": "Aggregates",
+    "kind": "Function",
+    "use": "Report paid revenue without cancelled or pending orders.",
+    "code": "SELECT SUM(total_cents)::int AS paid_cents FROM orders WHERE status = 'paid';",
+    "expected": [
+      {
+        "paid_cents": 9500
+      }
+    ],
+    "care": "SUM over no input rows returns NULL. COALESCE to zero when that is the intended meaning."
+  },
+  {
+    "name": "AVG",
+    "group": "Aggregates",
+    "kind": "Function",
+    "use": "Calculate average product price in whole cents.",
+    "code": "SELECT ROUND(AVG(price_cents), 2)::text AS average_cents FROM products;",
+    "expected": [
+      {
+        "average_cents": "1800.00"
+      }
+    ],
+    "care": "AVG ignores NULL. State the population and unit before comparing averages."
+  },
+  {
+    "name": "MIN and MAX",
+    "group": "Aggregates",
+    "kind": "Functions",
+    "use": "Find the cheapest and most expensive product.",
+    "code": "SELECT MIN(price_cents) AS cheapest, MAX(price_cents) AS highest FROM products;",
+    "expected": [
+      {
+        "cheapest": 100,
+        "highest": 3500
+      }
+    ],
+    "care": "These return values, not automatically the row that owns each value."
+  },
+  {
+    "name": "COUNT DISTINCT",
+    "group": "Aggregates",
+    "kind": "Aggregate modifier",
+    "use": "Count distinct customer IDs with a paid order.",
+    "code": "SELECT COUNT(DISTINCT customer_id)::int AS buyers FROM orders WHERE status = 'paid';",
+    "expected": [
+      {
+        "buyers": 2
+      }
+    ],
+    "care": "DISTINCT removes duplicates in its input; it cannot repair an incorrectly defined metric."
+  },
+  {
+    "name": "FILTER",
+    "group": "Aggregates",
+    "kind": "SQL construct",
+    "use": "Calculate several status counts in one report.",
+    "code": "SELECT COUNT(*) FILTER (WHERE status = 'paid')::int AS paid, COUNT(*) FILTER (WHERE status = 'pending')::int AS pending FROM orders;",
+    "expected": [
+      {
+        "paid": 2,
+        "pending": 1
+      }
+    ],
+    "care": "FILTER applies only to its aggregate. WHERE filters rows before all aggregates."
+  },
+  {
+    "name": "STRING_AGG",
+    "group": "Aggregates",
+    "kind": "Function",
+    "use": "Combine product titles into an explicitly ordered display list.",
+    "code": "SELECT STRING_AGG(title, ', ' ORDER BY title) AS titles FROM products;",
+    "expected": [
+      {
+        "titles": "Bag, Lamp, Notebook, Pen"
+      }
+    ],
+    "care": "Put ORDER BY inside the aggregate when list order matters; NULL inputs are skipped."
+  },
+  {
+    "name": "COALESCE",
+    "group": "NULL and conditions",
+    "kind": "SQL construct",
+    "use": "Provide a readable fallback for a missing city.",
+    "code": "SELECT COALESCE(city, 'Unknown') AS city FROM customers WHERE id = 3;",
+    "expected": [
+      {
+        "city": "Unknown"
+      }
+    ],
+    "care": "A fallback does not change the stored value. NULL is different from an empty string."
+  },
+  {
+    "name": "NULLIF",
+    "group": "NULL and conditions",
+    "kind": "SQL construct",
+    "use": "Avoid a divide-by-zero error while exposing an unknown ratio.",
+    "code": "SELECT 10 / NULLIF(0, 0) AS ratio;",
+    "expected": [
+      {
+        "ratio": null
+      }
+    ],
+    "care": "Returns NULL when inputs are equal. Do not hide a data-quality error without deciding its meaning."
+  },
+  {
+    "name": "CASE",
+    "group": "NULL and conditions",
+    "kind": "SQL expression",
+    "use": "Label out-of-stock products for a product card.",
+    "code": "SELECT CASE WHEN stock = 0 THEN 'Sold out' ELSE 'Available' END AS availability FROM products WHERE id = 3;",
+    "expected": [
+      {
+        "availability": "Sold out"
+      }
+    ],
+    "care": "CASE evaluates branches in order. Include ELSE when unmatched cases need a deliberate value."
+  },
+  {
+    "name": "LOWER and UPPER",
+    "group": "Text",
+    "kind": "Functions",
+    "use": "Normalize case for display or a deliberate comparison.",
+    "code": "SELECT LOWER('SuBo') AS lower_name, UPPER('sql') AS upper_name;",
+    "expected": [
+      {
+        "lower_name": "subo",
+        "upper_name": "SQL"
+      }
+    ],
+    "care": "Case folding depends on language and collation; email uniqueness needs an explicit product policy."
+  },
+  {
+    "name": "TRIM",
+    "group": "Text",
+    "kind": "Function",
+    "use": "Remove leading and trailing spaces from an imported title.",
+    "code": "SELECT TRIM('  Notebook  ') AS cleaned;",
+    "expected": [
+      {
+        "cleaned": "Notebook"
+      }
+    ],
+    "care": "Default trimming removes spaces at the ends, not all internal whitespace or arbitrary Unicode characters."
+  },
+  {
+    "name": "LENGTH",
+    "group": "Text",
+    "kind": "Function",
+    "use": "Check the number of characters in a text value.",
+    "code": "SELECT LENGTH('Postgres') AS characters;",
+    "expected": [
+      {
+        "characters": 8
+      }
+    ],
+    "care": "Character count and encoded byte size are different. Use OCTET_LENGTH for bytes."
+  },
+  {
+    "name": "CONCAT",
+    "group": "Text",
+    "kind": "Function",
+    "use": "Build a display label even if an optional field is absent.",
+    "code": "SELECT CONCAT(name, ' / ', city) AS label FROM customers WHERE id = 3;",
+    "expected": [
+      {
+        "label": "Dev / "
+      }
+    ],
+    "care": "CONCAT ignores NULL inputs; the || operator propagates NULL. Pick the intended behavior."
+  },
+  {
+    "name": "SUBSTRING",
+    "group": "Text",
+    "kind": "Function",
+    "use": "Take a short prefix for a label.",
+    "code": "SELECT SUBSTRING('Notebook' FROM 1 FOR 4) AS prefix;",
+    "expected": [
+      {
+        "prefix": "Note"
+      }
+    ],
+    "care": "SQL string positions start at 1. Text slicing is not a reliable way to parse structured documents."
+  },
+  {
+    "name": "SPLIT_PART",
+    "group": "Text",
+    "kind": "Function",
+    "use": "Extract a field from a simple delimiter-separated value.",
+    "code": "SELECT SPLIT_PART('subo@example.test', '@', 2) AS domain;",
+    "expected": [
+      {
+        "domain": "example.test"
+      }
+    ],
+    "care": "This is a string operation, not an email validator or a general CSV parser."
+  },
+  {
+    "name": "REPLACE",
+    "group": "Text",
+    "kind": "Function",
+    "use": "Replace a known literal fragment.",
+    "code": "SELECT REPLACE('order_pending', '_', ' ') AS label;",
+    "expected": [
+      {
+        "label": "order pending"
+      }
+    ],
+    "care": "Literal replacement and regular-expression replacement are different operations."
+  },
+  {
+    "name": "ROUND",
+    "group": "Numbers",
+    "kind": "Function",
+    "use": "Round exact numeric values for presentation.",
+    "code": "SELECT ROUND(12.345::numeric, 2)::text AS rounded;",
+    "expected": [
+      {
+        "rounded": "12.35"
+      }
+    ],
+    "care": "Choose numeric for exact decimal calculations; rounding cannot fix earlier floating-point error."
+  },
+  {
+    "name": "ABS",
+    "group": "Numbers",
+    "kind": "Function",
+    "use": "Display the magnitude of an adjustment.",
+    "code": "SELECT ABS(-350) AS amount_cents;",
+    "expected": [
+      {
+        "amount_cents": 350
+      }
+    ],
+    "care": "Keep the original signed value when distinguishing a charge from a refund matters."
+  },
+  {
+    "name": "FLOOR and CEIL",
+    "group": "Numbers",
+    "kind": "Functions",
+    "use": "Calculate lower and upper whole-number bounds.",
+    "code": "SELECT FLOOR(2.3)::int AS lower_bound, CEIL(2.3)::int AS upper_bound;",
+    "expected": [
+      {
+        "lower_bound": 2,
+        "upper_bound": 3
+      }
+    ],
+    "care": "For negative values FLOOR moves toward negative infinity, not toward zero."
+  },
+  {
+    "name": "DATE_TRUNC",
+    "group": "Dates and time",
+    "kind": "Function",
+    "use": "Group timestamps into reporting months.",
+    "code": "SELECT TO_CHAR(DATE_TRUNC('month', created_at), 'YYYY-MM-DD') AS month_start FROM orders WHERE id = 103;",
+    "expected": [
+      {
+        "month_start": "2026-02-01"
+      }
+    ],
+    "care": "For timestamptz, the chosen session or explicit zone affects calendar boundaries."
+  },
+  {
+    "name": "EXTRACT",
+    "group": "Dates and time",
+    "kind": "SQL expression",
+    "use": "Read a calendar component from a date.",
+    "code": "SELECT EXTRACT(YEAR FROM DATE '2026-02-01')::int AS year;",
+    "expected": [
+      {
+        "year": 2026
+      }
+    ],
+    "care": "Calendar fields are useful for display; range predicates are often better for indexed timestamp filters."
+  },
+  {
+    "name": "INTERVAL",
+    "group": "Dates and time",
+    "kind": "Type/literal",
+    "use": "Move a fixed date forward by seven days.",
+    "code": "SELECT (DATE '2026-01-10' + INTERVAL '7 days')::date::text AS due_date;",
+    "expected": [
+      {
+        "due_date": "2026-01-17"
+      }
+    ],
+    "care": "Months, days and elapsed hours differ around calendar and daylight-saving changes."
+  },
+  {
+    "name": "AT TIME ZONE",
+    "group": "Dates and time",
+    "kind": "SQL operator",
+    "use": "Show a UTC instant on a user’s local calendar.",
+    "code": "SELECT TO_CHAR(TIMESTAMPTZ '2026-01-10 10:00:00+00' AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI') AS local_time;",
+    "expected": [
+      {
+        "local_time": "2026-01-10 15:30"
+      }
+    ],
+    "care": "Its result type depends on input type: timestamp and timestamptz have different meanings."
+  },
+  {
+    "name": "TO_CHAR",
+    "group": "Dates and time",
+    "kind": "Function",
+    "use": "Format a date for a report label.",
+    "code": "SELECT TO_CHAR(DATE '2026-02-01', 'YYYY-MM') AS month;",
+    "expected": [
+      {
+        "month": "2026-02"
+      }
+    ],
+    "care": "Formatting returns text. Keep actual timestamps or dates for sorting, arithmetic and storage."
+  },
+  {
+    "name": "ROW_NUMBER",
+    "group": "Windows",
+    "kind": "Window function",
+    "use": "Assign each customer’s orders a deterministic position.",
+    "code": "SELECT ROW_NUMBER() OVER (ORDER BY created_at, id)::int AS position FROM orders WHERE customer_id = 1 ORDER BY created_at, id LIMIT 1;",
+    "expected": [
+      {
+        "position": 1
+      }
+    ],
+    "care": "Add a unique tiebreaker. ROW_NUMBER is not a stored primary key."
+  },
+  {
+    "name": "RANK and DENSE_RANK",
+    "group": "Windows",
+    "kind": "Window functions",
+    "use": "Rank tied scores and see whether rank positions have gaps.",
+    "code": "SELECT RANK() OVER (ORDER BY score DESC)::int AS rank, DENSE_RANK() OVER (ORDER BY score DESC)::int AS dense_rank FROM (VALUES (10),(10),(5)) AS scores(score) ORDER BY score LIMIT 1;",
+    "expected": [
+      {
+        "rank": 3,
+        "dense_rank": 2
+      }
+    ],
+    "care": "RANK skips positions after ties; DENSE_RANK does not. Choose what the business means by place."
+  },
+  {
+    "name": "LAG and LEAD",
+    "group": "Windows",
+    "kind": "Window functions",
+    "use": "Compare a time-series row with its neighbors.",
+    "code": "SELECT LAG(total_cents) OVER (ORDER BY id) AS previous, LEAD(total_cents) OVER (ORDER BY id) AS following FROM orders ORDER BY id LIMIT 1;",
+    "expected": [
+      {
+        "previous": null,
+        "following": 2400
+      }
+    ],
+    "care": "Partition per entity and order deterministically; first/last neighbors are NULL unless a fallback is supplied."
+  },
+  {
+    "name": "SUM OVER",
+    "group": "Windows",
+    "kind": "Window aggregate",
+    "use": "Keep every row while calculating a running total.",
+    "code": "SELECT SUM(total_cents) OVER (ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)::int AS running_cents FROM orders ORDER BY id LIMIT 1;",
+    "expected": [
+      {
+        "running_cents": 5900
+      }
+    ],
+    "care": "Write the intended frame explicitly. GROUP BY instead collapses rows into groups."
+  },
+  {
+    "name": "JSONB -> and ->>",
+    "group": "PostgreSQL",
+    "kind": "JSON operators",
+    "use": "Read a product attribute as JSON or as text.",
+    "code": "SELECT metadata ->> 'color' AS color FROM products WHERE id = 1;",
+    "expected": [
+      {
+        "color": "green"
+      }
+    ],
+    "care": "-> returns JSON; ->> returns text. Missing keys can produce SQL NULL; JSON null is a distinct value."
+  },
+  {
+    "name": "JSONB_TYPEOF",
+    "group": "PostgreSQL",
+    "kind": "Function",
+    "use": "Check the kind of JSON value before interpreting it.",
+    "code": "SELECT JSONB_TYPEOF(metadata) AS kind FROM products WHERE id = 1;",
+    "expected": [
+      {
+        "kind": "object"
+      }
+    ],
+    "care": "JSONB is not a substitute for relational columns, constraints and a clear schema."
+  },
+  {
+    "name": "EXISTS",
+    "group": "Queries",
+    "kind": "SQL predicate",
+    "use": "Check whether a matching row exists without multiplying customers.",
+    "code": "SELECT EXISTS (SELECT 1 FROM orders WHERE customer_id = 1 AND status = 'paid') AS has_paid;",
+    "expected": [
+      {
+        "has_paid": true
+      }
+    ],
+    "care": "EXISTS asks for a yes/no condition. It does not return the matching rows."
+  },
+  {
+    "name": "IN and ANY",
+    "group": "Queries",
+    "kind": "SQL predicates",
+    "use": "Test membership in a known list or typed array.",
+    "code": "SELECT 2 IN (1, 2, 3) AS in_list, 2 = ANY(ARRAY[1, 2, 3]) AS in_array;",
+    "expected": [
+      {
+        "in_list": true,
+        "in_array": true
+      }
+    ],
+    "care": "NULLs affect three-valued logic. NOT IN with a NULL in its input can surprise you; consider NOT EXISTS."
+  },
+  {
+    "name": "ILIKE",
+    "group": "Queries",
+    "kind": "PostgreSQL operator",
+    "use": "Perform a case-insensitive pattern search.",
+    "code": "SELECT 'Notebook' ILIKE 'note%' AS matches;",
+    "expected": [
+      {
+        "matches": true
+      }
+    ],
+    "care": "% and _ are wildcards. A leading wildcard usually needs a different indexing strategy from a simple prefix."
+  }
+]

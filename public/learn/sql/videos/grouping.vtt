@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Choose paid orders. Pending and cancelled orders are outside this report.
+
+00:00:07.000 --> 00:00:14.000
+Group by customer. Customer 1 and customer 2 have separate piles.
+
+00:00:14.000 --> 00:00:21.000
+Apply HAVING. Only totals greater than 4000 remain.
+
+00:00:21.000 --> 00:00:28.000
+Return one row per group. The result grain is a customer, not an order item.

@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Starting stock. Lamp stock is 2.
+
+00:00:07.000 --> 00:00:14.000
+Check inside the statement. The WHERE predicate requires stock >= 1.
+
+00:00:14.000 --> 00:00:21.000
+Apply the decrement. The matching row changes to 1 in this statement.
+
+00:00:21.000 --> 00:00:28.000
+Inspect the outcome. No returned row would mean the precondition did not match.

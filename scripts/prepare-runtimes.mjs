@@ -95,3 +95,5 @@ await import('./prepare-tokenizers.mjs');
 await import('./export-genai-guide.mjs');
 await import('./export-agentic-examples.mjs');
 await import('./export-rag-course.mjs');
+
+await import("./export-sql-course.mjs");

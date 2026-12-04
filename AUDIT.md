@@ -2051,3 +2051,44 @@ Final production build generated 412 HTML pages. All 399 prior page titles,
 canonical URLs, robots directives and H1 counts were preserved; thirteen new
 canonical public routes were added. The review did not deploy the live site,
 modify analytics/Search Console, or claim measured real-world retrieval accuracy.
+
+
+## SQL/PostgreSQL course verification — 4 December 2026
+
+Scope: sixteen original beginner-to-advanced developer lessons, two visual parts
+per lesson (128 authored frames), sixteen practice tasks, 34 runnable reference
+entries and 48 responsibility-based interview scenarios with follow-up answers.
+Official PostgreSQL documentation anchors SQL semantics, query planning and
+isolation explanations. The backend example links node-postgres documentation.
+The browser runs PostgreSQL via PGlite, not SQLite and not a remote production DB.
+
+Verification: the complete 495-test platform suite passed. Tests execute every
+lesson example and practice solution and all reference queries against PGlite;
+additional checks reject invalid keys/stock and reproduce the 15400-vs-9500
+join fanout failure. TypeScript checks and the final production build passed.
+The final build has 430 HTML pages: 18 new SQL routes, with the prior 412 page
+titles, descriptions, canonical URLs, robots directives and H1 counts preserved.
+
+Rendered browser QA: all 18 new pages at 320, 375, 768 and 1280 CSS pixels
+(72 width cases) had no page-level horizontal overflow. Thirty final-frame checks
+on fifteen lessons passed after their initial frames were measured; the first
+lesson's animation was also inspected. Verified animation auto-advance, pause
+and replay, real PostgreSQL mismatch/correct-result/error recovery, persisted
+checkmarks, scenario expansion, function text/category/empty filtering and
+function query execution. A module-worker configuration bug caught in the browser
+was corrected, then the real worker was exercised successfully.
+
+Eight MP4 files were inspected with ffprobe: H.264, 720x960, 28 seconds each,
+with four WebVTT cues each. Verified joins video playback progressing in the
+browser with the English track showing. These are original silent visual recaps,
+not voice-led lectures. All videos together are under 0.7 MB; posters add about
+0.45 MB. Engine files load only after Run; no video autoplays.
+
+Limits: sample-result feedback is not secure hidden-test grading. One browser
+connection does not validate concurrent server sessions; production performance
+requires representative data, plans and workload measurements. Browser viewport
+QA does not substitute for physical Android/Safari testing. This update is a
+source package and preview; it does not deploy to Vercel, change analytics or
+promise interview/job outcomes. Regenerate download text with the normal Node
+preparation script. Pre-rendered videos are included in source; the optional
+Python renderer needs Pillow, ffmpeg and DejaVu fonts and is not a build dependency.
