@@ -9,6 +9,7 @@ export const primaryLinks: SiteLink[] = [
 export const learningLinks: SiteLink[] = [
   {label: 'Python tutorial for beginners', href: '/learn/python'},
   {label: 'GenAI engineering course', href: '/learn/gen-ai'},
+  {label:'RAG tutorial and project',href:'/learn/rag'},
   {label: 'System design tutorials', href: '/learn/system-design'},
   {label: 'Interview preparation', href: '/interview-prep'},
   {label: 'GenAI interview preparation', href: '/interview-prep/genai'},

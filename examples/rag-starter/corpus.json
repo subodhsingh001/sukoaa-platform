@@ -1,0 +1,92 @@
+[
+  {
+    "id": "wfh-v1",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "topic": "wfh",
+    "text": "Staff may work from home 2 days per week.",
+    "current": false,
+    "tokenCost": 35,
+    "source": "fictional-handbook",
+    "page": 12,
+    "version": 1,
+    "days": 2
+  },
+  {
+    "id": "wfh-v2",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "topic": "wfh",
+    "text": "Staff may work from home 3 days per week.",
+    "current": true,
+    "tokenCost": 35,
+    "source": "fictional-handbook",
+    "page": 12,
+    "version": 2,
+    "days": 3
+  },
+  {
+    "id": "leave-v2",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "topic": "leave",
+    "text": "Staff receive 18 days of annual leave.",
+    "current": true,
+    "tokenCost": 30,
+    "source": "fictional-handbook",
+    "page": 14,
+    "version": 2,
+    "days": 18
+  },
+  {
+    "id": "equipment",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "topic": "equipment",
+    "text": "Home office equipment is issued by IT.",
+    "current": true,
+    "tokenCost": 30,
+    "source": "fictional-handbook",
+    "page": 14,
+    "version": 2,
+    "days": null
+  },
+  {
+    "id": "payroll",
+    "tenant": "acme",
+    "groups": [
+      "payroll"
+    ],
+    "topic": "payroll",
+    "text": "Fictional payroll record: restricted compensation data.",
+    "current": true,
+    "tokenCost": 30,
+    "source": "fictional-handbook",
+    "page": 14,
+    "version": 2,
+    "days": null
+  },
+  {
+    "id": "beta-wfh",
+    "tenant": "beta",
+    "groups": [
+      "staff"
+    ],
+    "topic": "wfh",
+    "text": "Beta staff may work remotely 5 days per week.",
+    "current": true,
+    "tokenCost": 35,
+    "source": "fictional-handbook",
+    "page": 12,
+    "version": 2,
+    "days": 5
+  }
+]

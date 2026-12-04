@@ -1,0 +1,10 @@
+import {readFile,mkdir,writeFile,readdir} from 'node:fs/promises';
+import {zipSync,strToU8} from 'fflate';
+const root=new URL('../',import.meta.url),target=new URL('public/learn/gen-ai/',root);
+const data=JSON.parse(await readFile(new URL('lib/genai/agentic.json',root),'utf8'));
+await mkdir(new URL('examples/',target),{recursive:true});
+for(const [id,unit] of Object.entries(data.units))await writeFile(new URL('examples/'+id+'.py',target),unit.code);
+const files={},source=new URL('examples/agentic-ai/',root);
+for(const name of await readdir(source))if(/\.(?:py|md|txt)$/.test(name))files['sukoaa-agentic-ai/'+name]=new Uint8Array(await readFile(new URL(name,source)));
+await writeFile(new URL('agentic-ai-starter.zip',target),zipSync(files,{level:6}));
+console.log('Prepared '+Object.keys(data.units).length+' agent examples and multi-file project.');

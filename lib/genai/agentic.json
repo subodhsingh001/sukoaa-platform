@@ -1,0 +1,1243 @@
+{
+  "path": [
+    {
+      "title": "Start with the basics",
+      "description": "Learn what an agent is and where the model, state and application code fit.",
+      "ids": [
+        "ai-agents",
+        "next-token",
+        "agent-architecture",
+        "workflow-vs-agent"
+      ]
+    },
+    {
+      "title": "Build one bounded agent",
+      "description": "Learn tools, memory, ReAct, planning and review before adding more workers.",
+      "ids": [
+        "tool-calling",
+        "agent-loop",
+        "memory",
+        "react-agents",
+        "planning",
+        "plan-and-execute",
+        "reflection"
+      ]
+    },
+    {
+      "title": "Coordinate a team and build a project",
+      "description": "Compare collaboration patterns, inspect handoffs and run a project split into Python files.",
+      "ids": [
+        "multi-agent",
+        "agent-communication",
+        "mcp",
+        "first-agent-project"
+      ]
+    },
+    {
+      "title": "Make it reliable",
+      "description": "Add human review, evaluation, trust boundaries and recovery controls.",
+      "ids": [
+        "human-in-the-loop",
+        "compounding-errors",
+        "evals",
+        "prompt-injection",
+        "guardrails",
+        "circuit-breakers"
+      ]
+    }
+  ],
+  "units": {
+    "ai-agents": {
+      "intro": "Start here: an LLM produces text or a proposed action. An agent application can use that proposal to choose a tool, inspect its actual result and decide what to do next. Your Python program remains responsible for execution. A chatbot that only answers from its prompt is not necessarily an agent.",
+      "terms": [
+        {
+          "term": "Goal",
+          "meaning": "The outcome the user wants, such as finding a delivery date."
+        },
+        {
+          "term": "Observation",
+          "meaning": "A result actually returned by a tool, rather than a model guess."
+        },
+        {
+          "term": "Autonomy",
+          "meaning": "Which choices the application allows the model to make, within limits."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Receive a goal",
+          "detail": "Our learner wants the delivery status of order 7. The application permits only a read-only order lookup.",
+          "panels": [
+            {
+              "title": "User goal",
+              "text": "Where is order 7?"
+            },
+            {
+              "title": "Available capability",
+              "text": "lookup_order: read only"
+            },
+            {
+              "title": "Success rule",
+              "text": "Use a real lookup result"
+            }
+          ]
+        },
+        {
+          "title": "Propose one action",
+          "detail": "A real model might propose lookup_order with order_id 7. This no-key example uses a fixed proposal so the control flow is visible.",
+          "panels": [
+            {
+              "title": "Proposal",
+              "text": "lookup_order(order_id=7)"
+            },
+            {
+              "title": "Application check",
+              "text": "Known tool and valid integer"
+            },
+            {
+              "title": "Execution state",
+              "text": "Not executed yet"
+            }
+          ]
+        },
+        {
+          "title": "Observe the tool result",
+          "detail": "Trusted Python code reads the demo data. The result says dispatched. A proposal alone would not establish that fact.",
+          "panels": [
+            {
+              "title": "Allowed operation",
+              "text": "Read order 7"
+            },
+            {
+              "title": "Observation",
+              "text": "status = dispatched"
+            },
+            {
+              "title": "Evidence",
+              "text": "Demo order database"
+            }
+          ]
+        },
+        {
+          "title": "Answer and stop",
+          "detail": "Return the observed status and stop after one allowed call. Try an unknown order and report not found instead of inventing a delivery date.",
+          "panels": [
+            {
+              "title": "Verified input",
+              "text": "dispatched"
+            },
+            {
+              "title": "Answer",
+              "text": "Order 7: dispatched"
+            },
+            {
+              "title": "Terminal outcome",
+              "text": "Complete: 1 tool call"
+            }
+          ]
+        }
+      ],
+      "code": "orders = {7: \"dispatched\"}\nproposal = {\"tool\": \"lookup_order\", \"order_id\": 7}  # model stub\nif proposal[\"tool\"] != \"lookup_order\":\n    raise ValueError(\"Unknown tool\")\norder_id = proposal[\"order_id\"]\nif type(order_id) is not int:\n    raise ValueError(\"Expected an integer\")\nresult = orders.get(order_id, \"not found\")\nprint(f\"Order {order_id}: {result}\")\n",
+      "output": "Order 7: dispatched",
+      "challenge": "Change order_id to 99. Predict the answer, then reject a proposal whose tool is delete_order.",
+      "layout": "flow"
+    },
+    "agent-architecture": {
+      "intro": "Think of an agent as a small application with a model inside it. The model proposes, state remembers, tools do the work and a controller decides what may execute. These are responsibilities, not separate computers you must buy.",
+      "terms": [
+        {
+          "term": "Model",
+          "meaning": "Selects or describes a possible next action; it does not receive unrestricted access."
+        },
+        {
+          "term": "State",
+          "meaning": "Current goal, observations, completed steps and remaining budget."
+        },
+        {
+          "term": "Controller",
+          "meaning": "Application code that validates and dispatches allowed actions."
+        },
+        {
+          "term": "Tool",
+          "meaning": "A function with a documented input and output contract."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Create explicit state",
+          "detail": "Record the question and remaining call budget before invoking a model or tool.",
+          "panels": [
+            {
+              "title": "Model boundary",
+              "text": "Propose an action"
+            },
+            {
+              "title": "Working memory",
+              "text": "goal + observations + budget"
+            },
+            {
+              "title": "Tool registry",
+              "text": "Only lookup_order exists"
+            }
+          ]
+        },
+        {
+          "title": "Validate the proposal",
+          "detail": "The controller checks tool name, argument types, permissions and remaining budget. Reject before calling a tool.",
+          "panels": [
+            {
+              "title": "Proposal",
+              "text": "lookup_order(7)"
+            },
+            {
+              "title": "Controller",
+              "text": "Allowlisted; budget = 1"
+            },
+            {
+              "title": "Execution",
+              "text": "Still waiting for checks"
+            }
+          ]
+        },
+        {
+          "title": "Execute and record",
+          "detail": "Run the permitted function, decrement the budget and retain its result as an observation.",
+          "panels": [
+            {
+              "title": "Tool result",
+              "text": "dispatched"
+            },
+            {
+              "title": "State update",
+              "text": "observations = [dispatched]"
+            },
+            {
+              "title": "Budget",
+              "text": "0 remaining calls"
+            }
+          ]
+        },
+        {
+          "title": "Apply a stop rule",
+          "detail": "Stop on completion, exhaustion, denial or failure. Saving state alone is not durable memory: persistence must be implemented separately.",
+          "panels": [
+            {
+              "title": "Answer",
+              "text": "Observed status: dispatched"
+            },
+            {
+              "title": "Controller",
+              "text": "No further tool calls"
+            },
+            {
+              "title": "Storage boundary",
+              "text": "In-memory state only"
+            }
+          ]
+        }
+      ],
+      "code": "def lookup_order(order_id):\n    return {7: \"dispatched\"}.get(order_id, \"not found\")\n\ntools = {\"lookup_order\": lookup_order}\nstate = {\"remaining\": 1, \"observations\": []}\nproposal = {\"name\": \"lookup_order\", \"order_id\": 7}\nif state[\"remaining\"] > 0 and proposal[\"name\"] in tools:\n    if type(proposal[\"order_id\"]) is not int:\n        raise ValueError(\"Expected an integer\")\n    state[\"remaining\"] -= 1\n    state[\"observations\"].append(tools[proposal[\"name\"]](proposal[\"order_id\"]))\nprint(state)\n",
+      "output": "{'remaining': 0, 'observations': ['dispatched']}",
+      "challenge": "Set remaining to 0 and verify that no lookup happens. Add a separate authorization check before executing a private lookup.",
+      "layout": "grid"
+    },
+    "memory": {
+      "intro": "A context window is what the model can see now. Memory is information your application chooses to keep and retrieve. It is not automatic learning of new model weights. Short-term and long-term describe retention; episodic, semantic and procedural describe what is stored.",
+      "terms": [
+        {
+          "term": "Short-term",
+          "meaning": "Working state for this conversation or task; an application may checkpoint it."
+        },
+        {
+          "term": "Episodic",
+          "meaning": "A past event, with its source and time."
+        },
+        {
+          "term": "Semantic",
+          "meaning": "A selected fact or preference, which may become stale."
+        },
+        {
+          "term": "Procedural",
+          "meaning": "Instructions about how to do work, controlled separately from untrusted content."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Hold working context",
+          "detail": "A learner asks for a Python example. This turn is temporary working context, not yet a durable preference.",
+          "panels": [
+            {
+              "title": "Current turn",
+              "text": "Please use Python"
+            },
+            {
+              "title": "Write decision",
+              "text": "Ask whether to remember"
+            },
+            {
+              "title": "Durable memory",
+              "text": "No preference stored"
+            }
+          ]
+        },
+        {
+          "title": "Choose a scoped write",
+          "detail": "With permission, store language=Python for user subo, a source and an expiry. Do not store passwords or other users’ data.",
+          "panels": [
+            {
+              "title": "Consent",
+              "text": "Remember my language choice"
+            },
+            {
+              "title": "Record",
+              "text": "subo · language · Python"
+            },
+            {
+              "title": "Provenance",
+              "text": "Explicit preference · expires day 30"
+            }
+          ]
+        },
+        {
+          "title": "Retrieve for the right user",
+          "detail": "Before another response, authorize and read only unexpired records in this user’s scope.",
+          "panels": [
+            {
+              "title": "New turn",
+              "text": "Explain a loop"
+            },
+            {
+              "title": "Retrieved memory",
+              "text": "subo: Python · valid today"
+            },
+            {
+              "title": "Prompt context",
+              "text": "Question + selected preference"
+            }
+          ]
+        },
+        {
+          "title": "Correct, expire or delete",
+          "detail": "A correction replaces the preference; expiry removes its eligibility. Derived summaries and indexes also need deletion rules in a real system.",
+          "panels": [
+            {
+              "title": "Correction",
+              "text": "Use SQL instead"
+            },
+            {
+              "title": "Updated record",
+              "text": "subo: SQL"
+            },
+            {
+              "title": "Model weights",
+              "text": "Unchanged by this write"
+            }
+          ]
+        }
+      ],
+      "code": "memory = {}\ndef remember(user, value, expires):\n    memory[(user, \"language\")] = {\"value\": value, \"expires\": expires}\ndef recall(user, day):\n    record = memory.get((user, \"language\"))\n    return record[\"value\"] if record and day < record[\"expires\"] else None\nremember(\"subo\", \"Python\", expires=30)\nprint(recall(\"subo\", 2), recall(\"other-user\", 2))\nremember(\"subo\", \"SQL\", expires=30)\nprint(recall(\"subo\", 2), recall(\"subo\", 30))\n",
+      "output": "Python None\nSQL None",
+      "challenge": "Delete Subo’s record and confirm recall returns None. This dictionary survives only this run; try designing a file-backed version without storing secrets.",
+      "layout": "flow"
+    },
+    "react-agents": {
+      "intro": "ReAct alternates a decision with an action and its observation, allowing later choices to use new evidence. The teaching trace below records public actions and results, not a model’s hidden internal reasoning.",
+      "terms": [
+        {
+          "term": "Decision",
+          "meaning": "Choose the next permitted action from the current state."
+        },
+        {
+          "term": "Action",
+          "meaning": "A validated call to an actual tool."
+        },
+        {
+          "term": "Observation",
+          "meaning": "The actual tool result used by the next decision."
+        },
+        {
+          "term": "ReAct vs React",
+          "meaning": "ReAct is an agent pattern; React is a JavaScript UI library."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Find the evidence gap",
+          "detail": "We need a return window. The current state has no policy text, so a lookup is proposed.",
+          "panels": [
+            {
+              "title": "Goal",
+              "text": "Find the return window"
+            },
+            {
+              "title": "Evidence gap",
+              "text": "No policy loaded"
+            },
+            {
+              "title": "Proposed action",
+              "text": "read_policy"
+            }
+          ]
+        },
+        {
+          "title": "Act through the controller",
+          "detail": "The program permits read_policy and returns the local demo policy. No arbitrary function names are evaluated.",
+          "panels": [
+            {
+              "title": "Validation",
+              "text": "Known read-only tool"
+            },
+            {
+              "title": "Tool execution",
+              "text": "read_policy()"
+            },
+            {
+              "title": "Observation",
+              "text": "Returns within 30 days"
+            }
+          ]
+        },
+        {
+          "title": "Decide from the observation",
+          "detail": "Because the required source now exists, choose finish instead of repeating the lookup.",
+          "panels": [
+            {
+              "title": "State",
+              "text": "Policy text available"
+            },
+            {
+              "title": "Next decision",
+              "text": "finish"
+            },
+            {
+              "title": "Budget",
+              "text": "1 of 2 calls used"
+            }
+          ]
+        },
+        {
+          "title": "Return or stop incomplete",
+          "detail": "Answer from the observation. If a tool does not produce evidence, stop at the budget and return an incomplete outcome.",
+          "panels": [
+            {
+              "title": "Source",
+              "text": "Returns within 30 days"
+            },
+            {
+              "title": "Answer",
+              "text": "Same supported text"
+            },
+            {
+              "title": "Stop condition",
+              "text": "Evidence found or budget reached"
+            }
+          ]
+        }
+      ],
+      "code": "state = {\"evidence\": None, \"calls\": 0}\nfor _ in range(3):  # bounded controller; deterministic model substitute\n    action = \"finish\" if state[\"evidence\"] else \"read_policy\"\n    if action == \"finish\":\n        print(state[\"evidence\"])\n        break\n    if state[\"calls\"] >= 2:\n        print(\"Incomplete: call budget reached\")\n        break\n    state[\"calls\"] += 1\n    state[\"evidence\"] = \"Returns within 30 days\"  # tool observation\n",
+      "output": "Returns within 30 days",
+      "challenge": "Replace the tool observation with None. Confirm the loop stops at two calls without returning a made-up policy.",
+      "layout": "flow"
+    },
+    "planning": {
+      "intro": "Planning is a dependency problem before it is a framework problem. List the needed results, identify which steps depend on others and choose an order. A written plan is a proposal; validate that its tools and inputs really exist.",
+      "terms": [
+        {
+          "term": "Task decomposition",
+          "meaning": "Split a goal into smaller pieces with observable outputs."
+        },
+        {
+          "term": "Dependency",
+          "meaning": "An input another step must produce before this one can start."
+        },
+        {
+          "term": "Critical path",
+          "meaning": "The longest dependent chain that limits total completion time."
+        },
+        {
+          "term": "Reasoning methods",
+          "meaning": "CoT prompts ask for intermediate explanation; tree-of-thought methods explore candidates. Neither exposes a reliable view of hidden model computation."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Split the question",
+          "detail": "To check return eligibility, read both the order age and the policy window, then compare them.",
+          "panels": [
+            {
+              "title": "Order lookup",
+              "text": "Need order age"
+            },
+            {
+              "title": "Policy lookup",
+              "text": "Need return window"
+            },
+            {
+              "title": "Comparison",
+              "text": "Waiting for both inputs"
+            }
+          ]
+        },
+        {
+          "title": "Mark independent work",
+          "detail": "The two authorized reads have no dependency on each other. They may run concurrently if quotas allow.",
+          "panels": [
+            {
+              "title": "Order lookup",
+              "text": "Independent read"
+            },
+            {
+              "title": "Policy lookup",
+              "text": "Independent read"
+            },
+            {
+              "title": "Comparison",
+              "text": "Must not start yet"
+            }
+          ]
+        },
+        {
+          "title": "Collect actual results",
+          "detail": "Our two demo sources return age 12 days and a 30-day window. Real concurrency needs deadlines and failure handling.",
+          "panels": [
+            {
+              "title": "Order lookup",
+              "text": "Done: age 12 days"
+            },
+            {
+              "title": "Policy lookup",
+              "text": "Done: window 30 days"
+            },
+            {
+              "title": "Comparison",
+              "text": "Both inputs ready"
+            }
+          ]
+        },
+        {
+          "title": "Join and verify",
+          "detail": "12 <= 30, so this simplified time-only rule passes. Stock, condition and other real eligibility rules are outside this example.",
+          "panels": [
+            {
+              "title": "Order result",
+              "text": "12 days"
+            },
+            {
+              "title": "Policy result",
+              "text": "30 days"
+            },
+            {
+              "title": "Verified comparison",
+              "text": "12 <= 30: True"
+            }
+          ]
+        }
+      ],
+      "code": "# These two reads are independent; this tiny example executes them serially.\ndef read_order():\n    return {\"age_days\": 12}\ndef read_policy():\n    return {\"return_days\": 30}\norder = read_order()\npolicy = read_policy()\neligible = order[\"age_days\"] <= policy[\"return_days\"]\nprint(\"Within window:\", eligible)\n",
+      "output": "Within window: True",
+      "challenge": "Make one read fail and ensure comparison is skipped. Explain why adding more workers cannot make a dependent comparison start earlier.",
+      "layout": "fork"
+    },
+    "plan-and-execute": {
+      "intro": "Plan-and-execute makes a task list first, then performs and checks its steps. ReAct chooses another action after each observation. You can combine them: plan a few steps, observe, and replan only within an explicit budget.",
+      "terms": [
+        {
+          "term": "Planner",
+          "meaning": "Proposes steps and dependencies; a model-written plan still needs validation."
+        },
+        {
+          "term": "Executor",
+          "meaning": "Runs an allowed step and records its real output."
+        },
+        {
+          "term": "Replanning",
+          "meaning": "Changes remaining work after new evidence; cap how often it may happen."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Create a small plan",
+          "detail": "Our report plan is fetch a return policy, extract the return window and format a cited answer.",
+          "panels": [
+            {
+              "title": "Planner output",
+              "text": "fetch, extract, write"
+            },
+            {
+              "title": "Known tools",
+              "text": "Three allowlisted steps"
+            },
+            {
+              "title": "Budget",
+              "text": "At most 3 steps"
+            }
+          ]
+        },
+        {
+          "title": "Execute the first step",
+          "detail": "The executor validates fetch, reads the source and records its exact content before proceeding.",
+          "panels": [
+            {
+              "title": "Plan progress",
+              "text": "fetch: done"
+            },
+            {
+              "title": "Observation",
+              "text": "policy §2: 30 days"
+            },
+            {
+              "title": "Remaining work",
+              "text": "extract, write"
+            }
+          ]
+        },
+        {
+          "title": "Verify dependencies",
+          "detail": "Extract can read only the fetched text; write must wait for the extracted value. A failed fetch stops the dependent steps.",
+          "panels": [
+            {
+              "title": "Plan progress",
+              "text": "extract: done"
+            },
+            {
+              "title": "Checked value",
+              "text": "30 days"
+            },
+            {
+              "title": "Remaining work",
+              "text": "write"
+            }
+          ]
+        },
+        {
+          "title": "Finish with an explicit outcome",
+          "detail": "Write the answer and stop. A missing source produces incomplete, not a successful fabricated report. Replanning has a cost and is not always better than ReAct.",
+          "panels": [
+            {
+              "title": "Plan progress",
+              "text": "write: done"
+            },
+            {
+              "title": "Report",
+              "text": "Return window: 30 days [policy §2]"
+            },
+            {
+              "title": "Terminal outcome",
+              "text": "Complete"
+            }
+          ]
+        }
+      ],
+      "code": "plan = [\"fetch\", \"extract\", \"write\"]  # planner stub\nstate = {}\nfor step in plan:\n    if step == \"fetch\":\n        state[\"source\"] = {\"id\": \"policy-2\", \"return_days\": 30}\n    elif step == \"extract\" and \"source\" in state:\n        state[\"days\"] = state[\"source\"][\"return_days\"]\n    elif step == \"write\" and \"days\" in state:\n        state[\"answer\"] = f\"Return window: {state['days']} days [policy-2]\"\n    else:\n        raise ValueError(\"Unknown step or missing dependency\")\nprint(state[\"answer\"])\n",
+      "output": "Return window: 30 days [policy-2]",
+      "challenge": "Move write to the front and confirm validation fails. Add one bounded replan after a missing source; never retry forever.",
+      "layout": "flow"
+    },
+    "reflection": {
+      "intro": "A reflection loop drafts, reviews against a rubric and revises. Self-refine can use the same model for these roles; separate critics are another design. Neither arrangement guarantees truth. Use tests or authoritative evidence for checkable claims.",
+      "terms": [
+        {
+          "term": "Rubric",
+          "meaning": "Specific acceptance criteria, such as a correct value and a supporting source."
+        },
+        {
+          "term": "Critic",
+          "meaning": "Produces actionable feedback; it can also be wrong."
+        },
+        {
+          "term": "Revision budget",
+          "meaning": "Maximum allowed attempts before returning an unresolved outcome."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Keep the initial draft",
+          "detail": "Our deliberately wrong draft promises a 60-day return window. The reference policy says 30.",
+          "panels": [
+            {
+              "title": "Draft",
+              "text": "Returns within 60 days"
+            },
+            {
+              "title": "Reference",
+              "text": "policy-2: 30 days"
+            },
+            {
+              "title": "Review status",
+              "text": "Not checked"
+            }
+          ]
+        },
+        {
+          "title": "Review a concrete claim",
+          "detail": "The critic checks the value against the source and notices a missing citation. This is stronger than asking whether it sounds good.",
+          "panels": [
+            {
+              "title": "Value check",
+              "text": "60 != 30: fail"
+            },
+            {
+              "title": "Citation check",
+              "text": "Missing: fail"
+            },
+            {
+              "title": "Feedback",
+              "text": "Use 30 days and cite policy-2"
+            }
+          ]
+        },
+        {
+          "title": "Revise from evidence",
+          "detail": "Replace the unsupported number and add the real source ID. Keep the first draft to measure whether the revision helped.",
+          "panels": [
+            {
+              "title": "Original draft",
+              "text": "60 days, no citation"
+            },
+            {
+              "title": "Revised draft",
+              "text": "30 days [policy-2]"
+            },
+            {
+              "title": "Attempts",
+              "text": "1 revision used"
+            }
+          ]
+        },
+        {
+          "title": "Recheck and stop",
+          "detail": "The deterministic example checks value equality and source membership. If the checks still failed, stop at the cap and report unresolved.",
+          "panels": [
+            {
+              "title": "Value check",
+              "text": "30 == 30: pass"
+            },
+            {
+              "title": "Source check",
+              "text": "policy-2 exists: pass"
+            },
+            {
+              "title": "Outcome",
+              "text": "Accepted for this small rubric"
+            }
+          ]
+        }
+      ],
+      "code": "source = {\"id\": \"policy-2\", \"days\": 30}\ndraft = {\"days\": 60, \"citation\": None}\ndef errors(candidate):\n    return [name for name, ok in {\n        \"value\": candidate[\"days\"] == source[\"days\"],\n        \"citation\": candidate[\"citation\"] == source[\"id\"],\n    }.items() if not ok]\nprint(\"Before:\", errors(draft))\n# Deterministic refiner; a real model proposal would need the same checks.\ndraft = {\"days\": source[\"days\"], \"citation\": source[\"id\"]}\nprint(\"After:\", errors(draft))\n",
+      "output": "Before: ['value', 'citation']\nAfter: []",
+      "challenge": "Make the refiner keep 60 days. Add a two-revision cap and return unresolved when validation still fails.",
+      "layout": "flow"
+    },
+    "multi-agent": {
+      "intro": "Multiple agents are separate decision-making roles with their own instructions or capabilities. They can use the same underlying model. A fixed chain of three Python functions is a role-based workflow; it becomes model-directed only when actual model decisions are added.",
+      "terms": [
+        {
+          "term": "Orchestrator",
+          "meaning": "Assigns work, tracks dependencies and applies a shared budget."
+        },
+        {
+          "term": "Specialist",
+          "meaning": "Handles a narrow responsibility with only the context and tools it needs."
+        },
+        {
+          "term": "Handoff",
+          "meaning": "A typed result sent to the next role, including source IDs and status."
+        },
+        {
+          "term": "Shared state",
+          "meaning": "Explicit application data; it is not automatically available to every role."
+        },
+        {
+          "term": "Collaborative / swarm",
+          "meaning": "Workers exchange proposals under shared rules. Limit communication rounds and decide who may produce the final result."
+        },
+        {
+          "term": "Competitive / voting",
+          "meaning": "Several candidates are compared by a judge or vote. Agreement can repeat a shared error; validate against independent evidence."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Assign responsibilities",
+          "detail": "Research finds an approved policy; analysis checks its value; writing produces a supported sentence. This task has sequential dependencies.",
+          "panels": [
+            {
+              "title": "Research role",
+              "text": "Find policy-2"
+            },
+            {
+              "title": "Analysis role",
+              "text": "Wait for research"
+            },
+            {
+              "title": "Writer role",
+              "text": "Wait for analysis"
+            }
+          ]
+        },
+        {
+          "title": "Research returns evidence",
+          "detail": "Pass a source ID and value, not a vague confident summary. The coordinator checks that required fields exist.",
+          "panels": [
+            {
+              "title": "Research result",
+              "text": "policy-2 · 30 days"
+            },
+            {
+              "title": "Analysis input",
+              "text": "Typed evidence record"
+            },
+            {
+              "title": "Writer state",
+              "text": "Still waiting"
+            }
+          ]
+        },
+        {
+          "title": "Analyze before writing",
+          "detail": "The analyst checks that the value is a positive integer. The writer receives the checked result and citation.",
+          "panels": [
+            {
+              "title": "Research status",
+              "text": "Complete"
+            },
+            {
+              "title": "Analysis result",
+              "text": "Valid: 30 days"
+            },
+            {
+              "title": "Writer input",
+              "text": "Checked value + policy-2"
+            }
+          ]
+        },
+        {
+          "title": "Combine and evaluate",
+          "detail": "Return a cited report. Compare this design with one agent or plain code; more roles add latency, cost and handoff failure opportunities.",
+          "panels": [
+            {
+              "title": "Research status",
+              "text": "Complete"
+            },
+            {
+              "title": "Analysis status",
+              "text": "Checked"
+            },
+            {
+              "title": "Writer report",
+              "text": "Return window: 30 days [policy-2]"
+            }
+          ]
+        }
+      ],
+      "code": "def researcher():\n    return {\"source\": \"policy-2\", \"days\": 30}\ndef analyst(evidence):\n    if type(evidence[\"days\"]) is not int or evidence[\"days\"] <= 0:\n        raise ValueError(\"Invalid return window\")\n    return evidence\ndef writer(checked):\n    return f\"Return window: {checked['days']} days [{checked['source']}]\"\n# Role-based workflow with deterministic workers, not live LLM agents.\nprint(writer(analyst(researcher())))\n",
+      "output": "Return window: 30 days [policy-2]",
+      "challenge": "Return an invalid value from researcher. Confirm the writer is never called. Compare the result with a single function.",
+      "layout": "flow"
+    },
+    "agent-communication": {
+      "intro": "Communication moves information; coordination decides who works next and which results are required. Use typed messages, clear ownership and a shared task ID. A framework can route work, but it cannot make incomplete or false messages correct.",
+      "terms": [
+        {
+          "term": "Sequential",
+          "meaning": "A handoff passes a checked result to a dependent next worker."
+        },
+        {
+          "term": "Parallel",
+          "meaning": "Independent branches run together; a join waits for required results."
+        },
+        {
+          "term": "Hierarchical / hub-and-spoke",
+          "meaning": "A manager assigns and collects; hierarchy can add more manager levels."
+        },
+        {
+          "term": "Peer-to-peer",
+          "meaning": "Workers exchange messages directly; explicit turn and stop rules avoid loops."
+        },
+        {
+          "term": "Broadcast / event-driven",
+          "meaning": "Broadcast sends to many recipients; event-driven workers react to subscribed events."
+        },
+        {
+          "term": "MCP",
+          "meaning": "Connects an AI application to tools and context; not a general agent-to-agent coordination guarantee."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Create a task envelope",
+          "detail": "Every message names the task, sender, recipient, status and payload. Source IDs travel with the data.",
+          "panels": [
+            {
+              "title": "Task ID",
+              "text": "report-1"
+            },
+            {
+              "title": "Sender and recipient",
+              "text": "research → analysis"
+            },
+            {
+              "title": "Payload contract",
+              "text": "source, days, status"
+            }
+          ]
+        },
+        {
+          "title": "Route a checked message",
+          "detail": "The coordinator permits only known roles. The receiver validates the payload before using it.",
+          "panels": [
+            {
+              "title": "Sender",
+              "text": "research"
+            },
+            {
+              "title": "Validation",
+              "text": "Required fields and types"
+            },
+            {
+              "title": "Receiver",
+              "text": "analysis"
+            }
+          ]
+        },
+        {
+          "title": "Track required work",
+          "detail": "For a parallel design, the join waits for every required branch or returns a partial/failure outcome at the deadline.",
+          "panels": [
+            {
+              "title": "Branch A",
+              "text": "Done"
+            },
+            {
+              "title": "Branch B",
+              "text": "Pending"
+            },
+            {
+              "title": "Join",
+              "text": "Blocked until required inputs"
+            }
+          ]
+        },
+        {
+          "title": "End the conversation",
+          "detail": "Stop on completion, deadline, denial or budget. Deduplicate retried messages and keep user scopes separate in a real system.",
+          "panels": [
+            {
+              "title": "Message status",
+              "text": "Accepted once"
+            },
+            {
+              "title": "Coordinator",
+              "text": "No pending required work"
+            },
+            {
+              "title": "Outcome",
+              "text": "Complete; stop routing"
+            }
+          ]
+        }
+      ],
+      "code": "message = {\"task\": \"report-1\", \"from\": \"research\", \"to\": \"analysis\",\n           \"status\": \"ok\", \"payload\": {\"source\": \"policy-2\", \"days\": 30}}\nroles = {\"research\", \"analysis\", \"writer\"}\nif message[\"from\"] not in roles or message[\"to\"] not in roles:\n    raise ValueError(\"Unknown role\")\npayload = message[\"payload\"]\nif message[\"status\"] != \"ok\" or type(payload[\"days\"]) is not int:\n    raise ValueError(\"Invalid handoff\")\nprint(f\"{message['task']}: {message['from']} -> {message['to']}\")\nprint(payload[\"source\"], payload[\"days\"])\n",
+      "output": "report-1: research -> analysis\npolicy-2 30",
+      "challenge": "Try the pattern selector below. Then add a message ID and reject duplicate delivery before a worker performs a side effect.",
+      "layout": "flow"
+    },
+    "first-agent-project": {
+      "intro": "Build a tiny research report project with separate files. Begin with deterministic role functions so you can test the handoffs without paying for an API. Then replace a proposal boundary with a model adapter while keeping validation, evidence checks and budgets in Python.",
+      "terms": [
+        {
+          "term": "tools.py",
+          "meaning": "The approved local data source; no web search or credentials."
+        },
+        {
+          "term": "workers.py",
+          "meaning": "Research, analysis and writing responsibilities."
+        },
+        {
+          "term": "main.py",
+          "meaning": "Coordinates the run and prints a report."
+        },
+        {
+          "term": "test_project.py",
+          "meaning": "Checks the expected report and rejected evidence."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Define the contract",
+          "detail": "Research must return source and days. Analysis rejects unsupported or invalid values; writing accepts only a checked record.",
+          "panels": [
+            {
+              "title": "Input",
+              "text": "Local policy dataset"
+            },
+            {
+              "title": "Contract",
+              "text": "source + positive integer days"
+            },
+            {
+              "title": "Expected report",
+              "text": "30 days with policy-2 citation"
+            }
+          ]
+        },
+        {
+          "title": "Implement the source",
+          "detail": "tools.py exposes one read operation. Research calls it; there is no arbitrary code execution or external API.",
+          "panels": [
+            {
+              "title": "Source",
+              "text": "policy-2"
+            },
+            {
+              "title": "Research output",
+              "text": "source=policy-2, days=30"
+            },
+            {
+              "title": "Tool boundary",
+              "text": "One approved read"
+            }
+          ]
+        },
+        {
+          "title": "Run and test handoffs",
+          "detail": "main.py invokes each worker in order. Tests reject missing sources and invalid values before any report is produced.",
+          "panels": [
+            {
+              "title": "Research",
+              "text": "Read approved data"
+            },
+            {
+              "title": "Analysis",
+              "text": "Validate value and source"
+            },
+            {
+              "title": "Writer",
+              "text": "Format checked report"
+            }
+          ]
+        },
+        {
+          "title": "Add a model deliberately",
+          "detail": "A model can propose a query or a structured draft. Validate its output and compare it with this deterministic baseline before adding more autonomous workers.",
+          "panels": [
+            {
+              "title": "Baseline",
+              "text": "Tests pass without an API key"
+            },
+            {
+              "title": "Optional adapter",
+              "text": "Model proposes; Python validates"
+            },
+            {
+              "title": "Advanced checks",
+              "text": "Deadlines, budgets, retries, evaluation"
+            }
+          ]
+        }
+      ],
+      "code": "# Single-file preview. Download the project for the same code split into files.\nsources = {\"policy-2\": {\"days\": 30}}\ndef research():\n    return {\"source\": \"policy-2\", **sources[\"policy-2\"]}\ndef analyze(item):\n    if item[\"source\"] not in sources:\n        raise ValueError(\"Unknown source\")\n    if type(item[\"days\"]) is not int or item[\"days\"] <= 0:\n        raise ValueError(\"Invalid days\")\n    if item[\"days\"] != sources[item[\"source\"]][\"days\"]:\n        raise ValueError(\"Unsupported value\")\n    return item\nchecked = analyze(research())\nprint(f\"Return window: {checked['days']} days [{checked['source']}]\")\n",
+      "output": "Return window: 30 days [policy-2]",
+      "challenge": "Download the multi-file project, run its tests, then add a shipping-policy worker. Keep return and shipping sources separate.",
+      "layout": "flow"
+    },
+    "tool-calling": {
+      "intro": "A tool is ordinary application code with a clear input and output. The model proposes the name and arguments; your dispatcher validates them and runs the function. Returned text is an observation, not permission to call another tool.",
+      "terms": [
+        {
+          "term": "Search tools",
+          "meaning": "Retrieve external information; check source quality, freshness and access."
+        },
+        {
+          "term": "Database and file tools",
+          "meaning": "Read or write a scoped resource; avoid arbitrary paths or SQL from model text."
+        },
+        {
+          "term": "Code tools",
+          "meaning": "Execute only inside a suitable sandbox with resource limits; never eval a model response."
+        },
+        {
+          "term": "API and productivity tools",
+          "meaning": "Call services such as a calendar or ticket system with explicit user scope. Require approval for sensitive changes."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Describe an allowed tool",
+          "detail": "Expose a narrow lookup_order function with an integer order ID. Do not expose every function in the process.",
+          "panels": [
+            {
+              "title": "Tool definition",
+              "text": "lookup_order(order_id: int)"
+            },
+            {
+              "title": "Permission",
+              "text": "Read-only demo orders"
+            },
+            {
+              "title": "Model boundary",
+              "text": "Proposes name + arguments"
+            }
+          ]
+        },
+        {
+          "title": "Validate before dispatch",
+          "detail": "Reject unknown names and invalid argument types before executing any function. Private data also needs resource authorization.",
+          "panels": [
+            {
+              "title": "Proposal",
+              "text": "lookup_order, order_id=7"
+            },
+            {
+              "title": "Checks",
+              "text": "Allowlist + integer argument"
+            },
+            {
+              "title": "Execution state",
+              "text": "Not executed yet"
+            }
+          ]
+        },
+        {
+          "title": "Execute trusted code",
+          "detail": "The dispatcher calls the permitted function. It does not evaluate Python text produced by the model.",
+          "panels": [
+            {
+              "title": "Function",
+              "text": "lookup_order(7)"
+            },
+            {
+              "title": "Result",
+              "text": "dispatched"
+            },
+            {
+              "title": "Call count",
+              "text": "1 allowed read"
+            }
+          ]
+        },
+        {
+          "title": "Return a typed observation",
+          "detail": "Send the actual result to the controller. A timeout or rejected call is a failure result, not evidence of success.",
+          "panels": [
+            {
+              "title": "Observation",
+              "text": "status: dispatched"
+            },
+            {
+              "title": "Answer",
+              "text": "Uses this observation"
+            },
+            {
+              "title": "Future actions",
+              "text": "Need fresh validation"
+            }
+          ]
+        }
+      ],
+      "code": "def lookup_order(order_id):\n    return {\"status\": {7: \"dispatched\"}.get(order_id, \"not found\")}\n\ndef dispatch(name, args):\n    if name != \"lookup_order\":\n        raise ValueError(\"Unknown tool\")\n    if set(args) != {\"order_id\"} or type(args[\"order_id\"]) is not int:\n        raise ValueError(\"Expected only an integer order_id\")\n    return lookup_order(args[\"order_id\"])\n\nprint(dispatch(\"lookup_order\", {\"order_id\": 7}))\ntry:\n    dispatch(\"delete_order\", {\"order_id\": 7})\nexcept ValueError as error:\n    print(error)\n",
+      "output": "{'status': 'dispatched'}\nUnknown tool",
+      "challenge": "Try order_id=True and an unexpected extra argument. Both must be rejected before the function runs. Add a caller ownership check for private records.",
+      "layout": "flow"
+    },
+    "mcp": {
+      "intro": "MCP is a standard connection between an AI application and servers exposing tools, resources and prompts. It is a capability interface. Deciding which worker acts next is still orchestration; MCP alone is not a complete agent-to-agent coordination protocol.",
+      "terms": [
+        {
+          "term": "Host",
+          "meaning": "The AI application that manages the user task and connected capabilities."
+        },
+        {
+          "term": "Client",
+          "meaning": "The host component communicating with one MCP server."
+        },
+        {
+          "term": "Server",
+          "meaning": "The program exposing capabilities and enforcing its own access boundaries."
+        },
+        {
+          "term": "Resources vs tools",
+          "meaning": "Resources provide context to read; tools expose operations. User identity, permissions and approval still matter."
+        }
+      ],
+      "frames": [
+        {
+          "title": "Connect a capability",
+          "detail": "A host connects a client to a policy server. A separate calendar server is another capability, not an implicit shared credential.",
+          "panels": [
+            {
+              "title": "Host",
+              "text": "AI application + user task"
+            },
+            {
+              "title": "Client",
+              "text": "Connection to policy server"
+            },
+            {
+              "title": "Server",
+              "text": "Scoped policy capability"
+            }
+          ]
+        },
+        {
+          "title": "Discover the contract",
+          "detail": "The host learns what this server exposes. A described operation is not yet an authorized execution.",
+          "panels": [
+            {
+              "title": "Host",
+              "text": "Choose a relevant capability"
+            },
+            {
+              "title": "Contract",
+              "text": "read_policy with source ID"
+            },
+            {
+              "title": "Server check",
+              "text": "Verify caller scope"
+            }
+          ]
+        },
+        {
+          "title": "Read approved context",
+          "detail": "A permitted call returns policy-2 and its value. Treat returned content as data and preserve its source.",
+          "panels": [
+            {
+              "title": "Request",
+              "text": "Read policy-2"
+            },
+            {
+              "title": "Server result",
+              "text": "30 days + source ID"
+            },
+            {
+              "title": "Host state",
+              "text": "Observation, not new authority"
+            }
+          ]
+        },
+        {
+          "title": "Keep coordination separate",
+          "detail": "The application decides which worker receives the result. A tool response cannot grant itself calendar-send permission.",
+          "panels": [
+            {
+              "title": "Capability exchange",
+              "text": "MCP connection"
+            },
+            {
+              "title": "Worker scheduling",
+              "text": "Application orchestration"
+            },
+            {
+              "title": "Permission boundary",
+              "text": "Enforced separately"
+            }
+          ]
+        }
+      ],
+      "code": "# Capability-contract analogy only; this is NOT an MCP client or server.\ncapabilities = {\"read_policy\": {\"read_only\": True}}\nrequest = {\"name\": \"read_policy\", \"source\": \"policy-2\"}\nif request[\"name\"] not in capabilities:\n    raise ValueError(\"Unknown capability\")\nif request[\"source\"] != \"policy-2\":\n    raise PermissionError(\"Source outside demo scope\")\nresponse = {\"source\": \"policy-2\", \"days\": 30}\nprint(response)\n",
+      "output": "{'source': 'policy-2', 'days': 30}",
+      "challenge": "Explain which parts are contract validation and which would require a real MCP transport and SDK. The example does not implement the protocol.",
+      "layout": "grid"
+    }
+  }
+}

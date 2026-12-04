@@ -28,10 +28,10 @@ test('every GenAI lesson has a paused, captioned, server-rendered explainer',()=
 test('RAG animation follows evidence and explicitly abstains when support is missing',()=>{
  const lesson=genLessons.find(item=>item.id==='rag')!;
  const supported=renderToStaticMarkup(createElement(ConceptScenes,{lesson,step:3,alternate:false}));
- assert.ok(supported.includes('Within 30 days'));assert.ok(supported.includes('Claim supported'));
+ assert.ok(supported.includes('3 days/week'));assert.ok(supported.includes('Source must support'));
  const missing=renderToStaticMarkup(createElement(ConceptScenes,{lesson,step:3,alternate:true}));
- assert.ok(missing.includes('I could not find a supported return window.'));
- assert.ok(!missing.includes('You can return it within 30 days'));
+ assert.ok(missing.includes('I could not find a supported WFH allowance.'));
+ assert.ok(!missing.includes('3 days/week [handbook-v2-p12]'));
  assert.ok(animationSteps(lesson,true)[2].detail.includes('Do not invent'));
 });
 

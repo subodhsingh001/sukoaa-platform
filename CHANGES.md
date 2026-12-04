@@ -591,3 +591,31 @@ Validation result: Node 24.22.3 typecheck, all 367 tests and production build pa
 - Added featured animation entry points and searchable GenAI lesson titles/LLM/circuit-breaker aliases. Kept course counts and the downloadable handbook aligned, with automatic Node-based handbook generation during runtime preparation.
 - Verified typecheck, all 460 tests and production build. Browser layout QA covered all 41 lessons at four viewport widths (164 cases); behavior checks covered playback, pause/replay/end stopping, off-screen pause, abstention and circuit-state/call-count transitions. Previous titles/H1/canonical/robots values remain intact across 392 existing built pages; the course summary description is intentionally updated and the new lesson has its own metadata/sitemap URL.
 - The animation delivery patch also includes the preceding learning/practice update so it can be applied as one source overlay. ZIPs contain source only; generated runtime assets and build folders are excluded. Deployment continues through the existing GitHub/Vercel workflow.
+
+## 2026-12-04 — Agentic AI from foundations to reliable systems
+
+- Added a four-part agent learning path inside Learn → GenAI, reusing existing
+  lessons and adding six focused lessons, for 47 concepts total.
+- Added twelve topic-specific animated walkthroughs and runnable Python examples,
+  plain-English vocabulary, expected output and small extension challenges.
+- Added seven interactive communication patterns and a tested multi-file report
+  project with an optional real LangGraph implementation. Generated downloads
+  and the study handbook are refreshed by normal runtime preparation/build.
+- Corrected MCP/agent communication distinctions and retained limits on reflection,
+  multi-agent quality, budgets and evidence. All examples disclose simulation.
+- Preserved existing routes, course progress and previous learning/practice fixes.
+
+## 2026-12-04 — RAG from first principles to tested evidence pipelines
+
+- Added Learn → RAG, a 20-lesson path reusing existing concept routes and adding
+  detailed ingestion, metadata, BM25, ACL, context, citation, freshness, cache,
+  evaluation, operations, advanced-pattern and project material.
+- Added 21 worked visual tutorials with Python examples, exact expected outputs,
+  comprehension checks and change-one-input challenges, plus twenty operational
+  agent concepts with concrete failure and test examples.
+- Added a transparent browser retrieval lab and a downloadable multi-file Python
+  baseline with an optional local Ollama embedding/structured-answer adapter.
+- Linked primary research/documentation, dated the review and stated toy/live
+  boundaries. Regenerated downloads automatically; retained existing source URLs.
+- Fixed the new RAG landing header against the site's navigation-header flex and
+  fixed-height styles so the course title grows naturally on small screens.

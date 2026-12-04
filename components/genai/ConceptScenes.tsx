@@ -2,6 +2,11 @@ import type {ReactNode} from 'react';
 import {ArrowRight,BrainCircuit,Check,Database,FileText,GitBranch,Layers,Lock,MessageSquare,Search,Server,ShieldCheck,Timer,X,type LucideIcon} from 'lucide-react';
 import type {GenLesson} from '@/lib/genai/types';
 import {circuitScene,sceneKind} from '@/lib/genai/animation';
+import {ragUnits} from '@/lib/genai/rag-course';
+import {RagScenes} from './RagScenes';
+import './rag-course.css';
+import {agenticUnits} from '@/lib/genai/agentic';
+import {AgenticScenes} from './AgenticScenes';
 import {probabilities} from '@/lib/genai/logic';
 
 function Card({title,icon:Icon,children,tone='normal'}:{title:string;icon:LucideIcon;children:ReactNode;tone?:string}){
@@ -81,6 +86,8 @@ function OtherScene({lesson,step}:{lesson:GenLesson;step:number}){
  return <Flow>{[<Card key="before" icon={FileText} title={stages[Math.max(0,step-1)].title}><div className="gx-document"><span/><span/><span/></div><p>{step===0?'Start from the input and the stated assumptions.':stages[Math.max(0,step-1)].detail}</p></Card>,<Card key="current" icon={GitBranch} title={stages[step].title} tone="probe"><div className="gx-model"><GitBranch size={46} aria-hidden="true"/></div><p>{stages[step].detail}</p></Card>,<Card key="next" icon={ShieldCheck} title={step===stages.length-1?'Check the outcome':stages[step+1].title}><div className="gx-checkpoint"><Check size={34} aria-hidden="true"/></div><p>{step===stages.length-1?'Explain the limit, then test the worked example below.':stages[step+1].detail}</p></Card>]}</Flow>;
 }
 export function ConceptScenes({lesson,step,alternate}:{lesson:GenLesson;step:number;alternate:boolean}){
+ if(ragUnits[lesson.id])return <RagScenes id={lesson.id} step={step} missing={alternate}/>;
+ if(agenticUnits[lesson.id])return <AgenticScenes id={lesson.id} step={step}/>;
  const kind=sceneKind(lesson.id);
  return <div className="gx-scene" data-focus={kind==='circuit'?1:[0,1,1,2][Math.min(step,3)]} role="group" aria-label={lesson.title+' animated diagram'}>
   {kind==='rag'?<RAG step={step} missing={alternate}/>:kind==='llm'?<LLM step={step}/>:kind==='circuit'?<Circuit step={step} failed={alternate}/>:kind==='tokens'?<Tokens step={step}/>:kind==='embedding'?<Embedding step={step}/>:kind==='attention'?<Attention step={step}/>:kind==='chunking'?<Chunking step={step}/>:kind==='agent'?<Agent step={step} id={lesson.id}/>:<OtherScene lesson={lesson} step={step}/>}

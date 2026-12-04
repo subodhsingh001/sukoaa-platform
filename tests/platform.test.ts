@@ -1,3 +1,5 @@
+import './rag-learning.test';
+import './agentic-ai.test';
 import './genai-animation.test';
 import './graded-practice.test';
 import './learner-entry.test';

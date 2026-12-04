@@ -6,7 +6,7 @@ import {probabilities,tokenCost,kvBytes,weightBytes,loraParameters,chainSuccess,
 import {codingTasks,mockRounds} from '../lib/genai/practice';
 import {learningLinks} from '../lib/navigation';
 test('GenAI curriculum preserves the forty core concepts and adds provider resilience without duplicate routes',()=>{
- assert.equal(genLessons.length,41);assert.equal(new Set(genPaths).size,42);assert.equal(new Set(genLessons.map(x=>x.group)).size,10);
+ assert.equal(genLessons.length,59);assert.equal(new Set(genPaths).size,61);assert.equal(new Set(genLessons.map(x=>x.group)).size,12);
  assert.deepEqual(genLessons.slice(0,4).map(x=>x.title),['Tokens','Embeddings','Attention','Next token']);
  assert.deepEqual(genLessons.slice(36,40).map(x=>x.title),['Token cost','KV cache','Quantization','Fine-tuning and LoRA']);
  assert.ok(learningLinks.some(x=>x.href==='/learn/gen-ai'));

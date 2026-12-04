@@ -1,0 +1,2 @@
+# Optional graph_main.py only. main.py and the tests need no third-party packages.
+langgraph==1.2.25

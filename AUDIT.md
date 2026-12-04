@@ -1932,3 +1932,122 @@ RAG has supported-evidence and missing-evidence paths; the latter abstains rathe
 Course counts, the course landing links, header search aliases and the downloadable handbook include the new lesson. The handbook now regenerates with Node during normal runtime preparation, avoiding a deployment dependency on Python. Existing production indexing gates, canonical URLs, compiler/grade runners, analytics consent and learning-progress format are preserved.
 
 Validation: all 460 automated tests, typecheck and production build passed. Actual production-built page checks covered 41 lesson pages at 320/375/768/1280 widths (164 cases), without document, player or diagram-node overflow. Browser interactions verified RAG abstention, circuit success/failure branches, blocked-call accounting, failed/successful recovery probes, next-token prefix extension, playback advancement, pause, replay, final-stage stopping and off-screen pausing. Reduced-motion behavior is covered by the stylesheet and regression checks; no real-device Safari, live model or paid API claim is made. All 392 earlier built-page titles/H1/canonical/robots values were retained; the only existing description change is the updated GenAI course summary. The new lesson is in the sitemap.
+
+## 2026-12-04 — Agentic AI Learn coverage and original tutorials
+
+Compared the supplied Day 1–14 subject list with the actual GenAI curriculum.
+Existing material covered tools, memory, workflow vs agent, agent loops, MCP,
+planning, reflection and multi-agent systems, but several visuals used the same
+order-lookup or generic three-panel illustration. These topics were expanded;
+they were not counted as missing courses.
+
+Added six permanent lesson URLs: ai-agents, agent-architecture, react-agents,
+plan-and-execute, agent-communication and first-agent-project. The course now has
+47 concepts in 11 modules. Its prominent four-part agentic path reuses 21 lessons,
+progressing through foundations, one bounded agent, collaboration/project work
+and reliability. Existing lesson URLs and progress keys remain valid.
+
+| Reference subject | Where learners find it |
+| --- | --- |
+| Introduction and architecture | ai-agents; agent-architecture |
+| Planning and reasoning | planning; react-agents; plan-and-execute; existing reasoning-models |
+| Memory and types | memory: working, episodic, semantic, procedural, scoped writes and expiry |
+| Tools and external integrations | tool-calling; existing agent-loop; mcp |
+| Workflows and orchestration | workflow-vs-agent; planning; plan-and-execute |
+| Multiple agents and a first project | multi-agent; first-agent-project |
+| Communication and collaboration patterns | agent-communication: seven selectable routing demonstrations |
+| Self-refine and reflection | reflection: incorrect draft, evidence-based critique, revision and recheck |
+| Production mechanisms | existing evaluation, human review, trust and circuit-breaker lessons |
+
+Twelve tutorials now have authored, changing visual states, plain-English terms,
+copyable/downloadable standard-library Python and exact expected output. Paused
+playback, step controls and transcripts reuse the existing accessible player.
+Branching dependency diagrams distinguish independent reads from their required
+join; architecture and MCP panels do not incorrectly imply a sequential pipeline.
+A seven-pattern message simulator includes sequential, parallel/join, hierarchy,
+hub-and-spoke, peer-to-peer, broadcast and event-driven delivery.
+
+The multi-file download is generated from examples/agentic-ai at build time.
+It includes main.py, tools.py, workers.py, two test methods with invalid-evidence
+subcases, a README and optional graph_main.py pinned to LangGraph 1.2.25. Executed
+both the standard-library and actual LangGraph versions; each returned the
+published cited report. These are deterministic workers and model substitutes,
+clearly labeled; no live model quality, credential handling or paid provider
+integration was tested. The existing Python SDK track is linked as the next step.
+
+Verified current LangGraph graph primitives against the official Graph API and
+workflow documentation, memory against the official memory guide, and ReAct and
+Self-Refine against their primary papers. Corrected the screenshot's implication
+that MCP itself is a general agent-to-agent protocol. Did not reproduce uncertain
+create_reflection_agent/create_plan_and_execute_agent imports or promises that
+more agents or reflection always improve correctness.
+
+Validation: 467 platform tests passed; TypeScript and production build passed.
+All 12 runnable snippets produced exact published output. The ReAct no-evidence
+variant stopped at its budget. Local project tests rejected unknown sources,
+unsupported/invalid/boolean/missing values at analysis and writer boundaries.
+Browser QA used production HTML and client bundles in the managed static preview:
+64 page/width combinations (320, 375, 768, 1280), no document overflow; stepped
+animation and copy feedback; all seven message patterns completed and reset.
+This is responsive browser QA, not physical low-end Android or Safari testing.
+The static QA host uses .html URLs; production Next routes retain their clean URLs.
+No live deployment, analytics property, Search Console or model API was changed.
+
+## 2026-12-04 — Research-backed RAG learning path
+
+Reviewed the supplied production-RAG and advanced-agent topic lists against the
+source. Expanded existing RAG concepts instead of duplicating their URLs. Added
+/learn/rag as a discoverable 20-lesson path, twelve additional GenAI lesson routes
+and 21 detailed tutorials including the separate agent reliability field guide.
+The GenAI directory now contains 59 lessons; old route IDs and progress remain.
+
+The path covers source parsing/OCR limits, chunk boundaries/overlap/parents,
+metadata and provenance, embedding compatibility, exact vs approximate vector
+indexes, BM25, RRF hybrid search, query expansion/routing, ACL/tenant scope,
+reranking, context packing/compression, grounded claims and citations, abstention,
+freshness/reindex/deletion, scope-aware semantic caching, retrieval/answer evals,
+tracing/cost/feedback and advanced architecture selection. Agentic, graph,
+contextual, hierarchical and multimodal approaches are options for evaluated
+gaps, not a mandatory production recipe. The twenty additional agent concepts
+from the screenshot each have a definition, failure example and verification idea.
+
+Research used primary sources: original RAG and Lost in the Middle papers,
+Anthropic Contextual Retrieval, pgvector filtering/ANN documentation, Elastic RRF,
+Ragas metrics, Microsoft GraphRAG query architecture, LangChain retrieval
+architectures, OWASP RAG/agent security, OpenTelemetry and the Ollama API. Sources
+are linked in lessons and the generated handbook with review date December 4,
+2026. No future 2027 release, universal benchmark or “best course” claim is made.
+Corrected simplified social-media claims: similarity/fusion is not confidence;
+a citation ID is not support; simple two-step pipelines can serve real workloads;
+advanced stages add trade-offs; permissions precede external disclosure; filtering
+and ANN query planning are distinct; semantic hits cannot override cache scope.
+
+The browser lab runs actual BM25/RRF math on fictional current/stale and
+multi-tenant documents. Topic features, reranking and extractive answers are
+explicit teaching substitutes. Scope is a demo control, not authentication.
+The multi-file standard-library project includes eleven Python unit/contract test
+methods, a synthetic evaluation set and an optional local Ollama adapter. It
+checks response shapes, finite compatible embeddings and citation/quote validity;
+no model downloads or live inference were performed. It does not implement PDF
+parsing, a database, real auth, production revocation, a neural reranker or a
+general semantic fact checker. Model setup and the remaining boundaries are
+explained in the project README and lesson.
+
+All 21 copy-paste snippets executed with published exact output. Eight targeted
+RAG tests also check BM25 against independent math, RRF deduplication, scope before
+returned ranking, budget packing, abstention, source deletion and agreement
+between browser and Python implementations. The full platform suite passed 475
+tests; targeted tests passed again after quiz/handbook refinements. Normal build
+preparation generates Python downloads, the project ZIP and both handbooks.
+
+Final visual QA: 176 cases across the RAG hub and 21 detailed lessons, at 320,
+375, 768 and 1280 CSS pixels, in both first and final animation states. No page
+horizontal overflow, header overlap or missing heading remained. Fixed the
+landing-header style collision and long adjacent-lesson link wrapping discovered
+in QA. Verified quiz feedback, supported-answer and access-revocation outcomes,
+and the missing-evidence animation in the real browser. This was browser viewport
+QA, not physical Android/Safari or live-model performance testing.
+Final production build generated 412 HTML pages. All 399 prior page titles,
+canonical URLs, robots directives and H1 counts were preserved; thirteen new
+canonical public routes were added. The review did not deploy the live site,
+modify analytics/Search Console, or claim measured real-world retrieval accuracy.

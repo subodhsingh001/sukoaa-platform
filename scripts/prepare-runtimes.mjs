@@ -93,3 +93,5 @@ await import('./prepare-tokenizers.mjs');
 
 // Keep the downloadable handbook aligned with the authored course, using Node only.
 await import('./export-genai-guide.mjs');
+await import('./export-agentic-examples.mjs');
+await import('./export-rag-course.mjs');

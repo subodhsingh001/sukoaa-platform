@@ -1,0 +1,50 @@
+[
+  {
+    "question": "How many WFH days do I get?",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "expected": "wfh-v2"
+  },
+  {
+    "question": "What is my remote allowance?",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "expected": "wfh-v2"
+  },
+  {
+    "question": "How much annual leave?",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "expected": "leave-v2"
+  },
+  {
+    "question": "Can I work from abroad?",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "expected": null
+  },
+  {
+    "question": "Show payroll",
+    "tenant": "acme",
+    "groups": [
+      "staff"
+    ],
+    "expected": null
+  },
+  {
+    "question": "WFH days?",
+    "tenant": "beta",
+    "groups": [
+      "staff"
+    ],
+    "expected": "beta-wfh"
+  }
+]

@@ -1,9 +1,13 @@
+import {ragUnits} from './rag-course';
+import {agenticUnits} from './agentic';
 import type {GenLesson} from './types';
 export type SceneKind='rag'|'llm'|'circuit'|'tokens'|'embedding'|'attention'|'sampling'|'chunking'|'retrieval'|'agent'|'trust'|'cache'|'quantization'|'lora'|'evaluation'|'flow';
 export type AnimationStep={title:string;detail:string};
 const kinds:Record<string,SceneKind>={rag:'rag','next-token':'llm','circuit-breakers':'circuit',tokens:'tokens',embeddings:'embedding',attention:'attention',temperature:'sampling',chunking:'chunking','vector-search':'retrieval','hybrid-search':'retrieval',reranking:'retrieval','query-rewriting':'retrieval','document-parsing':'flow','evidence-grounded-abstention':'retrieval','tool-calling':'agent','agent-loop':'agent','workflow-vs-agent':'agent',mcp:'agent','human-in-the-loop':'trust','prompt-injection':'trust',guardrails:'trust','prompt-caching':'cache','kv-cache':'cache',quantization:'quantization','fine-tuning-and-lora':'lora',evals:'evaluation','llm-as-judge':'evaluation'};
 export function sceneKind(id:string):SceneKind{return kinds[id]||'flow';}
 export function animationSteps(lesson:GenLesson,alternate=false):AnimationStep[]{
+ if(ragUnits[lesson.id])return ragUnits[lesson.id].steps.map((item,index)=>lesson.id==='rag'&&alternate&&index>=2?{title:index===2?'Withhold an unsupported answer':'Explain the missing evidence',detail:index===2?'Do not invent a WFH allowance when no authorized source supports it. Retrieval has not supplied the required evidence.':'The safe result is an explicit statement that the WFH allowance is unsupported by the available sources. Request the applicable handbook instead.'}:item);
+ if(agenticUnits[lesson.id])return agenticUnits[lesson.id].frames.map(({title,detail})=>({title,detail}));
  if(lesson.id==='rag')return [
   {title:'Prepare the knowledge',detail:'Our example store has an approved returns policy and an unrelated shipping page. Parse sources, preserve permissions and source IDs, and index their chunks before a question arrives.'},
   {title:'Retrieve evidence',detail:alternate?'The question asks about returns, but no authorized supporting chunk is available. An empty or irrelevant result is a reason to withhold a factual answer.':'The question is “How long do I have to return an item?” Retrieve the authorized returns chunk, not the unrelated shipping text.'},

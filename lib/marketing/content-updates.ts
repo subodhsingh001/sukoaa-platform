@@ -4,6 +4,9 @@ import {pythonPaths} from '../python-course/catalog';
 import {genPaths} from '../genai/catalog';
 import {interviewPaths} from '../interview/catalog';
 
+import {ragIds} from '../genai/rag-course';
+import {agenticIds} from '../genai/agentic';
+
 // Content revision dates, not build/crawl dates. Update only pages that changed.
 const updates: Record<string, string> = Object.fromEntries([
   ...pythonPaths.map(path => [path, '2026-11-29']),
@@ -26,6 +29,11 @@ for (const path of ['/', '/about', '/privacy', '/tools/json-studio', '/tools/reg
 
 // Animated explainers and provider-resilience teaching added across the GenAI course.
 for(const path of genPaths) updates[path]='2026-12-02';
+
+// Guided agentic AI path, original runnable tutorials and specific animations.
+for(const path of ['/learn/gen-ai',...agenticIds.map(id=>'/learn/gen-ai/'+id)]) updates[path]='2026-12-04';
+
+for(const path of ['/learn/rag','/learn/gen-ai','/learn/gen-ai/agent-reliability',...ragIds.map(id=>'/learn/gen-ai/'+id)]) updates[path]='2026-12-04';
 
 function validDate(value: string | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;

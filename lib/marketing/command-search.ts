@@ -5,6 +5,7 @@ import {workbenchTools} from '../workbench/catalog';
 import {visibleCompilerLinks} from '../tool-order';
 export type Item={label:string;hint:string;href:string;group:string};
 const extra:Item[]=[
+ {label:'RAG tutorial and project',hint:'Retrieval augmented generation: ingestion metadata BM25 hybrid search ACL citations freshness evaluation GraphRAG agentic RAG',href:'/learn/rag',group:'Learn'},
  ...genSummaries.map(item=>({label:item.title+' tutorial',hint:item.simple+' '+(item.id==='next-token'?'LLM generation language model next token':item.id==='circuit-breakers'?'circuit breaker resilience retry':'GenAI animated explanation'),href:'/learn/gen-ai/'+item.id,group:'Learn GenAI'})),
  ...dsaProblems.map(problem=>({label:problem.title,hint:problem.pattern+' · '+problem.difficulty+' JavaScript checks',href:'/practice/dsa/'+problem.id,group:'DSA practice'})),
  {label:'DSA pattern practice',hint:'JavaScript problems, automatic checks, hints, maps, stacks, sliding windows and binary search',href:'/practice/dsa',group:'Practice'},
