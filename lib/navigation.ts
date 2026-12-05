@@ -7,6 +7,7 @@ export const primaryLinks: SiteLink[] = [
   {label: 'Project Studio', href: '/studio'},
 ];
 export const learningLinks: SiteLink[] = [
+  {label: 'Python backend and AI engineering path', href: '/learn/paths/python-backend-ai-engineer'},
   {label:'SQL & PostgreSQL tutorial',href:'/learn/sql'},
   {label: 'Python tutorial for beginners', href: '/learn/python'},
   {label: 'GenAI engineering course', href: '/learn/gen-ai'},

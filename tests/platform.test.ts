@@ -10,6 +10,7 @@ import './seo-remediation.test';
 import './workbench.test';
 import './system-design.test';
 import './navigation.test';
+import './learning-path.test';
 import './ai-tools.test';
 import './learning-stage.test';
 import './play.test';

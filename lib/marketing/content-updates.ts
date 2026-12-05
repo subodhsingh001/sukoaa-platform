@@ -1,4 +1,5 @@
 import {sqlCoursePaths} from '../sql-course/catalog';
+import {learningPathPaths} from '../learning-path/paths';
 import {practiceLessonPaths} from './practice-lessons';
 import {dsaPaths} from '../practice/problems';
 import {pythonPaths} from '../python-course/catalog';
@@ -37,6 +38,9 @@ for(const path of ['/learn/gen-ai',...agenticIds.map(id=>'/learn/gen-ai/'+id)]) 
 for(const path of ['/learn/rag','/learn/gen-ai','/learn/gen-ai/agent-reliability',...ragIds.map(id=>'/learn/gen-ai/'+id)]) updates[path]='2026-12-04';
 
 for(const path of sqlCoursePaths) updates[path]='2026-12-04';
+
+// New ordered learning path; it links existing lessons and does not change them.
+for(const path of [...learningPathPaths,'/learn/rag','/practice/sql','/practice/python','/practice/json']) updates[path]='2026-12-05';
 
 function validDate(value: string | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;

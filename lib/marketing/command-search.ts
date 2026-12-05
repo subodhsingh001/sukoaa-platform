@@ -6,6 +6,7 @@ import {workbenchTools} from '../workbench/catalog';
 import {visibleCompilerLinks} from '../tool-order';
 export type Item={label:string;hint:string;href:string;group:string};
 const extra:Item[]=[
+ {label:'Python backend and AI engineering path',hint:'learning path roadmap order Python FastAPI SQL PostgreSQL system design RAG agents capstone',href:'/learn/paths/python-backend-ai-engineer',group:'Learn'},
  {label:'SQL & PostgreSQL tutorial',hint:'beginner joins transactions indexes optimization animated course interview scenarios',href:'/learn/sql',group:'Learn'},
  {label:'Everyday SQL functions',hint:'COUNT SUM COALESCE date text window JSON functions reference',href:'/learn/sql/functions',group:'Learn SQL'},
  ...sqlLessons.map(l=>({label:l.title,hint:l.goal,href:'/learn/sql/'+l.id,group:'Learn SQL'})),

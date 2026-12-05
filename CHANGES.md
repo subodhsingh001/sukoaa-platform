@@ -638,3 +638,20 @@ Validation result: Node 24.22.3 typecheck, all 367 tests and production build pa
 - Linked the course from the homepage, Learn menu, search and sitemap. Preserved
   all existing URLs, metadata and analytics settings. Progress is optional local
   checkmarks; no production database is connected or modified by the course.
+
+
+## Verified learning path integration — 5 December 2026
+
+- Integrated the supplied nine-stage Python backend/AI learning path into the
+  current SQL/RAG/agent source baseline. Existing catalogs supply 86 unique
+  lessons and about 37 hours of published lesson estimates. Practice, the five
+  planned items and the capstone are excluded from that duration.
+- Fixed the landing header's collision with shared navigation styling, wrapped
+  long lesson/Continue links and retained readable FAQ text on phones. Added
+  stage jump links and removed duplicate branding in the page title.
+- Clarified browser vs local setup and live model access. Confirmed that the
+  existing Python AI track covers a real provider SDK and a bounded tool loop.
+- Reused course progress validators so malformed/unsupported backups do not
+  produce completion checkmarks. The path only reads existing progress keys;
+  no account, migration or database change is introduced.
+- Applied the practice hub and RAG wording fixes; dated the affected pages.

@@ -2092,3 +2092,42 @@ source package and preview; it does not deploy to Vercel, change analytics or
 promise interview/job outcomes. Regenerate download text with the normal Node
 preparation script. Pre-rendered videos are included in source; the optional
 Python renderer needs Pillow, ffmpeg and DejaVu fonts and is not a build dependency.
+
+
+## Learning path patch review and integration — 5 December 2026
+
+Reviewed the supplied sukoaa-learning-path-patch.zip against canonical source
+version 15. It applied cleanly to the latest project. Retained nine stages,
+86 unique lessons and five visibly planned items without links. The path uses
+37 hours of rounded listed lesson estimates, including 20-minute system design
+planning values; no measured 41-hour full-path completion claim is made.
+
+Confirmed the Python track-ai-agents lesson teaches local Google GenAI SDK
+setup, a provider call, controlled tool use and Pydantic output. Confirmed that
+FastAPI/PostgreSQL/LLM API/RAG practice tracks match their stages; some activities
+are deliberate visual reasoning exercises rather than live external API calls.
+
+Fixed the unscoped hero header before release, along with setup/progress backup
+claims, duplicate title suffix and FAQ phone text. The client path component
+imports duration formatting from a small utility instead of loading the entire
+course catalog graph. Progress uses the existing Python, GenAI and system-design
+validators, reads SQL's array shape and never writes or migrates the four keys.
+
+Node 24 validation: typecheck passed, full npm test passed 505 tests, and the
+production build generated 431 HTML pages. Ten path tests cover route discovery,
+unique lessons, catalog coverage, storage formats, extensive valid GenAI notes,
+unknown completion IDs and ordered Continue selection. Existing 430 pages'
+metadata and H1 counts were preserved. The new page has one H1, unique IDs,
+Course/FAQ/Breadcrumb schema plus the site's existing global schema block.
+
+Browser QA: path rendered at 320/375/768/1280 CSS pixels with no page overflow or
+hero overlap. Checked existing SQL progress, marked a Python lesson via its
+existing course UI, reloaded the path and observed 2/86 complete with Continue
+advancing to chapter 2. Verified FAQ activation by keyboard, nine stage links,
+all nine stages and no links inside planned items. No hydration errors observed.
+This is viewport/keyboard testing, not a physical-device or screen-reader audit.
+
+No lesson banners, new prerequisite lessons, placement quiz or complete capstone
+were added. No root-file cleanup, remote deployment, analytics configuration or
+production data changes were performed. The supplied original patch remains
+unchanged; use the verified release overlay for the integrated result.

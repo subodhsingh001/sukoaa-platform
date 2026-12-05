@@ -11,3 +11,4 @@ dist/
 .sites-runtime/
 /app.zip
 /project.zip
+/*.zip
