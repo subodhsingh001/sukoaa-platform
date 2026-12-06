@@ -46,3 +46,7 @@ pdf-lib 1.17.1 (MIT) builds PDFs locally; its license is in docs/licenses/pdf-li
 
 ## FastAPI interactive documentation
 Swagger UI Dist 5.36.0 (Apache-2.0), from https://github.com/swagger-api/swagger-ui, is pinned in package-lock.json. Its unmodified browser bundle, CSS, LICENSE and NOTICE are copied to public/runtime/backend/swagger by scripts/prepare-api-runtimes.mjs. Keep the upstream LICENSE, NOTICE and bundled legal comments when distributing these assets. The online validator is disabled and the playground does not load Swagger from a CDN.
+
+
+## RxJS playground
+RxJS 7.8.2 (Apache-2.0), https://github.com/ReactiveX/rxjs, supplies actual observable operators and TestScheduler. Its license is copied to public/runtime/rxjs/LICENSE.txt. The lazy-loaded browser worker also bundles the existing TypeScript 5.9.3 compiler (Apache-2.0) to transform module syntax; its license is copied to public/runtime/rxjs/TypeScript-LICENSE.txt. Preserve bundled upstream legal comments and these license files. No third-party CDN or remote code execution service is used by this tool.

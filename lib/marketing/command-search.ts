@@ -7,6 +7,7 @@ import {workbenchTools} from '../workbench/catalog';
 import {visibleCompilerLinks} from '../tool-order';
 export type Item={label:string;hint:string;href:string;group:string};
 const extra:Item[]=[
+ {label:'RxJS playground',hint:'Observable Subject BehaviorSubject ReplaySubject debounceTime switchMap mergeMap concatMap exhaustMap Angular marble tests',href:'/tools/rxjs',group:'Tools'},
  {label:'Python backend and AI engineering path',hint:'learning path roadmap order Python FastAPI SQL PostgreSQL system design RAG agents capstone',href:'/learn/paths/python-backend-ai-engineer',group:'Learn'},
  ...pathLessonData.map(l=>({label:l.title,hint:'learning path lesson '+l.description,href:pathLessonHref(l.id),group:'Learn'})),
  {label:'SQL & PostgreSQL tutorial',hint:'beginner joins transactions indexes optimization animated course interview scenarios',href:'/learn/sql',group:'Learn'},

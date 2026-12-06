@@ -97,3 +97,5 @@ await import('./export-agentic-examples.mjs');
 await import('./export-rag-course.mjs');
 
 await import("./export-sql-course.mjs");
+
+await import('./prepare-rxjs.mjs');

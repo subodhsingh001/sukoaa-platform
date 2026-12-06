@@ -43,6 +43,9 @@ for(const path of sqlCoursePaths) updates[path]='2026-12-04';
 for(const path of ['/learn/rag','/practice/sql','/practice/python','/practice/json']) updates[path]='2026-12-05';
 for(const path of learningPathPaths) updates[path]='2026-12-06';
 
+updates['/tools/rxjs']='2026-12-06';
+updates['/tools']='2026-12-06';
+
 function validDate(value: string | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
   const date = new Date(value + 'T00:00:00.000Z');
