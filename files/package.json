@@ -1,0 +1,87 @@
+{
+  "name": "sukoaa-platform",
+  "version": "0.25.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "postinstall": "node scripts/prepare-runtimes.mjs && node scripts/prepare-workbench.mjs",
+    "predev": "node scripts/prepare-runtimes.mjs && node scripts/prepare-workbench.mjs",
+    "prebuild": "node scripts/check-source.mjs && node scripts/prepare-runtimes.mjs && node scripts/prepare-workbench.mjs",
+    "prepare:runtimes": "node scripts/prepare-runtimes.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.build.json",
+    "test": "node scripts/test-platform.mjs",
+    "seo:check": "node scripts/check-seo.mjs",
+    "check:source": "node scripts/check-source.mjs",
+    "pretest": "node scripts/prepare-runtimes.mjs && node scripts/prepare-workbench.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.7.0",
+    "@electric-sql/pglite": "0.5.15",
+    "@hookform/resolvers": "^5.7.1",
+    "@php-wasm/universal": "3.1.61",
+    "@php-wasm/web-8-3": "3.1.61",
+    "@shadcn/react": "^0.3.0",
+    "@tailwindcss/browser": "4.2.1",
+    "@webcontainer/api": "1.6.4",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "cmdk": "^1.1.1",
+    "date-fns": "^4.4.0",
+    "drizzle-orm": "0.45.2",
+    "embla-carousel-react": "^8.6.0",
+    "esbuild-wasm": "0.28.2",
+    "exceljs": "4.4.0",
+    "fflate": "0.8.3",
+    "gpt-tokenizer": "4.1.1",
+    "graphql": "^16.11.0",
+    "input-otp": "^1.4.2",
+    "json5": "2.2.3",
+    "jsonc-parser": "3.3.1",
+    "lucide-react": "^1.31.0",
+    "monaco-editor": "0.57.0",
+    "next": "^16.4.6",
+    "next-themes": "^0.4.6",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "pyodide": "314.0.7",
+    "radix-ui": "^1.6.7",
+    "react": "19.2.6",
+    "react-day-picker": "^10.0.1",
+    "react-dom": "19.2.6",
+    "react-hook-form": "^7.85.0",
+    "react-native-web": "0.21.2",
+    "react-resizable-panels": "^4.12.2",
+    "recharts": "^3.8.0",
+    "rxjs": "7.8.2",
+    "sonner": "^2.0.8",
+    "sql.js": "1.15.2",
+    "swagger-ui-dist": "5.36.0",
+    "tailwind-merge": "3.6.0",
+    "vaul": "^1.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.2.1",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.0",
+    "tailwindcss": "4.2.1",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "dompurify": "3.4.18",
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
+  },
+  "scarfSettings": {
+    "enabled": false
+  }
+}

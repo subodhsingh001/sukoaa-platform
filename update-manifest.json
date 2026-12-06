@@ -1,0 +1,608 @@
+{
+  "base_archive": "app(10).zip",
+  "base_sha256": "54c629ef4c5abf7937d73391c4cc9c1430013a866352728003d3abb1b1abe351",
+  "changed_or_new_files": [
+    {
+      "path": "THIRD-PARTY-NOTICES.md",
+      "before": "cf29bb1597fa16b630b19cd7db19e02f00842ba909cda716148b26af6705d7c0",
+      "after": "10419e04e4b12659bc38ef167c12cfe55196f9a2b2136a0bae8f4d61cd9e16db",
+      "bytes": 6184
+    },
+    {
+      "path": "app/learn/gen-ai/[slug]/page.tsx",
+      "before": "27fa7d1b7fd778f8d5627756a3902e0bcf4884b09ae48c60c882f8efac6d2081",
+      "after": "133b75d6d06de7251116b58842cbc886ac316153ce64d6f9990276472ab8538f",
+      "bytes": 1261
+    },
+    {
+      "path": "app/learn/paths/python-backend-ai-engineer/[lesson]/page.tsx",
+      "before": null,
+      "after": "d4c4639f6a128f20e4248b3f75779836310a9e3a344abe0058396540c91e5f6f",
+      "bytes": 1735
+    },
+    {
+      "path": "app/learn/paths/python-backend-ai-engineer/page.tsx",
+      "before": "be6c4b2117497353926d57725b0fa997d38068f557933d707678224b057b6681",
+      "after": "b7eb202cc96682e195f4ef24452f28a6acaf7c766a08a2dd379083b33675b8a8",
+      "bytes": 6604
+    },
+    {
+      "path": "app/learn/python/[slug]/page.tsx",
+      "before": "58f45668f340c4f17dc1840f3a21a3ba6f13928e2dc342d3402789ba4d5d1ed4",
+      "after": "0fdb7ccee4e8c6e266d58a1dc685ae0c9824a4931ec82b770158fc8994c79c14",
+      "bytes": 1548
+    },
+    {
+      "path": "app/learn/sql/[slug]/page.tsx",
+      "before": "6a6ab41bfacd96cf4b32095fe6c286c4c1085dee05e2722df859d54684dd3b4a",
+      "after": "8e0ecfc36bf04dfb0f47efc1684bf70e85dcd398767c8070a8a511804b1b8c1d",
+      "bytes": 4211
+    },
+    {
+      "path": "app/learn/system-design/[slug]/page.tsx",
+      "before": "247665c07b41391bf33a8660ff30894a3f4345d778fb97d41941db566ad1c72d",
+      "after": "628e97120995492dcc22898c7d73c4b8edbeeab156995e77d7455232eda99349",
+      "bytes": 1573
+    },
+    {
+      "path": "app/tools/page.tsx",
+      "before": "ca281a841d8aaa3356fc9bed6c0bb59c3a1843fbc5eae107462e398f2738a15f",
+      "after": "523200b7d0fdca593a35fea42854d14438acf56c9043df87828b7deb790e19e1",
+      "bytes": 5009
+    },
+    {
+      "path": "app/tools/rxjs/page.tsx",
+      "before": null,
+      "after": "7152e010d1ac64c854fa5bb19011f1a69fa44254aa6a15f6bb084cf4a9463e9e",
+      "bytes": 2391
+    },
+    {
+      "path": "components/learning-path/LessonCheck.tsx",
+      "before": null,
+      "after": "5553e9209dea7922e50f3d8edda1cc85c71a9cc11c51d3a04c0e1a927640f733",
+      "bytes": 3347
+    },
+    {
+      "path": "components/learning-path/PathBanner.tsx",
+      "before": null,
+      "after": "7384f1c139429b26fc5808e23773b0d4281034c983e5b7ab4a7f52c3e15eef3b",
+      "bytes": 1634
+    },
+    {
+      "path": "components/learning-path/PathLessonView.tsx",
+      "before": null,
+      "after": "859c0e0dac899926d860f864bfe80f74b2c8e1a3e3fe893eb124172686ba1531",
+      "bytes": 3249
+    },
+    {
+      "path": "components/learning-path/PathStages.tsx",
+      "before": "0251b84faa1b950521919793cd103e88627156868fc0d1887235837f1ed91e2d",
+      "after": "19b37aaafc89ee8ab117d002a0f2ccbfaced12f0258c001e06fa8215e20e59d6",
+      "bytes": 4814
+    },
+    {
+      "path": "components/learning-path/PathWalkthrough.tsx",
+      "before": null,
+      "after": "f1e8be1a8310b90de54d0d0a38ce622f1beed2fa52c725acef72fb687c63d0c0",
+      "bytes": 3762
+    },
+    {
+      "path": "components/learning-path/PlacementQuiz.tsx",
+      "before": null,
+      "after": "78496ec6e4ec2a40e5a2e51df57ae3a9d08df9336664c20543f98ad938fe4c83",
+      "bytes": 3457
+    },
+    {
+      "path": "components/learning-path/learning-path.css",
+      "before": "ed0bee3c1929919b6a2a8e7a071290c1578e1b09dd25b9a6ecab8bfcc1e14670",
+      "after": "3828a0aa550881053ba9599ab354ecc52158f5e2421c9bd0bd4942f98e3daace",
+      "bytes": 9698
+    },
+    {
+      "path": "components/rxjs/RxjsPlayground.tsx",
+      "before": null,
+      "after": "3e500aa327189a527d176b7dff9ca10d20785bfc5dcfd44da4b9a9000a3f16b6",
+      "bytes": 9773
+    },
+    {
+      "path": "components/rxjs/rxjs.css",
+      "before": null,
+      "after": "dfcf2c44f5d10d9e4e03e1de5d87fc59d5dfcf131c2a2b7c290b77bd3e4a6ab9",
+      "bytes": 4165
+    },
+    {
+      "path": "docs/updates/learning-path-v2.md",
+      "before": null,
+      "after": "12310094fefba52f376546061f65821f2a572c06e26760aa5f9cf3fe1b4a5b17",
+      "bytes": 6470
+    },
+    {
+      "path": "docs/updates/rxjs-playground.md",
+      "before": null,
+      "after": "0c87b56306130afb0c3fe4141645b55b0ad59b2b2079fde85e2e362f8f133e72",
+      "bytes": 4384
+    },
+    {
+      "path": "lib/learning-path/format.ts",
+      "before": null,
+      "after": "4489ffd1251c1cf5abecdaf2fee02816c132b8bccbecd5c91796845ba8e420eb",
+      "bytes": 301
+    },
+    {
+      "path": "lib/learning-path/lessons.json",
+      "before": null,
+      "after": "697a64e411ce8639ad6d7085e5fc7c27b59cbf4648e37f9d72f5707ad805cbcb",
+      "bytes": 56734
+    },
+    {
+      "path": "lib/learning-path/lessons.ts",
+      "before": null,
+      "after": "c1f8a61f525789dff0366f46f2194e2402218704daeda8941558f49abf59a261",
+      "bytes": 1130
+    },
+    {
+      "path": "lib/learning-path/path.ts",
+      "before": "74fd53c79c142a0954cb98a8d3ce0207f07c008fb175c59830674e7b3b1a923c",
+      "after": "46d7f4ae992ba200ec815a949a91ee07a7de856fa2d65bd16f820c50a15d6234",
+      "bytes": 8688
+    },
+    {
+      "path": "lib/learning-path/paths.ts",
+      "before": "9dde247324641b2f1a7dfcb7362b56aeca3f5312b140762b99f6b3709c0563c4",
+      "after": "02cf3b30fb3b39feca4d65d2eb65a67b9609a6e9deebbc0f5bf9d7b499d0211b",
+      "bytes": 768
+    },
+    {
+      "path": "lib/learning-path/placement.ts",
+      "before": null,
+      "after": "a7deedadd51b51e3ac2830cbe87daecad23030fce4e2c4eca37f5cc9d80cbcc5",
+      "bytes": 7010
+    },
+    {
+      "path": "lib/learning-path/progress.ts",
+      "before": "c1af0d34e06e5fa8525b059193dc471417ca5eae57f44445908f26960cacf7a0",
+      "after": "d76ca35aebb70c8fdf2975b49ff0dd92177f9f9a4c375a94851bddd44a2cae0a",
+      "bytes": 4866
+    },
+    {
+      "path": "lib/learning-path/walkthroughs.ts",
+      "before": null,
+      "after": "0f7eef8ed988fb350a5ee8f82618ac2a6448b1151d7217ec6bb02d3f34d0a2b2",
+      "bytes": 8129
+    },
+    {
+      "path": "lib/marketing/command-search.ts",
+      "before": "3b05478646b3095c4da02b38dc0c903038bd3aabe34cf24bf45b3cb7261a1b82",
+      "after": "3204793ee3ab7f203f373bd6b1afd3bf1fa76aa3de684bd4211342e5b28a483e",
+      "bytes": 7091
+    },
+    {
+      "path": "lib/marketing/content-updates.ts",
+      "before": "949b4e9ed39d153180be991f6248fc88d4b5fb18b6a9f73149a9eda43fad2477",
+      "after": "0bf1dfaea401c3f33aeaeb3923b8b0cb9afea199d4b59c0ce6a349c9ddd41977",
+      "bytes": 3691
+    },
+    {
+      "path": "lib/marketing/site.ts",
+      "before": "7561abcf55b87875e83739d1be94a3d1e8cd7735107d217c19baf47122dc79f6",
+      "after": "6172dff2b897c276efc34d6bb1cae6b55437433b31197ad7d3b937f44605d08e",
+      "bytes": 3933
+    },
+    {
+      "path": "lib/navigation.ts",
+      "before": "9e63b422475232403dfbc147446fab6267fd7f7b40e6cdd288441e00ad3827fc",
+      "after": "e1fc749945ab636aa62f6b30551d38fa149f0a7694fed85466b3acdf71f9d3f0",
+      "bytes": 3339
+    },
+    {
+      "path": "lib/rxjs/examples.ts",
+      "before": null,
+      "after": "38d87220f94b38aca937105ad8e6c8705b297e8185efc941f36b676e9a438b6a",
+      "bytes": 9973
+    },
+    {
+      "path": "lib/rxjs/frame.ts",
+      "before": null,
+      "after": "e281166dd4c4632df536e39038876f5bdc86c678d321e71836272af72b7960bc",
+      "bytes": 1158
+    },
+    {
+      "path": "lib/rxjs/runner.ts",
+      "before": null,
+      "after": "082706fe4cb5c6ce455a26faf2a0e29f3aca66a9bb6f2245aa79e4c07c73c5a1",
+      "bytes": 2982
+    },
+    {
+      "path": "lib/rxjs/worker.ts",
+      "before": null,
+      "after": "2139c8eb6d28ce071d8b6704f00173c1d9fb82fcf64e2e6330b1f02acf6cd3d9",
+      "bytes": 582
+    },
+    {
+      "path": "next-env.d.ts",
+      "before": "d55d89a99f49bee7df149125eb311367460827b1d986ae98ca312c9e10caa478",
+      "after": "1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b",
+      "bytes": 288
+    },
+    {
+      "path": "package-lock.json",
+      "before": "ff090e7d26757a2a0b474eda994f379a5509f323552a9049d4bba25dbd98cb14",
+      "after": "ced5739e1682eae819797f4cda489e4bdc3ecac7e830d868ba497363249ffc11",
+      "bytes": 296067
+    },
+    {
+      "path": "package.json",
+      "before": "2ca40c9e493f92c628963ae7d019f37c06477c082a4dbf15614162da8ed55102",
+      "after": "01f4b94f782bec67c9eea099d989d3d404d17b30e716fb755af5eeb6103063fb",
+      "bytes": 2584
+    },
+    {
+      "path": "public/learn/gen-ai/agentic-ai-starter.zip",
+      "before": null,
+      "after": "081e4a2c6f5681359f6915aa81141a2dea200df2ad3bc819b9b25539318bd633",
+      "bytes": 3913
+    },
+    {
+      "path": "public/learn/gen-ai/course-guide.md",
+      "before": "792d618a4134251feb2b99c4ae71079a13730949af6c7c0f20f63683ab7e37e5",
+      "after": "c25d2f0dde4ee8e1291beba37752ea62151090ee14cfedff1ccae28d2032909d",
+      "bytes": 172742
+    },
+    {
+      "path": "public/learn/gen-ai/examples/agent-architecture.py",
+      "before": null,
+      "after": "1c287f22db821102156bba8ad8e942410fabd89d8673f98cbea743b3d0b1b099",
+      "bytes": 492
+    },
+    {
+      "path": "public/learn/gen-ai/examples/agent-communication.py",
+      "before": null,
+      "after": "981073b6c863171c851d3a3545e3d1be3c1bacaae35a2db95ed3ed42230404eb",
+      "bytes": 529
+    },
+    {
+      "path": "public/learn/gen-ai/examples/ai-agents.py",
+      "before": null,
+      "after": "11a947e3eedbcf5b7786ab72e12b1f13328be4a0df96ca941c889dd6a9f1bd39",
+      "bytes": 354
+    },
+    {
+      "path": "public/learn/gen-ai/examples/first-agent-project.py",
+      "before": null,
+      "after": "6be111bf31274f17b19b12c66a27fa82e9b4213fb6b9dcc10800fea368cb2d74",
+      "bytes": 608
+    },
+    {
+      "path": "public/learn/gen-ai/examples/mcp.py",
+      "before": null,
+      "after": "ccfc101e5eb482e11d3b5eaa709c9f46811b7ec8906cb0a3752e5f50ec043973",
+      "bytes": 417
+    },
+    {
+      "path": "public/learn/gen-ai/examples/memory.py",
+      "before": null,
+      "after": "3acb79a6be2326d0ee49832e15f9aa8ea12c187f2f07f7c35dd7d14b349954a2",
+      "bytes": 430
+    },
+    {
+      "path": "public/learn/gen-ai/examples/multi-agent.py",
+      "before": null,
+      "after": "e206eb8780447572d3c0cb2feb9b54f867aa469f38cf79f70ab501aa33c65ff0",
+      "bytes": 427
+    },
+    {
+      "path": "public/learn/gen-ai/examples/plan-and-execute.py",
+      "before": null,
+      "after": "974e291375ff611a2523c4c51dbb186c643aba0e430c9058ce54da8fd8ce5f95",
+      "bytes": 493
+    },
+    {
+      "path": "public/learn/gen-ai/examples/planning.py",
+      "before": null,
+      "after": "0bb97b29eb83e5dd40cb42c7279f53491cfb889ca7eda0cd4b42a68aebda567a",
+      "bytes": 305
+    },
+    {
+      "path": "public/learn/gen-ai/examples/react-agents.py",
+      "before": null,
+      "after": "90c3e0549e4e38f64848a707e99028159da19b3a118071ee073a275fcf3acaac",
+      "bytes": 432
+    },
+    {
+      "path": "public/learn/gen-ai/examples/reflection.py",
+      "before": null,
+      "after": "72675fffadb9fdf7f7e815dec8de14141d8aa7bd4c4e00f5acad04ddefc20ad2",
+      "bytes": 472
+    },
+    {
+      "path": "public/learn/gen-ai/examples/tool-calling.py",
+      "before": null,
+      "after": "556a3b5449bd030eb85b7d9e247ae970ad9b5d41e4a53eab4cf4a4b537a0aeff",
+      "bytes": 516
+    },
+    {
+      "path": "public/learn/paths/files/handbook-assistant-starter.zip",
+      "before": null,
+      "after": "66ab86e575dc4b8ca1e7e7ccd6b5874c51628b3038dbd4c4a98503a9b262a3c6",
+      "bytes": 25899
+    },
+    {
+      "path": "public/learn/rag/course-guide.md",
+      "before": null,
+      "after": "8257011b5622c8ffdd430e429baad2396effd60240254893e785a9f750735eab",
+      "bytes": 63960
+    },
+    {
+      "path": "public/learn/rag/examples/agent-reliability.py",
+      "before": null,
+      "after": "83e4535e616caeef2abff4e5e9b9670c71ef89d3e98ce03efe0b796b9a1916a5",
+      "bytes": 197
+    },
+    {
+      "path": "public/learn/rag/examples/chunking.py",
+      "before": null,
+      "after": "475e83a8acf8d9d8e308610c3636a95745f6b22f6ae9817fe22ce7e683d9d9d2",
+      "bytes": 145
+    },
+    {
+      "path": "public/learn/rag/examples/document-parsing.py",
+      "before": null,
+      "after": "34e39fc6bca493e2ffa8b0f4c6cd9a87e9ecb2c1a8edaea0efd18b5a5f6f3d50",
+      "bytes": 186
+    },
+    {
+      "path": "public/learn/rag/examples/embeddings.py",
+      "before": null,
+      "after": "44d4f15640931f5e6248ee64685c67ee0ca15265176c4f6e5cc089b29d53025a",
+      "bytes": 277
+    },
+    {
+      "path": "public/learn/rag/examples/evidence-grounded-abstention.py",
+      "before": null,
+      "after": "9833bfc9e74c65738b683a0dd92c8ee325ed3190b75bfe36439514b412476c2a",
+      "bytes": 175
+    },
+    {
+      "path": "public/learn/rag/examples/hybrid-search.py",
+      "before": null,
+      "after": "34f7ea4c6ca167e71e75208478d7a83f5496419805b3f4ceb21b878a6c0818ec",
+      "bytes": 216
+    },
+    {
+      "path": "public/learn/rag/examples/query-rewriting.py",
+      "before": null,
+      "after": "4145cc1d9a546447ebe804a2891e15a7bcb74615dc1e81dd8e9934f85133c8f3",
+      "bytes": 137
+    },
+    {
+      "path": "public/learn/rag/examples/rag-access-control.py",
+      "before": null,
+      "after": "315eda4a34f26c8497e5751e25d54411bed4b0a46e345033bc7d9d0effa104e3",
+      "bytes": 378
+    },
+    {
+      "path": "public/learn/rag/examples/rag-advanced-patterns.py",
+      "before": null,
+      "after": "c4fc6c7d58a804d21b440e6be782a1e9c1e7c21b1261f6e69f13ffb869db764f",
+      "bytes": 258
+    },
+    {
+      "path": "public/learn/rag/examples/rag-context-packing.py",
+      "before": null,
+      "after": "616a982e9f8e35e626b5d29dc15b309526ac3cbf7c61c04ed44def63b2de294e",
+      "bytes": 267
+    },
+    {
+      "path": "public/learn/rag/examples/rag-evaluation.py",
+      "before": null,
+      "after": "4d99268b903abfd0dd9af05b52bb6dbdf6cfd1ceb68d8a39791e7a6b9089e95c",
+      "bytes": 217
+    },
+    {
+      "path": "public/learn/rag/examples/rag-freshness.py",
+      "before": null,
+      "after": "265410e8b62be4f4d8e2c399c15a2bf9f5a11486db3b229d0a68c5ff1bf549fa",
+      "bytes": 187
+    },
+    {
+      "path": "public/learn/rag/examples/rag-grounding-citations.py",
+      "before": null,
+      "after": "b1961ae14e8075b50f43a874e0c6457b0b2b6232b43c543f51118270ea87f948",
+      "bytes": 201
+    },
+    {
+      "path": "public/learn/rag/examples/rag-ingestion-metadata.py",
+      "before": null,
+      "after": "5eb7b1d38a3a850f75c3f0ca81f5b9132114a5820ad297d5ce435c77bc8c0be5",
+      "bytes": 285
+    },
+    {
+      "path": "public/learn/rag/examples/rag-observability.py",
+      "before": null,
+      "after": "be6f20be0c7bae12e2b8944c63442fb961d11a03832b7c45436d198ec2174227",
+      "bytes": 197
+    },
+    {
+      "path": "public/learn/rag/examples/rag-project.py",
+      "before": null,
+      "after": "d3446624e48820ed8870db4f110a2064d759d1de8b11a96d047e4629a5587bac",
+      "bytes": 192
+    },
+    {
+      "path": "public/learn/rag/examples/rag-semantic-cache.py",
+      "before": null,
+      "after": "2baa0704dcd972341f20fe1d45129c773ef1ce784da685038e60d842b54c8808",
+      "bytes": 246
+    },
+    {
+      "path": "public/learn/rag/examples/rag-sparse-retrieval.py",
+      "before": null,
+      "after": "53bdf993f129c0f47926ec99b0ebe2f6e9da1763ca2942da98f4d48b01603bb7",
+      "bytes": 224
+    },
+    {
+      "path": "public/learn/rag/examples/rag.py",
+      "before": null,
+      "after": "788399281ec9877f2b260acc5192dc9d44207727bde44a634bd5dede16ca1de3",
+      "bytes": 224
+    },
+    {
+      "path": "public/learn/rag/examples/reranking.py",
+      "before": null,
+      "after": "edd28936b69ed5d29a8259b0b4586e430bf7950321090d8a967c3d6f6dfc2ef2",
+      "bytes": 203
+    },
+    {
+      "path": "public/learn/rag/examples/vector-search.py",
+      "before": null,
+      "after": "31f167f8756fdc2f8a1ef599a961c31fa1fd2a3df570e0d691576db3e5bd9b0c",
+      "bytes": 204
+    },
+    {
+      "path": "public/learn/rag/rag-starter.zip",
+      "before": null,
+      "after": "5e10de12d2a23bd5f9f69363dfdd36fe9916ab647c6abf1d5a969d868a45605c",
+      "bytes": 10931
+    },
+    {
+      "path": "public/learn/sql/project.zip",
+      "before": "96f9dbaf6cd53702b5564fc18d79ac4c5cdd545d9e5e8d62edb22bc44b3c09ac",
+      "after": "f9f3f543ff3bafe779437c478fcb5fc6374557268ad34854bfd4742e2488a1a7",
+      "bytes": 27023
+    },
+    {
+      "path": "public/runtime/backend/fastapi-worker.js",
+      "before": "ef893b5686fe6c0548de03947e75565f21e3a91fdb30a15244f802ee3b062219",
+      "after": "9d1841d08cef23197bc444cf440c47116161ac9cfd02e7f2fdd9ed43eaf396e8",
+      "bytes": 1074408
+    },
+    {
+      "path": "public/runtime/backend/swagger/LICENSE",
+      "before": null,
+      "after": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "public/runtime/backend/swagger/NOTICE",
+      "before": null,
+      "after": "0d20d1adef18aee3f40dd258172155521ce702ac445cb5f7b7d60ed32dad2fb2",
+      "bytes": 55
+    },
+    {
+      "path": "public/runtime/backend/swagger/swagger-ui-bundle.js",
+      "before": null,
+      "after": "b164c5a22535e40dae08c00271674a67e437ec195098c55fcedf8ffac7ac3c88",
+      "bytes": 1806268
+    },
+    {
+      "path": "public/runtime/backend/swagger/swagger-ui.css",
+      "before": null,
+      "after": "7eb9f5a125e4bc9b3f0b71869b66d1a3d7c501f972f53d44ef91c2ae6c5bda5e",
+      "bytes": 205828
+    },
+    {
+      "path": "public/runtime/monaco/next-types.json",
+      "before": "1a55af66de201f436596b273b381b927214dab77be60042fee31d595a6c03895",
+      "after": "bf81abb2c7f4bf1917b1f64409e1c6db7be39f702bb8535602b030fe60ba9785",
+      "bytes": 5406145
+    },
+    {
+      "path": "public/runtime/rxjs/LICENSE.txt",
+      "before": null,
+      "after": "81c407ac717813b0e3795402960e04003c7bba8ba59b621624707028531c9ade",
+      "bytes": 11064
+    },
+    {
+      "path": "public/runtime/rxjs/TypeScript-LICENSE.txt",
+      "before": null,
+      "after": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47",
+      "bytes": 9197
+    },
+    {
+      "path": "public/runtime/rxjs/runner.js",
+      "before": null,
+      "after": "528ca8fc2c69f5da8a00431f3950af4eb3a1d248d750ebda91d4a8cce8e49a50",
+      "bytes": 3650763
+    },
+    {
+      "path": "scripts/prepare-runtimes.mjs",
+      "before": "241dc78eafa962621d14bfabf147988d0e570a175324375124536889d3c47f4e",
+      "after": "9d7b4f17a46a913921b829a775970027fc632ad86521074faa42019d07312417",
+      "bytes": 9015
+    },
+    {
+      "path": "scripts/prepare-rxjs.mjs",
+      "before": null,
+      "after": "e6801368d88a265fb9cb799607713c409c6a30a541a44e348df4dbc46c3246c9",
+      "bytes": 773
+    },
+    {
+      "path": "scripts/test-platform.mjs",
+      "before": "d4854f033e34735cc7ce8ba532c6f9196b0597a0a0c5836a87b3d6c1d1bdff61",
+      "after": "4288953e96ce614b5850c4e830f314a980fd1d94f57c31a498b54b26590cc843",
+      "bytes": 2035
+    },
+    {
+      "path": "tests/learning-path.test.ts",
+      "before": "1abda2ea56549af32d2886a8e639acdd855b86f9ceb5d670ace760b09f4f1f82",
+      "after": "fcd51fc65852893720f3998058418d57caaea38412dd2b129be1f6863300570b",
+      "bytes": 18464
+    },
+    {
+      "path": "tests/platform.test.ts",
+      "before": "34eb32feb98458f7d4d109ad6a8170e29b5dc7115edbe5314f45ddbcd0aebd91",
+      "after": "f8a24067a80696e44085efb82f5ec39fa6f6ce6143ee0196fc555f03154558c7",
+      "bytes": 8790
+    },
+    {
+      "path": "tests/rxjs.test.ts",
+      "before": null,
+      "after": "1365f874a0c1d81e07c51dc247694b20d21a3c5c1c9c882889890848bfbcdcf7",
+      "bytes": 3550
+    },
+    {
+      "path": "tools/lessons/build_lessons.py",
+      "before": null,
+      "after": "0426842686b11bec5e93acd8766c760c21bec416e073f2cdfd7192e405c810f2",
+      "bytes": 25128
+    },
+    {
+      "path": "tools/lessons/examples.json",
+      "before": null,
+      "after": "328766d5f88d0ad1e0a087a1b75935dcd30b4d5119fd907f1e81fb6fa1d67fba",
+      "bytes": 30571
+    },
+    {
+      "path": "tools/lessons/examples.py",
+      "before": null,
+      "after": "1d546ceb2151381648e91d614ccb2b122d53af5e3f9fd0d493a0f1b3a6086617",
+      "bytes": 21884
+    },
+    {
+      "path": "tools/lessons/lessons.json",
+      "before": null,
+      "after": "73ca7b1f868658538847aad6d72f4f24020e43c30cd34c80374c6eef8cc81bcd",
+      "bytes": 53185
+    },
+    {
+      "path": "tools/lessons/run_examples.py",
+      "before": null,
+      "after": "5c60da7497fbe832917bd55cc2b1e2e008c5d7a0c629c4a651b3c4dd8b6e51f0",
+      "bytes": 1870
+    }
+  ],
+  "deleted_files": [],
+  "verification": {
+    "website_tests_passed": 540,
+    "website_tests_failed": 0,
+    "rxjs_examples_in_browser": 15,
+    "responsive_widths": [
+      320,
+      375,
+      768,
+      1280
+    ],
+    "typecheck": "passed",
+    "build": "passed"
+  }
+}
