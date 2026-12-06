@@ -2,13 +2,15 @@ import {pythonSummaries, pythonHref, pythonLabel} from '../python-course/catalog
 import {sqlLessons} from '../sql-course/catalog';
 import {genSummaries, genHref} from '../genai/catalog';
 import {summaries as designSummaries, lessonHref} from '../system-design/catalog';
+import {pathLessonData, pathLessonHref} from './lessons';
 import {ragIds} from '../genai/rag-course';
 import {agenticIds} from '../genai/agentic';
-import {pathHref, pathSlug} from './paths';
+import {capstoneStarterHref, pathHref, pathSlug} from './paths';
+export {hours} from './format';
 
-export type CourseKey = 'python' | 'sql' | 'genai' | 'system-design';
+export type CourseKey = 'python' | 'sql' | 'genai' | 'system-design' | 'path';
 export type PathLesson = {kind: 'lesson'; course: CourseKey; id: string; title: string; href: string; minutes: number};
-export type PathResource = {kind: 'resource'; label: 'Practice' | 'Lab' | 'Tool' | 'Reference'; title: string; href: string};
+export type PathResource = {kind: 'resource'; label: 'Practice' | 'Lab' | 'Tool' | 'Reference' | 'Project'; title: string; href: string};
 export type PathItem = PathLesson | PathResource;
 export type PlannedLesson = {title: string; summary: string};
 export type PathStage = {id: string; title: string; goal: string; checkpoint: string; items: PathItem[]; planned: PlannedLesson[]};
@@ -23,6 +25,9 @@ function lesson(course: CourseKey, id: string): PathLesson {
   } else if (course === 'sql') {
     const x = sqlLessons.find(s => s.id === id);
     if (x) return {kind: 'lesson', course, id, title: x.title, href: '/learn/sql/' + id, minutes: x.minutes};
+  } else if (course === 'path') {
+    const x = pathLessonData.find(s => s.id === id);
+    if (x) return {kind: 'lesson', course, id, title: x.title, href: pathLessonHref(id), minutes: x.minutes};
   } else if (course === 'genai') {
     const x = genSummaries.find(s => s.id === id);
     if (x) return {kind: 'lesson', course, id, title: x.title, href: genHref(id), minutes: x.minutes};
@@ -47,8 +52,8 @@ const resource = (label: PathResource['label'], title: string, href: string): Pa
 
 const foundations = take('python', ['variables-and-memory', 'conditionals-and-truthiness', 'loops', 'data-structures', 'functions-and-scope', 'errors-and-files', 'classes-and-objects']);
 const projectPython = take('python', ['modules-packages-and-venv', 'pythonic-shortcuts', 'apis-and-json', 'everyday-python']);
-const apiLessons = take('python', ['track-fastapi']);
-const sqlItems = take('sql', sqlLessons.map(l => l.id));
+const apiLessons = [...take('path', ['http-and-rest']), ...take('python', ['track-fastapi']), ...take('path', ['async-python-for-fastapi', 'test-fastapi-with-pytest'])];
+const sqlItems = [...take('sql', sqlLessons.map(l => l.id)), ...take('path', ['connect-fastapi-to-postgresql'])];
 const productionItems = take('system-design', ['caching', 'rate-limiting', 'message-queues', 'circuit-breaker', 'high-availability', 'zero-downtime-deployments', 'distributed-tracing', 'database-replication']);
 const llmItems = [
   ...take('genai', ['tokens', 'context-window', 'hallucination', 'system-prompt', 'structured-output', 'tool-calling', 'prompt-caching', 'token-cost']),
@@ -76,18 +81,14 @@ export const stages: PathStage[] = [
     goal: 'Build and run an API with validated requests and clear errors.',
     checkpoint: 'You can build a small API with several endpoints and try it in the interactive docs.',
     items: [...apiLessons, resource('Lab', 'FastAPI lab', '/labs/fastapi'), resource('Practice', 'FastAPI exercises', '/play/tracks/fastapi'), resource('Tool', 'Free demo API', '/demo-api')],
-    planned: [
-      {title: 'HTTP and REST for API builders', summary: 'Methods, status codes, headers, idempotency and pagination, practised against the demo API.'},
-      {title: 'Async Python for FastAPI', summary: 'async and await, blocking calls and concurrency in plain terms.'},
-      {title: 'Test a FastAPI app with pytest', summary: 'Fixtures, dependency overrides and a failing-test-first workflow.'},
-    ],
+    planned: [],
   },
   {
     id: 'sql-postgresql', title: 'SQL and PostgreSQL',
     goal: 'Model data, write reliable queries, keep updates safe and investigate slow queries.',
     checkpoint: 'You can design a small schema, write a report with joins and explain a query plan.',
     items: [...sqlItems, resource('Reference', 'Everyday SQL functions', '/learn/sql/functions'), resource('Lab', 'PostgreSQL lab', '/labs/postgresql'), resource('Practice', 'PostgreSQL exercises', '/play/tracks/postgresql')],
-    planned: [{title: 'Connect FastAPI to PostgreSQL', summary: 'A connection, a model, transactions and error handling from Python. The SQL course’s API lesson uses Node.'}],
+    planned: [],
   },
   {
     id: 'production', title: 'Production patterns',
@@ -118,8 +119,11 @@ export const stages: PathStage[] = [
     id: 'capstone', title: 'Capstone',
     goal: 'Combine an API, a database, retrieval and tests in one project you can explain.',
     checkpoint: 'You can walk an interviewer through your code, your tests and your measured results.',
-    items: [resource('Reference', 'RAG project lesson (starter project and tests)', '/learn/gen-ai/rag-project')],
-    planned: [{title: 'Handbook assistant API capstone', summary: 'A FastAPI and PostgreSQL service with citations or abstention, tenant isolation, rate limiting and a provided test suite.'}],
+    items: [
+      resource('Project', 'Handbook assistant starter: FastAPI service, tests and eval (zip)', capstoneStarterHref),
+      resource('Reference', 'RAG project lesson (retrieval and citations)', '/learn/gen-ai/rag-project'),
+    ],
+    planned: [],
   },
 ];
 
@@ -136,5 +140,3 @@ export const stageLessons = (stage: PathStage) => stage.items.filter(isLesson);
 export const stageMinutes = (stage: PathStage) => stageLessons(stage).reduce((sum, item) => sum + item.minutes, 0);
 export const pathMinutes = stages.reduce((sum, stage) => sum + stageMinutes(stage), 0);
 export const pathHrefs = [...new Set(stages.flatMap(stage => stage.items.map(item => item.href)))];
-
-export {hours} from './paths';

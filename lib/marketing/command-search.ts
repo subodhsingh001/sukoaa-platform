@@ -1,4 +1,5 @@
 import {sqlLessons} from '../sql-course/catalog';
+import {pathLessonData, pathLessonHref} from '../learning-path/lessons';
 import {genSummaries} from '../genai/catalog';
 import {dsaProblems} from '../practice/problems';
 import {pythonSummaries,pythonHref,pythonLabel} from '../python-course/catalog';
@@ -7,6 +8,7 @@ import {visibleCompilerLinks} from '../tool-order';
 export type Item={label:string;hint:string;href:string;group:string};
 const extra:Item[]=[
  {label:'Python backend and AI engineering path',hint:'learning path roadmap order Python FastAPI SQL PostgreSQL system design RAG agents capstone',href:'/learn/paths/python-backend-ai-engineer',group:'Learn'},
+ ...pathLessonData.map(l=>({label:l.title,hint:'learning path lesson '+l.description,href:pathLessonHref(l.id),group:'Learn'})),
  {label:'SQL & PostgreSQL tutorial',hint:'beginner joins transactions indexes optimization animated course interview scenarios',href:'/learn/sql',group:'Learn'},
  {label:'Everyday SQL functions',hint:'COUNT SUM COALESCE date text window JSON functions reference',href:'/learn/sql/functions',group:'Learn SQL'},
  ...sqlLessons.map(l=>({label:l.title,hint:l.goal,href:'/learn/sql/'+l.id,group:'Learn SQL'})),

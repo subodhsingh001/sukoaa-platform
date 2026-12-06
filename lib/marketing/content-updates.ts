@@ -40,7 +40,8 @@ for(const path of ['/learn/rag','/learn/gen-ai','/learn/gen-ai/agent-reliability
 for(const path of sqlCoursePaths) updates[path]='2026-12-04';
 
 // New ordered learning path; it links existing lessons and does not change them.
-for(const path of [...learningPathPaths,'/learn/rag','/practice/sql','/practice/python','/practice/json']) updates[path]='2026-12-05';
+for(const path of ['/learn/rag','/practice/sql','/practice/python','/practice/json']) updates[path]='2026-12-05';
+for(const path of learningPathPaths) updates[path]='2026-12-06';
 
 function validDate(value: string | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;

@@ -1,12 +1,13 @@
 import {SiteFrame, Crumbs, Questions} from '@/components/marketing/SiteFrame';
 import {pageMetadata, jsonLd, canonicalOrigin, breadcrumbs} from '@/lib/marketing/site';
 import {learningPath, pathLessons, pathMinutes, hours} from '@/lib/learning-path/path';
+import {PlacementQuiz} from '@/components/learning-path/PlacementQuiz';
 import {PathStages} from '@/components/learning-path/PathStages';
 import '@/components/learning-path/learning-path.css';
 
 export const metadata = pageMetadata(
   'Python Backend and AI Engineering Learning Path',
-  'Follow one ordered path from Python to FastAPI, PostgreSQL, RAG and AI agents. Visual lessons, browser practice and local projects, with no account needed to start.',
+  'Learn Python, FastAPI, PostgreSQL, RAG and AI agents in one ordered path. Visual lessons, browser practice and local projects; no account needed to start.',
   learningPath.href,
 );
 
@@ -18,7 +19,7 @@ export default function PythonBackendAiPath() {
     {q: 'Do I need an account?', a: 'No. Lesson checkmarks are saved in your browser by each course. Clearing your browser data removes them. Python, GenAI and system design offer progress exports; SQL checkmarks currently stay only on this device.'},
     {q: 'Do I need paid model access?', a: 'Most visual lessons and browser exercises use sample data or labelled simulations. Live model examples need the provider access or local model described in that lesson. Local projects also need their listed tools and packages.'},
     {q: 'How long does the path take?', a: `The lessons add up to about ${length} at the listed pace, plus practice and the capstone. Skip the stages you already know.`},
-    {q: 'Are all stages published?', a: 'Most lessons are available now. Items marked “In preparation” are planned and not published yet. Until the capstone starter is ready, use the RAG project lesson as your base project.'},
+    {q: 'Are all stages published?', a: 'All listed lessons and the capstone starter are available. The capstone is a local backend and retrieval exercise with fictional data; it is not an authenticated hosted service or a complete LLM application.'},
     {q: 'Will this get me a job?', a: 'No path can promise that. It gives you skills to practise and a project you can explain. Keep practising and keep building.'},
   ];
   return (
@@ -32,8 +33,9 @@ export default function PythonBackendAiPath() {
           <p className="lp-facts">{lessonCount} lessons from existing Sukoaa courses · about {length} before practice · no account needed to start</p>
         </section>
 
-        <p className="lp-note">You can start in the browser. Virtual environments, a full FastAPI/PostgreSQL server and live model examples need the local tools or provider access listed in their lessons. Items marked “In preparation” are not available yet.</p>
+        <p className="lp-note">You can start in the browser. Virtual environments, a full FastAPI/PostgreSQL server and live model examples need the local tools or provider access listed in their lessons. The four prerequisite lessons and the capstone run locally. The starter uses keyword retrieval; later lessons explain embeddings and model-generated answers.</p>
         <nav className="lp-stage-nav" aria-label="Learning path stages">{learningPath.stages.map((stage,index)=><a key={stage.id} href={'#'+stage.id}>{index+1}. {stage.title}</a>)}</nav>
+        <details className="lp-quiz-wrap"><summary>Find your starting point: optional self-check</summary><PlacementQuiz /></details>
         <PathStages stages={learningPath.stages} />
 
         <section>
@@ -71,8 +73,8 @@ export default function PythonBackendAiPath() {
 
         <section>
           <h2>How to use it</h2>
-          <p>Work in order, or use a stage’s checkpoint to decide what to review. Each stage lists its lessons, its practice and a checkpoint. Time estimates are guides for the published lessons, not a completion deadline. System design lessons use a 20-minute planning estimate per lesson. Planned lessons and the capstone are excluded; their completion times have not been measured. The lessons use fictional data and clearly labelled teaching substitutes, so check official documentation before using a pattern in production.</p>
-          <p className="lp-facts">Path reviewed 5 December 2026.</p>
+          <p>Work in order, or use a stage’s checkpoint to decide what to review. Each stage lists its lessons, its practice and a checkpoint. Time estimates are guides for the published lessons, not a completion deadline. System design lessons use a 20-minute planning estimate per lesson. Capstone and practice time are additional and have not been measured. The lessons use fictional data and clearly labelled teaching substitutes, so check official documentation before using a pattern in production.</p>
+          <p className="lp-facts">Path reviewed 6 December 2026.</p>
         </section>
 
         <Questions items={faq} />

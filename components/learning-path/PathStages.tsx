@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useState} from 'react';
 import type {PathStage} from '@/lib/learning-path/path';
-import {hours} from '@/lib/learning-path/paths';
+import {hours} from '@/lib/learning-path/format';
 import {courseKeys, emptyCompleted, isDone, nextLesson, overallProgress, parseCourseCompleted, progressKeys, stageProgress} from '@/lib/learning-path/progress';
 import type {CompletedByCourse} from '@/lib/learning-path/progress';
 
@@ -26,9 +26,11 @@ export function PathStages({stages}: {stages: PathStage[]}) {
     // Update when another tab changes a course, or when the learner returns to this tab.
     window.addEventListener('storage', read);
     window.addEventListener('focus', read);
+    window.addEventListener('sukoaa-path-progress', read);
     return () => {
       window.removeEventListener('storage', read);
       window.removeEventListener('focus', read);
+      window.removeEventListener('sukoaa-path-progress', read);
     };
   }, [stages]);
 
@@ -49,7 +51,7 @@ export function PathStages({stages}: {stages: PathStage[]}) {
         {unavailable && <p role="status" className="lp-note">Progress storage is unavailable in this browser, so checkmarks cannot be shown here.</p>}
         {started && next && <a className="lp-button" href={next.href}>Continue with {next.title}</a>}
         {!started && first && first.kind === 'lesson' && <a className="lp-button" href={first.href}>Start with {first.title}</a>}
-        {started && !next && <p><strong>You have marked every lesson on this path complete.</strong> Review the stage checkpoints and use the RAG project as a starting point. The dedicated capstone starter is still in preparation.</p>}
+        {started && !next && <p><strong>You have marked every lesson on this path complete.</strong> Review the stage checkpoints and build the capstone next.</p>}
       </section>
 
       <ol className="lp-stages">

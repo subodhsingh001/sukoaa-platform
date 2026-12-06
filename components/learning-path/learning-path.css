@@ -44,3 +44,70 @@
 .lp-shell .lp-time,.lp-shell .lp-done,.lp-shell .lp-number,.lp-shell .lp-label{font-size:.875rem}
 .lp-shell .product-questions{display:block;margin-top:32px}
 .lp-shell .product-questions details p{font-size:1rem;color:var(--lp-ink);line-height:1.7}
+
+.lp-banner{--lp-accent:var(--site-accent,#24563c);--lp-muted:var(--site-muted,#52616b);--lp-line:var(--site-border,#d8dfe3);max-width:1120px;margin:12px auto 0;padding:12px 16px;border:1px solid var(--lp-line);border-radius:var(--site-radius,7px);background:var(--site-soft,#f1f5f3);font-size:.9375rem;line-height:1.5;min-width:0}
+.lp-banner *{min-width:0}
+.lp-banner p{margin:0}
+.lp-banner-title{color:var(--lp-muted);overflow-wrap:anywhere}
+.lp-banner a{color:var(--lp-accent);font-weight:600;overflow-wrap:anywhere}
+.lp-banner a:focus-visible{outline:3px solid var(--site-focus,#145c99);outline-offset:2px}
+.lp-banner-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin-top:8px}
+.lp-banner-links a{display:block;min-height:44px;padding:6px 0}
+.lp-banner-links a span{display:block;color:var(--lp-muted);font-size:.8125rem;font-weight:400}
+.lp-quiz-wrap{border:1px solid var(--site-border,#d8dfe3);border-radius:var(--site-radius,7px);background:var(--site-surface,#fff);margin:16px 0;padding:0 20px}
+.lp-quiz-wrap>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--site-accent,#24563c)}
+.lp-quiz-wrap>summary:focus-visible{outline:3px solid var(--site-focus,#145c99);outline-offset:2px}
+.lp-quiz{padding-bottom:16px}
+.lp-quiz h2{margin-top:.6em}
+.lp-question{border:0;border-top:1px solid var(--site-border,#d8dfe3);margin:0;padding:14px 0}
+.lp-question legend{font-weight:700;padding:0;overflow-wrap:anywhere}
+.lp-question pre{overflow-x:auto;background:var(--site-soft,#f1f5f3);border-radius:var(--site-radius,7px);padding:10px 12px;margin:8px 0;font-size:.875rem}
+.lp-option{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0;cursor:pointer}
+.lp-option input{margin-top:.45em;width:18px;height:18px;flex:none;accent-color:var(--site-accent,#24563c)}
+.lp-quiz-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.lp-secondary{min-height:44px;padding:8px 18px;border:1px solid var(--site-border,#d8dfe3);border-radius:var(--site-radius,7px);background:var(--site-surface,#fff);color:var(--site-text,#1f2933);font:inherit;font-weight:600;cursor:pointer}
+.lp-quiz button.lp-button{border:0;font:inherit;font-weight:700;cursor:pointer}
+.lp-quiz :focus-visible{outline:3px solid var(--site-focus,#145c99);outline-offset:2px}
+.lp-result{border:1px solid var(--site-border,#d8dfe3);border-radius:var(--site-radius,7px);background:var(--site-soft,#f1f5f3);padding:14px 18px;margin-top:16px}
+.lp-result h3{margin:0 0 .3em}
+.lp-result h4{margin:1em 0 .3em}
+.lp-lesson section{margin-top:1.6em}
+.lp-example{margin:1em 0}
+.lp-example h3{margin-bottom:.4em}
+.lp-code{margin:.6em 0;border:1px solid var(--lp-line);border-radius:var(--site-radius,7px);overflow:hidden;background:var(--site-surface,#fff)}
+.lp-code figcaption{padding:4px 12px;font-size:.8125rem;font-weight:700;color:var(--lp-muted);background:var(--lp-soft);border-bottom:1px solid var(--lp-line);overflow-wrap:anywhere}
+.lp-code pre,.lp-command,.lp-output{margin:0;padding:12px;overflow-x:auto;font-size:.875rem;line-height:1.55;tab-size:4}
+.lp-command,.lp-output{border:1px solid var(--lp-line);border-radius:var(--site-radius,7px);background:var(--lp-soft)}
+.lp-output{margin-top:0}
+.lp-code-label{margin:.8em 0 .2em;font-size:.8125rem;font-weight:700;color:var(--lp-muted)}
+.lp-code pre:focus-visible,.lp-command:focus-visible,.lp-output:focus-visible{outline:3px solid var(--site-focus,#145c99);outline-offset:2px}
+.lp-complete{margin-top:16px}
+
+/* Prerequisite lesson visuals use natural-height blocks, never the global header rule. */
+.lp-shell p,.lp-shell li,.lp-shell legend,.lp-shell label{overflow-wrap:anywhere}
+.lp-shell pre{max-width:100%;white-space:pre;overflow-x:auto}
+.lp-shell fieldset{min-inline-size:0;max-width:100%}
+.lp-shell button:disabled{opacity:.5;cursor:default}
+.lp-walk{border:1px solid var(--lp-line);border-radius:12px;background:var(--site-surface,#fff);padding:clamp(14px,3vw,24px)}
+.lp-walk h2{margin:.35em 0}
+.lp-walk-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+.lp-walk-lane{position:relative;border:1px solid var(--lp-line);border-radius:8px;padding:14px 12px 14px 30px;min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:4px;color:var(--lp-muted)}
+.lp-walk-active{background:var(--lp-soft);border:2px solid var(--lp-accent);color:var(--lp-ink)}
+.lp-walk-lane strong{font-size:.8rem;color:var(--lp-accent)}
+.lp-walk-dot{position:absolute;left:10px;top:22px;width:8px;height:8px;border-radius:50%;background:var(--lp-line)}
+.lp-walk-active .lp-walk-dot{background:var(--lp-accent)}
+.lp-walk-playing .lp-walk-active .lp-walk-dot{animation:lp-flow-marker 1.3s ease-in-out infinite}
+.lp-walk-caption{border-left:3px solid var(--lp-accent);padding:0 0 0 14px}
+.lp-walk-caption p{margin:.45em 0}
+.lp-walk-caption pre{background:var(--lp-soft);padding:12px;border-radius:8px;font-size:.85rem;line-height:1.6}
+.lp-walk-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0}
+.lp-shell .lp-walk-controls button{font:inherit;font-weight:600;min-height:44px;white-space:normal}
+.lp-walk-controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lp-walk-controls select{font:inherit;min-height:44px;border:1px solid var(--lp-line);border-radius:6px;background:var(--site-surface,#fff);color:var(--lp-ink);padding:4px 8px}
+.lp-walk-transcript summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+.lp-walk-transcript li{margin:.6em 0}
+.lp-shell :focus-visible{outline:3px solid var(--site-focus,#145c99);outline-offset:3px}
+@keyframes lp-flow-marker{0%,100%{transform:translateY(0)}50%{transform:translateY(16px)}}
+@media(min-width:900px){.lp-walk-lanes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:380px){.lp-walk-lanes{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.lp-walk-dot{animation:none!important}}

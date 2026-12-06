@@ -1,6 +1,7 @@
 import {parsePythonProgress} from '../python-course/progress';
 import {parseGenProgress} from '../genai/logic';
 import {parseProgress as parseDesignProgress} from '../system-design/progress';
+import {pathLessonIds} from './paths';
 import type {CourseKey, PathLesson, PathStage} from './path';
 
 // These are the keys the existing courses already write. The path page only reads them,
@@ -10,10 +11,11 @@ export const progressKeys: Record<CourseKey, string> = {
   sql: 'sukoaa-sql-progress-v1',
   genai: 'sukoaa-genai-course-v1',
   'system-design': 'sukoaa-system-design-v1',
+  path: 'sukoaa-path-lessons-v1',
 };
 export type CompletedByCourse = Record<CourseKey, Set<string>>;
 export const courseKeys = Object.keys(progressKeys) as CourseKey[];
-export const emptyCompleted = (): CompletedByCourse => ({python: new Set(), sql: new Set(), genai: new Set(), 'system-design': new Set()});
+export const emptyCompleted = (): CompletedByCourse => ({python: new Set(), sql: new Set(), genai: new Set(), 'system-design': new Set(), path: new Set()});
 
 // Accepts the two stored shapes: a plain array of ids (SQL) or an object with a `completed` array
 // (Python, GenAI, system design). Anything else, or anything oversized, counts as no progress.
@@ -52,6 +54,7 @@ export function nextLesson(stages: PathStage[], completed: CompletedByCourse): P
 export function parseCourseCompleted(course:CourseKey,raw:string|null,allowedIds?:readonly string[]):string[]{
  try{
   if(!raw||raw.length>6500000)return [];
+  if(course==='path')return readPathProgress(raw).completed;
   if(course==='python')return parsePythonProgress(raw).completed;
   const value:unknown=JSON.parse(raw);
   if(course==='sql')return Array.isArray(value)?parseCompleted(raw):[];
@@ -59,4 +62,26 @@ export function parseCourseCompleted(course:CourseKey,raw:string|null,allowedIds
   const allowed=allowedIds||(Array.isArray(list)?list.filter((id):id is string=>typeof id==='string'):[]);
   return (course==='genai'?parseGenProgress(value,allowed):parseDesignProgress(value,allowed)).completed;
  }catch{return []}
+}
+
+// Unknown formats must remain untouched, even when the learner toggles a checkmark.
+export function readPathProgress(raw: string | null): {completed: string[]; writable: boolean} {
+  if (raw === null) return {completed: [], writable: true};
+  try {
+    if (raw.length > 20_000) return {completed: [], writable: false};
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid progress');
+    const record = value as {version?: unknown; completed?: unknown};
+    if (record.version !== 1 || !Array.isArray(record.completed) || record.completed.some(id => typeof id !== 'string')) throw new Error('Unsupported progress');
+    return {completed: [...new Set(record.completed as string[])].filter(id => pathLessonIds.includes(id)), writable: true};
+  } catch { return {completed: [], writable: false}; }
+}
+export function togglePathCompleted(raw: string | null, id: string): string | null {
+  const state = readPathProgress(raw);
+  if (!state.writable || !pathLessonIds.includes(id)) return null;
+  // Preserve extra fields and unknown IDs from a compatible format.
+  const value = raw === null ? {version: 1, completed: [] as string[]} : JSON.parse(raw);
+  const ids = [...new Set(value.completed as string[])];
+  value.completed = ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id];
+  return JSON.stringify(value);
 }
