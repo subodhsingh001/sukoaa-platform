@@ -18,3 +18,19 @@ test('syntax errors and unbundled imports produce clear errors',()=>{assert.ok(e
 test('stopping unsubscribes active observed streams exactly once',()=>{const events:RxMessage[]=[];new TestScheduler(()=>{}).run(()=>{const stop=runRxjs("import {interval,finalize} from 'rxjs'; observe(interval(100).pipe(finalize(()=>console.log('cleanup'))),'ticks');",e=>events.push(e));stop();stop();});assert.equal(events.filter(e=>e.type==='unsubscribe').length,1);assert.equal(events.filter(e=>e.value?.includes('cleanup')).length,1);assert.equal(events.filter(e=>e.type==='done').length,1);assert.deepEqual(values(events,'ticks'),[]);});
 test('output is bounded and unsupported source sizes are rejected',()=>{const events=execute("import {range} from 'rxjs';observe(range(0,1000),'many');");assert.ok(events.length<=251);assert.throws(()=>runRxjs('x'.repeat(50001),()=>{}),/50,000/);});
 test('playground is discoverable and its sandbox denies network access',()=>{assert.ok(publicPaths.includes('/tools/rxjs'));assert.equal(buildCommandItems().filter(item=>item.href==='/tools/rxjs').length,1);const html=rxFrame('</script>');assert.ok(html.includes("connect-src 'none'"));assert.ok(!html.includes('const token="</script>"'));});
+
+
+import {homeToolsCatalog, filterHomeTools} from '../lib/marketing/home-tools';
+const homeFilter=(query:string,category='All tools',onlySaved=false,saved:readonly string[]=[])=>filterHomeTools(homeToolsCatalog,{query,category,onlySaved,saved});
+test('homepage search finds RxJS and operator names, with correct destination',()=>{
+ for(const query of ['rxjs','RXJS',' rxjs ','rx.js','rx js','forkJoin','switchMap'])assert.ok(homeFilter(query).some(tool=>tool.href==='/tools/rxjs'),query);
+ assert.equal(homeFilter('rxjs').length,1);
+ assert.ok(homeFilter('rxjs','Code').some(tool=>tool.href==='/tools/rxjs'));
+ assert.equal(homeFilter('rxjs','Write').length,0);
+});
+test('RxJS participates in saved filtering without breaking compiler order',()=>{
+ assert.equal(homeFilter('rxjs','Code',true).length,0);
+ assert.equal(homeFilter('rxjs','Code',true,['RxJS Playground']).length,1);
+ assert.equal(new Set(homeToolsCatalog.map(tool=>tool.href)).size,homeToolsCatalog.length);
+ assert.deepEqual(homeToolsCatalog.slice(0,4).map(tool=>tool.name),['JavaScript Playground','Python Playground','HTML & CSS Studio','React Project Studio']);
+});

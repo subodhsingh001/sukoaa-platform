@@ -43,6 +43,7 @@ for(const path of sqlCoursePaths) updates[path]='2026-12-04';
 for(const path of ['/learn/rag','/practice/sql','/practice/python','/practice/json']) updates[path]='2026-12-05';
 for(const path of learningPathPaths) updates[path]='2026-12-06';
 
+updates['/']='2026-12-06';
 updates['/tools/rxjs']='2026-12-06';
 updates['/tools']='2026-12-06';
 

@@ -1,0 +1,36 @@
+SUKOAA - RxJS search and Options menu fix
+6 December 2026
+
+Apply this update to your current project where the RxJS playground is already installed.
+
+1. Commit or back up any local work first.
+2. Extract this ZIP directly into your project root, beside package.json.
+   Allow replacement of the existing files. Keep the components, lib and tests
+   folders at the project root. Do not put the update inside a files folder.
+3. Run these commands from the project root:
+
+npm run typecheck
+npm test
+npm run build
+
+4. Review git status, commit the source changes, and push to trigger Vercel.
+   Do not commit this ZIP. Wait for deployment and refresh the website.
+
+WHAT CHANGED
+- RxJS appears in homepage All tools and Code searches, including RxJS,
+  Observables, forkJoin and switchMap. Saved filtering includes it too.
+- Homepage tool count follows the catalogue automatically.
+- RxJS Options uses the shared opaque menu panel, spacing and stacking styles.
+- Desktop and mobile text-size controls use the intended visibility rules.
+- Existing compiler menu styles retain their specificity.
+
+VALIDATION
+- Typecheck passed.
+- Production build passed.
+- All 542 tests passed, including new homepage search/filter tests.
+- Browser homepage search returned one RxJS card linked to /tools/rxjs.
+- Final mobile menu visual checks were interrupted when browser preview
+  access became unavailable. Please check the menu on your phone after deploying.
+
+This update has not been pushed or deployed to your website.
+There are no dependency changes in this focused update.

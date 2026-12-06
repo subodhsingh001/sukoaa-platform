@@ -1,5 +1,6 @@
 const quickGuides:Record<string,string>={javascript:'javascript',python:'python',typescript:'typescript',html:'html-css',sql:'sql',json:'json',c:'c',cpp:'cpp',rust:'rust',csharp:'csharp',java:'java'};
 const actionLabels:Record<string,string>={
+ '/tools/rxjs':'Open RxJS playground',
  '/tools/angular':'Open Angular project studio',
  '/tools/html-css':'Open HTML and CSS studio',
  '/tools/javascript':'Open JavaScript playground',
