@@ -19,3 +19,15 @@ test('Angular diagnostics target real TS, HTML and Sass files; Node compatibilit
  const files={'src/app/home.html':'<p>Example</p>','src/styles.scss':'p{}'};assert.equal(angularTerminalIssue('src/app/home.html:4:9 error',files)?.line,4);assert.equal(angularTerminalIssue('/sukoaa/src/styles.scss:2:1 error',files)?.file,'src/styles.scss');assert.equal(angularTerminalIssue('missing.ts:2:1',files),undefined);
  for(const version of ['22.22.3','24.15.0','26.0.0'])assert.equal(supportsAngularNode(version),true);for(const version of ['20.19.0','22.22.2','24.14.9','23.1.0','garbage'])assert.equal(supportsAngularNode(version),false);
 });
+
+test('Angular navigation links resolve to real lazy components before the fallback route',()=>{
+ for(const example of ['essentials','material'] as const){
+  const p=angularTemplate(example),routes=p.files['src/app/routes.ts'];
+  assert.match(p.files['src/app/app.html'],/routerLink="\/about">About/);
+  assert.match(p.files['src/app/app.html'],/routerLink="\/profile">Profile form/);
+  assert.ok(routes.indexOf("path:'profile'")<routes.indexOf("path:'**'"));
+  for(const match of routes.matchAll(/import\('\.\/(.*?)'\)/g))assert.ok(p.files['src/app/'+match[1]+'.ts']);
+  assert.match(p.files['src/app/profile-new.ts'],/from '@angular\/forms\/signals'/);
+  assert.match(p.files['src/app/profile-new.html'],/\[formField\]="profileForm.fullName"/);
+ }
+});

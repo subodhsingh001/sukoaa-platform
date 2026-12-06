@@ -1,0 +1,151 @@
+SUKOAA - ANGULAR STUDIO FIX AND SIGNAL FORMS GUIDE
+6 December 2026
+
+A. UPDATE YOUR SUKOAA WEBSITE
+
+Use Sukoaa-Angular-Studio-Fix.zip for your existing Sukoaa platform source.
+It includes the earlier RxJS search/menu fixes, so you do not need to apply
+that small UI update again.
+
+1. Commit or back up your current source changes.
+2. Extract the update ZIP directly beside the platform's package.json.
+   Keep app, components, lib and tests at the root. Replace matching files.
+   Do not place the update in a nested files folder.
+3. From that project root, run:
+
+npm run typecheck
+npm test
+npm run build
+
+4. Review changes, commit and push. Wait for the Vercel deployment.
+   Do not commit ZIP downloads or node_modules.
+5. Refresh the Studio page after deployment. Keep your editor tab open when
+   you open the runtime preview in a separate tab and connect it.
+
+WHAT IS FIXED
+- Added /webcontainer/connect/[...session], which loads the WebContainer
+  setupConnect bridge instead of the public 404 page.
+- This bridge has COEP: unsafe-none and COOP: unsafe-none; /studio keeps
+  COEP: credentialless and COOP: same-origin for its runtime.
+- Added a separate resize handle between workspace and Console/inspector.
+  Drag it left/right on desktop. On phones, drag it up/down.
+  It changes the Console, Errors, Network and Terminal pane together.
+- Keyboard: focus the handle; arrows resize; Home/End reach the limits.
+  Double-click resets that handle. Options > Reset widths resets both.
+- Inspector size is remembered on your device.
+- Fresh Angular starters have clearly named About and Profile form links.
+  The profile page demonstrates Signal Forms, computed summary, validation
+  and a Save action that prints to Console. It does not persist to a database.
+
+CHECKS COMPLETED
+- Typecheck passed.
+- Platform production build passed.
+- All 547 platform tests passed.
+- The generated Angular project passed a real Angular 22 CLI production
+  build, including strict template compilation and both lazy routes.
+- Production HTTP checks: /webcontainer/connect/9d3f0376 and a multi-segment
+  session path return HTTP 200 with the connection page and bridge headers.
+  /studio still returns its isolated-runtime headers.
+
+LIMITS
+The complete separate-tab browser connection handshake and resize gestures
+on real phone/desktop browsers have not been verified in this environment.
+Please check them after deployment. This work has not been pushed/deployed.
+
+B. TRY THE ANGULAR EXAMPLE
+
+Angular-Signal-Forms-Example.zip is an Angular practice project, NOT a Sukoaa
+website update. Do not extract it over your Sukoaa platform source.
+
+In Sukoaa:
+1. Open Angular Studio. Export your current practice project first if needed.
+2. Choose Import ZIP / files and select Angular-Signal-Forms-Example.zip.
+3. Press Run and wait for the runtime and compiler.
+4. In the preview, click About or Profile form.
+5. Enter a name and age. An age below 18 is invalid. Save becomes available
+   when the form is valid. Click Save and open Console to inspect the object.
+
+Or, after updating the website, choose Fresh starter in Angular Studio,
+then Run. Existing saved practice projects are deliberately left intact;
+they do not automatically receive new starter files or navigation links.
+
+To run the example on your own computer, extract it into a separate folder.
+Use a compatible Node version such as Node 24.15 or newer within Node 24:
+
+npm ci
+npm run dev
+
+Open the localhost URL printed by Angular. For a production build:
+
+npm run build
+
+C. HOW YOUR OWN COMPONENT BECOMES VISIBLE
+
+Creating a file in the explorer opens it for editing. It does not automatically
+mount that component in the preview. There are two ways to display it.
+
+Option 1 - A separate page (recommended for your profile form)
+
+1. Put ProfileNewComponent in src/app/profile-new.ts. Your inline template is
+   fine. The supplied example instead keeps its HTML in profile-new.html.
+2. Add this route to src/app/routes.ts BEFORE the ** fallback route:
+
+{ path: 'profile', loadComponent: () => import('./profile-new').then(m => m.ProfileNewComponent) },
+
+3. Add a navigation link in src/app/app.html:
+
+<a routerLink="/profile">Profile form</a>
+
+4. The root App in src/app/app.ts must import RouterLink and RouterOutlet:
+
+import { RouterLink, RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterLink, RouterOutlet],
+  templateUrl: './app.html'
+})
+export class App {}
+
+Keep <router-outlet /> in app.html. The starter already has this wiring,
+including provideRouter(routes) in src/main.ts.
+Press Update/Run, then click Profile form inside the preview.
+The /profile path belongs to your runtime app, not www.sukoaa.com/profile.
+The old link named Lazy route was the About link; the new starter says About.
+
+Option 2 - Show the component directly without routing
+
+In src/app/app.ts:
+
+import { Component } from '@angular/core';
+import { ProfileNewComponent } from './profile-new';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [ProfileNewComponent],
+  template: '<app-profile-new />'
+})
+export class App {}
+
+This replaces the root template; use Option 1 to keep multiple pages.
+
+SIGNAL FORMS NOTES
+- Import from @angular/forms/signals, which is part of @angular/forms.
+  Do not try npm install @angular/forms/signals as a separate package.
+- FormField must be listed in the profile component's imports.
+- The supplied starter uses matching Angular 22.2.6 framework packages.
+- min(age, 18) makes ages below 18 invalid. Show an age error as well as
+  the name error, so learners can understand a disabled Save button.
+- computed() derives the summary directly from the model without a manual
+  valueChanges subscription for this specific example.
+
+REFERENCES CHECKED
+WebContainer maintainer's connection fix:
+https://github.com/stackblitz/webcontainer-core/issues/1725
+Angular Signal Forms:
+https://angular.dev/guide/forms/signals/overview
+Angular RouterLink:
+https://angular.dev/guide/routing/navigate-to-routes
+Angular RouterOutlet:
+https://angular.dev/guide/routing/show-routes-with-outlets

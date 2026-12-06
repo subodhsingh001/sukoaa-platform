@@ -28,12 +28,13 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 @Component({selector:'app-root', imports:[RouterLink, RouterOutlet], templateUrl:'./app.html'})
 export class App {}
 `,
-  'src/app/app.html':`<main><header><span class="eyebrow">SUKOAA · ANGULAR 22</span><nav><a routerLink="/">Playground</a><a routerLink="/about">Lazy route</a></nav></header><router-outlet /></main>`,
+  'src/app/app.html':`<main><header><span class="eyebrow">SUKOAA · ANGULAR 22</span><nav><a routerLink="/">Playground</a><a routerLink="/about">About</a><a routerLink="/profile">Profile form</a></nav></header><router-outlet /></main>`,
   'src/app/routes.ts':`import { Routes } from '@angular/router';
 import { Home } from './home';
 export const routes: Routes = [
  {path:'', component:Home},
  {path:'about', loadComponent:()=>import('./about').then(m=>m.About)},
+ {path:'profile', loadComponent:()=>import('./profile-new').then(m=>m.ProfileNewComponent)},
  {path:'**', redirectTo:''}
 ];
 `,
@@ -41,6 +42,55 @@ export const routes: Routes = [
 @Component({selector:'app-about', template:'<section class="card"><h1>A lazy-loaded route.</h1><p>This component is loaded when you visit /about.</p></section>'})
 export class About {}
 `,
+  'src/app/profile-new.ts':`import { Component, signal, computed } from '@angular/core';
+import { form, FormField, required, min } from '@angular/forms/signals';
+
+@Component({
+ selector: 'app-profile-new',
+ standalone: true,
+ imports: [FormField],
+ templateUrl: './profile-new.html'
+})
+export class ProfileNewComponent {
+ readonly profileModel = signal({ fullName: '', age: 18 });
+ readonly profileForm = form(this.profileModel, (fields) => {
+  required(fields.fullName);
+  required(fields.age);
+  min(fields.age, 18);
+ });
+ readonly summaryText = computed(() => {
+  const { fullName, age } = this.profileModel();
+  return (fullName || 'Your name') + ' (' + age + ' yrs)';
+ });
+ readonly savedMessage = signal('');
+ save(event: Event) {
+  event.preventDefault();
+  if (!this.profileForm().valid()) return;
+  console.log('Saved:', this.profileModel());
+  this.savedMessage.set('Saved locally for this demo: ' + this.summaryText());
+ }
+}
+`,
+  'src/app/profile-new.html':`<section class="card">
+ <h1>Profile with Signal Forms</h1>
+ <p>Change the inputs to update the model and summary. No server is called.</p>
+ <form (submit)="save($event)" novalidate>
+  <label for="profile-full-name">Full name</label>
+  <input id="profile-full-name" [formField]="profileForm.fullName" placeholder="Full Name" autocomplete="name" />
+  @if (profileForm.fullName().touched() && profileForm.fullName().invalid()) {
+   <p class="field-error" role="alert">Name is required.</p>
+  }
+  <label for="profile-age">Age</label>
+  <input id="profile-age" [formField]="profileForm.age" type="number" />
+  @if (profileForm.age().touched() && profileForm.age().invalid()) {
+   <p class="field-error" role="alert">Enter an age of 18 or more.</p>
+  }
+  <p>Summary: {{ summaryText() }}</p>
+  <button type="submit" [disabled]="profileForm().invalid()">Save</button>
+ </form>
+ <p role="status">{{ savedMessage() }}</p>
+ <p>Open Console to see the saved object. Refreshing clears this demo's form state.</p>
+</section>`,
   'src/app/home.ts':`import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -95,6 +145,7 @@ Browser-compatible Angular libraries and NgModules are supported subject to thei
 WebContainer commercial production usage requires an eligible provider license. AI is disabled in Sukoaa.
 `
  };
+ files['src/styles.css']+='\nnav{display:flex;flex-wrap:wrap;gap:14px}label{display:block;margin-top:14px}form input{display:block;max-width:100%;margin:8px 0}button:disabled{opacity:.5;cursor:not-allowed}.field-error{color:#a22e24}\n';
  if(example==='modules'){
   files['src/main.ts']=`import { platformBrowser } from '@angular/platform-browser';
 import { AppModule } from './app/app.module';

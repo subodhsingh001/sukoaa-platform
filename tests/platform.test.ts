@@ -108,3 +108,5 @@ import './compiler-chrome.test';
 import './analytics.test';
 
 import './rxjs.test';
+
+import './studio-layout.test';
