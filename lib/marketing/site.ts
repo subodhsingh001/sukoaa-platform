@@ -3,7 +3,7 @@ import {dsaPaths} from '../practice/problems';
 import {pythonPaths} from '../python-course/catalog';
 import {genPaths} from '../genai/catalog';
 import {workbenchPaths} from '../workbench/catalog';
-import {systemDesignPaths} from '../system-design/catalog';
+import {systemDesignPaths} from '../system-design/summary';
 import {interviewPaths} from '../interview/catalog';
 import {playPaths} from '../play/catalog';
 import {isPubliclyReady} from './availability';

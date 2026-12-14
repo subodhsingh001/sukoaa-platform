@@ -9,6 +9,8 @@ import {interviewPaths} from '../interview/catalog';
 import {ragIds} from '../genai/rag-course';
 import {agenticIds} from '../genai/agentic';
 
+import {systemDesignPaths} from '../system-design/summary';
+
 // Content revision dates, not build/crawl dates. Update only pages that changed.
 const updates: Record<string, string> = Object.fromEntries([
   ...pythonPaths.map(path => [path, '2026-11-29']),
@@ -46,6 +48,8 @@ for(const path of learningPathPaths) updates[path]='2026-12-06';
 updates['/']='2026-12-06';
 updates['/tools/rxjs']='2026-12-06';
 updates['/tools']='2026-12-06';
+
+for(const path of systemDesignPaths) updates[path]='2026-12-14';
 
 function validDate(value: string | undefined) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;

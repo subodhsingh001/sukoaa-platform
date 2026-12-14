@@ -1,0 +1,56 @@
+{
+  "review_date": "2026-12-14",
+  "node": "24.24.0",
+  "course": {
+    "lessons": 63,
+    "modules": 10,
+    "original_recorded_lessons": 25,
+    "new_written_interactive_lessons": 38,
+    "complete_cases": 13
+  },
+  "checks": {
+    "typecheck": "passed",
+    "npm_test": {
+      "tests": 556,
+      "passed": 556,
+      "failed": 0,
+      "skipped": 0
+    },
+    "production_build": "passed",
+    "source_completeness": "passed",
+    "all_lesson_server_rendering": "passed",
+    "original_media_caption_integrity": "passed",
+    "database_runtime_check": "PostgreSQL WASM: conditional stock claim, overlap rejection and adjacent stay acceptance; not a multi-connection benchmark"
+  },
+  "browser_checks": {
+    "course_directory_widths": [
+      320,
+      375,
+      768,
+      1280
+    ],
+    "ticket_case_widths": [
+      320,
+      375,
+      768,
+      1280
+    ],
+    "page_horizontal_overflow": "none at tested widths; tables and diagrams scroll within their own regions",
+    "play_pause_manual_step": "passed",
+    "keyboard_tab_arrow_navigation": "passed",
+    "capacity_retention_change_and_invalid_input": "passed",
+    "notes_and_completion_after_return": "passed",
+    "existing_video_playback": {
+      "lesson": "load-balancing",
+      "duration_seconds": 231.802,
+      "ready_state": 4
+    }
+  },
+  "limits": [
+    "Reduced-motion CSS reviewed; operating-system media preference was not emulated in the browser.",
+    "Keyboard and semantic markup checked; no full assistive-technology user study.",
+    "No new MP4 recordings for the 38 additions.",
+    "Conceptual diagrams and hypothetical scale figures, not real distributed-system benchmarks.",
+    "Not deployed to www.sukoaa.com."
+  ]
+}

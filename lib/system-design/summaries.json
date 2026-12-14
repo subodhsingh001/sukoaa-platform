@@ -1,0 +1,569 @@
+[
+  {
+    "id": "system-design-start-here",
+    "title": "Start here: how to think about a system",
+    "group": "1 · Start here",
+    "simple": "System design means deciding how software parts cooperate to meet a user need, including what happens when traffic grows or a part fails.",
+    "index": 0,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "requirements-and-estimation",
+    "title": "Requirements, bottlenecks and capacity estimates",
+    "group": "1 · Start here",
+    "simple": "Estimate enough to find the likely bottleneck. State your assumptions, keep units visible, and distinguish average traffic, peak traffic, storage and bandwidth.",
+    "index": 1,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "client-server-and-ip",
+    "title": "Client, server, IP addresses and proxies",
+    "group": "2 · Networks and APIs",
+    "simple": "A client asks for work, a server answers, and IP addresses help route packets between hosts. Ports select a service; DNS gives people a usable name.",
+    "index": 2,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "dns-management",
+    "title": "DNS management",
+    "group": "2 · Networks and APIs",
+    "simple": "DNS translates names into records such as addresses. Managing DNS includes authoritative records, TTL, delegation and safe changes. It is not an HTTP redirect and does not instantly move every existing connection.",
+    "index": 3,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "reverse-proxy",
+    "title": "Reverse proxy",
+    "group": "2 · Networks and APIs",
+    "simple": "A reverse proxy receives requests on behalf of backend servers and forwards them. It can terminate TLS, route paths or hosts and manage forwarding behavior. It is different from a forward proxy used on behalf of clients.",
+    "index": 4,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "load-balancing",
+    "title": "Load balancing",
+    "group": "2 · Networks and APIs",
+    "simple": "One address receives requests and shares them across healthy copies of your application. It chooses a destination; it does not create extra servers or make slow database queries disappear.",
+    "index": 5,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "api-gateway",
+    "title": "API gateway",
+    "group": "2 · Networks and APIs",
+    "simple": "An API gateway is an entry layer that applies shared API policies and routes requests to services. Authentication, quotas and request validation may live there, but business authorization still belongs near the protected data.",
+    "index": 6,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "cdn",
+    "title": "CDN",
+    "group": "2 · Networks and APIs",
+    "simple": "A content delivery network serves suitable content from locations closer to users. It can cache public assets and reduce origin traffic. It does not make private or rapidly changing data safe to cache automatically.",
+    "index": 7,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "tcp-udp-and-quic",
+    "title": "TCP, UDP, QUIC and delivery guarantees",
+    "group": "2 · Networks and APIs",
+    "simple": "Transport protocols move bytes or datagrams. Choose them for the application’s delay and delivery needs; no transport proves that a business transaction committed.",
+    "index": 8,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "http-and-rest",
+    "title": "HTTP and REST: design an understandable API",
+    "group": "2 · Networks and APIs",
+    "simple": "HTTP defines request and response messages. REST is an architectural style often used to expose resources through a consistent API; using JSON alone does not make an API RESTful.",
+    "index": 9,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "websockets-sse-and-polling",
+    "title": "Polling, SSE and WebSockets",
+    "group": "2 · Networks and APIs",
+    "simple": "Real-time delivery means choosing how updates travel, how clients reconnect, and how missed messages are recovered. A permanently open connection is only one part of the design.",
+    "index": 10,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "graphql-and-grpc",
+    "title": "GraphQL, gRPC and API protocol choices",
+    "group": "2 · Networks and APIs",
+    "simple": "GraphQL lets clients request a shaped graph of fields. gRPC defines typed remote service methods, often using Protocol Buffers. Choose an API style for a concrete communication problem.",
+    "index": 11,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "architecture-patterns",
+    "title": "Architecture styles: layers, modules and services",
+    "group": "3 · Architecture and web state",
+    "simple": "Architecture is how responsibilities and deployment boundaries are arranged. Begin with clear modules; split deployments when independent scaling, ownership or isolation justifies the added complexity.",
+    "index": 12,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "microservices",
+    "title": "Microservices",
+    "group": "3 · Architecture and web state",
+    "simple": "Microservices split a system into independently deployable business services. The useful boundary is ownership of a capability and its data, not an arbitrary number of small functions or servers.",
+    "index": 13,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "service-discovery",
+    "title": "Service discovery",
+    "group": "3 · Architecture and web state",
+    "simple": "Service discovery maps a stable service name to current usable destinations. Instances change as they deploy, fail or scale. Discovery finds candidates; routing and health policies decide how requests reach them.",
+    "index": 14,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "event-driven-architecture",
+    "title": "Event-driven architecture",
+    "group": "3 · Architecture and web state",
+    "simple": "In event-driven architecture, components announce facts that happened and other components react. An event such as BookingConfirmed differs from a command such as ConfirmBooking, which asks an owner to perform an action.",
+    "index": 15,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "sessions-and-stateless-services",
+    "title": "Sessions, cookies and stateless services",
+    "group": "3 · Architecture and web state",
+    "simple": "A session connects requests to a signed-in user. Stateless application instances avoid keeping essential user state only in one instance’s memory; the system can still store state elsewhere.",
+    "index": 16,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "serialization",
+    "title": "Serialization and schema evolution",
+    "group": "3 · Architecture and web state",
+    "simple": "Serialization converts structured values into a format that can be transmitted or stored. A schema tells readers how to interpret those bytes, including when old and new versions coexist.",
+    "index": 17,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "cors-and-browser-security",
+    "title": "CORS, origins and browser security",
+    "group": "3 · Architecture and web state",
+    "simple": "CORS tells a browser when scripts from another origin may read a response. It is not login, object authorization or a firewall for non-browser clients.",
+    "index": 18,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "scaling-strategies",
+    "title": "Vertical, horizontal and diagonal scaling",
+    "group": "4 · Scale and performance",
+    "simple": "Vertical scaling gives one machine more resources. Horizontal scaling adds machines. Diagonal scaling combines them. None of these choices removes a shared database limit automatically.",
+    "index": 19,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "vertical-scaling",
+    "title": "Vertical scaling",
+    "group": "4 · Scale and performance",
+    "simple": "Vertical scaling gives one machine more CPU, memory, storage or throughput. It can be the simplest improvement, but it has a size ceiling and does not create a second copy for failover.",
+    "index": 20,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "horizontal-scaling",
+    "title": "Horizontal scaling",
+    "group": "4 · Scale and performance",
+    "simple": "Horizontal scaling adds more machines or application copies. Work must be shareable between them. It differs from auto scaling: horizontal describes the direction of growth; automatic describes how the decision is made.",
+    "index": 21,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "auto-scaling",
+    "title": "Auto scaling",
+    "group": "4 · Scale and performance",
+    "simple": "Auto scaling changes capacity automatically when measured demand changes. A controller observes a signal, chooses a replica count and waits for new capacity to become ready. It is a delayed feedback loop, not instant unlimited capacity.",
+    "index": 22,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "caching",
+    "title": "Caching",
+    "group": "4 · Scale and performance",
+    "simple": "A cache keeps a reusable copy so future reads can avoid slower work. Copies can become stale or disappear. Decide what may be cached, for how long and who is allowed to read it.",
+    "index": 23,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "rate-limiting",
+    "title": "Rate limiting",
+    "group": "4 · Scale and performance",
+    "simple": "Rate limiting controls how much work an identity or client may request over time. It protects capacity and fairness, but it is not a complete defense against every attack.",
+    "index": 24,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "concurrency-and-parallelism",
+    "title": "Concurrency, parallelism and safe shared state",
+    "group": "4 · Scale and performance",
+    "simple": "Concurrency means multiple tasks can be in progress; parallelism means work executes at the same time. Correctness depends on coordinating shared state, not just running more tasks.",
+    "index": 25,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "database-performance",
+    "title": "Database performance: plans, indexes and connection budgets",
+    "group": "4 · Scale and performance",
+    "simple": "Optimize the query and its workload before guessing at infrastructure. Inspect plans, row counts, indexes, lock waits and connection usage with representative data.",
+    "index": 26,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "cap-and-consistency",
+    "title": "CAP and consistency without the slogans",
+    "group": "5 · Data and storage",
+    "simple": "Consistency describes which results an operation may observe. During a network partition, a distributed service cannot promise both linearizable behaviour and a response from every non-failing node for every request.",
+    "index": 27,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "sql-nosql-and-polyglot",
+    "title": "SQL, NoSQL and choosing a data model",
+    "group": "5 · Data and storage",
+    "simple": "Choose storage around access patterns, correctness and operations. SQL databases, document stores, key-value stores and search engines solve overlapping but different problems.",
+    "index": 28,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "database-replication",
+    "title": "Database replication",
+    "group": "5 · Data and storage",
+    "simple": "Replication keeps copies of database data. It can improve resilience or serve reads, but asynchronous copies may lag. A replica is not the same as an independent backup.",
+    "index": 29,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "database-sharding",
+    "title": "Database sharding",
+    "group": "5 · Data and storage",
+    "simple": "Sharding divides records across separate database shards, often using a key. Each record needs a known home. It can spread storage and write load, but cross-shard operations and moving data become harder.",
+    "index": 30,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "data-partitioning",
+    "title": "Data partitioning",
+    "group": "5 · Data and storage",
+    "simple": "Partitioning splits a dataset into manageable parts using rules such as date ranges or key hashes. Table partitions can remain inside one database; partitioning does not automatically mean physical sharding across servers.",
+    "index": 31,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "object-storage",
+    "title": "Object storage, signed uploads and lifecycle",
+    "group": "5 · Data and storage",
+    "simple": "Object storage holds bytes under keys, usually with metadata and version options. Keep large immutable files separate from the small transactional records that describe them.",
+    "index": 32,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "distributed-file-systems",
+    "title": "File systems and distributed storage",
+    "group": "5 · Data and storage",
+    "simple": "A file system exposes operations on named files and directories. A distributed file system spreads metadata and data across machines, so failures and coordination become part of file behaviour.",
+    "index": 33,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "big-data-and-stream-processing",
+    "title": "Big data, batch jobs and stream processing",
+    "group": "5 · Data and storage",
+    "simple": "Large-scale data processing divides work across partitions. Batch processes bounded datasets; streaming processes ongoing events with explicit state, time and replay rules.",
+    "index": 34,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "message-queues",
+    "title": "Message queues",
+    "group": "6 · Reliability and operations",
+    "simple": "A message queue holds work until a consumer can process it. It separates accepting work from finishing it. Durability, retries, ordering and duplicate delivery depend on the queue and configuration.",
+    "index": 35,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "high-availability",
+    "title": "High availability",
+    "group": "6 · Reliability and operations",
+    "simple": "High availability means meeting an agreed target for successful service over time. Redundant components and recovery reduce downtime, but a system can never promise that nothing will ever fail.",
+    "index": 36,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "fault-tolerance",
+    "title": "Fault tolerance",
+    "group": "6 · Reliability and operations",
+    "simple": "Fault tolerance is the ability to keep required behavior correct when specified components fail. Name the failure you tolerate and the degraded behavior you allow. It is not a claim of immunity to every possible fault.",
+    "index": 37,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "circuit-breaker",
+    "title": "Circuit breaker",
+    "group": "6 · Reliability and operations",
+    "simple": "A circuit breaker temporarily stops calls to a dependency that appears unhealthy, then cautiously tests recovery. It prevents repeated waiting and extra pressure; it does not repair the dependency.",
+    "index": 38,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "observability-and-slos",
+    "title": "SLIs, SLOs, alerts and useful observability",
+    "group": "6 · Reliability and operations",
+    "simple": "Measure whether users can complete important actions. An SLI is an indicator, an SLO is its target over a window, and an alert should help someone act on a meaningful failure.",
+    "index": 39,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "distributed-tracing",
+    "title": "Distributed tracing",
+    "group": "6 · Reliability and operations",
+    "simple": "Distributed tracing follows one operation across multiple components using linked spans and propagated context. It helps locate time and errors, but traces are sampled evidence, not proof that every request behaved the same way.",
+    "index": 40,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "backups-and-point-in-time-recovery",
+    "title": "Backups, restore drills and point-in-time recovery",
+    "group": "6 · Reliability and operations",
+    "simple": "A backup is useful only if it can be restored into a correct working system. Replication handles some failures but also copies accidental deletes and corrupted logical changes.",
+    "index": 41,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "disaster-recovery",
+    "title": "Disaster recovery",
+    "group": "6 · Reliability and operations",
+    "simple": "Disaster recovery is a tested plan for restoring required service and data after a serious disruption. Define the acceptable recovery time and acceptable data-loss window, then prove your procedure can meet them.",
+    "index": 42,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "zero-downtime-deployments",
+    "title": "Zero-downtime deployments",
+    "group": "6 · Reliability and operations",
+    "simple": "A zero-downtime deployment aims to release a change without interrupting required user operations. Rolling or blue-green rollout helps, but database compatibility, readiness and connection draining are part of the design.",
+    "index": 43,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "multi-region-setup",
+    "title": "Multi-region setup",
+    "group": "6 · Reliability and operations",
+    "simple": "A multi-region design runs required components in more than one geographic region. It can support regional recovery or lower user latency, but distant data coordination adds latency, consistency and operational trade-offs.",
+    "index": 44,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "authentication-and-authorization",
+    "title": "Authentication, authorization and tenant isolation",
+    "group": "7 · Security",
+    "simple": "Authentication establishes who is calling. Authorization decides what that caller may do to a particular resource. A valid login never means access to every record.",
+    "index": 45,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "encryption-and-secrets",
+    "title": "TLS, encryption, passwords and secrets",
+    "group": "7 · Security",
+    "simple": "Encryption protects bytes under a key, while identity and authorization decide who may use them. Protect transport, stored data, passwords and operational secrets with the appropriate separate mechanisms.",
+    "index": 46,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "network-segmentation",
+    "title": "Network segmentation",
+    "group": "7 · Security",
+    "simple": "Network segmentation limits which systems may communicate across network boundaries. It reduces reachability and blast radius. It does not replace identity checks, encryption or resource-level authorization.",
+    "index": 47,
+    "isCase": false,
+    "hasVideo": true
+  },
+  {
+    "id": "system-design-blueprint",
+    "title": "The design blueprint: from question to defended solution",
+    "group": "8 · Design workshop",
+    "simple": "Use a repeatable design process: clarify the problem, estimate the pressures, draw the smallest working data path, then test its decisions against failures and trade-offs.",
+    "index": 48,
+    "isCase": false,
+    "hasVideo": false
+  },
+  {
+    "id": "design-url-shortener",
+    "title": "Design a URL shortener",
+    "group": "9 · Complete case studies",
+    "simple": "Users create a short alias for an HTTP or HTTPS URL and later redirect through that alias. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 49,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-ticket-booking",
+    "title": "Design a ticket-booking system",
+    "group": "9 · Complete case studies",
+    "simple": "Customers browse shows, hold assigned seats for a short period, pay and receive confirmation. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 50,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-news-feed",
+    "title": "Design a news feed",
+    "group": "9 · Complete case studies",
+    "simple": "Users publish posts, follow accounts and read a personalized chronological feed in the first release. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 51,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-notifications",
+    "title": "Design a notification system",
+    "group": "9 · Complete case studies",
+    "simple": "Deliver transactional and optional notifications through email, SMS and push. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 52,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-chat",
+    "title": "Design a chat application",
+    "group": "9 · Complete case studies",
+    "simple": "Users send one-to-one and small-group messages, receive new-message updates and catch up after reconnecting. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 53,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-auctions",
+    "title": "Design an auction platform",
+    "group": "9 · Complete case studies",
+    "simple": "Sellers publish timed auctions and buyers submit bids. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 54,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-rentals",
+    "title": "Design an online rental platform",
+    "group": "9 · Complete case studies",
+    "simple": "Guests search listings and request reservations for date ranges. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 55,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-cloud-storage",
+    "title": "Design cloud file storage and sync",
+    "group": "9 · Complete case studies",
+    "simple": "Users upload files, organize folders, share access and synchronize versions across devices. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 56,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-video-sharing",
+    "title": "Design a video-sharing platform",
+    "group": "9 · Complete case studies",
+    "simple": "Creators upload videos and viewers play authorized ready videos on varied networks. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 57,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-search-engine",
+    "title": "Design a search engine",
+    "group": "9 · Complete case studies",
+    "simple": "Crawl an explicitly allowed collection of web pages, index their text and return relevant keyword results with snippets. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 58,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-ecommerce",
+    "title": "Design an e-commerce platform",
+    "group": "9 · Complete case studies",
+    "simple": "Customers discover products, keep a cart, place an order, pay and track fulfilment. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 59,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-taxi-hailing",
+    "title": "Design a taxi-hailing application",
+    "group": "9 · Complete case studies",
+    "simple": "Riders request trips, nearby eligible drivers receive offers, one driver accepts, and both see trip status and recent location. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 60,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "design-collaborative-editor",
+    "title": "Design a collaborative document editor",
+    "group": "9 · Complete case studies",
+    "simple": "Authorized users edit a shared text document, see other cursors and reconnect after brief offline work. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery.",
+    "index": 61,
+    "isCase": true,
+    "hasVideo": false
+  },
+  {
+    "id": "final-interview-preparation",
+    "title": "Final preparation, mock interviews and design reviews",
+    "group": "10 · Interview readiness",
+    "simple": "Interview readiness means explaining decisions under changing requirements, not memorizing a company diagram. Practise aloud, review with a rubric and repeat the parts where your reasoning is weak.",
+    "index": 62,
+    "isCase": false,
+    "hasVideo": false
+  }
+]

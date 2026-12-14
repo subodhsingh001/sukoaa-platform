@@ -1,0 +1,1468 @@
+{
+  "design-url-shortener": {
+    "kind": "case-study",
+    "invariant": "Users create a short alias for an HTTP or HTTPS URL and later redirect through that alias. An active alias identifies one intended destination; it must not silently change because two creators collide. Include expiry, ownership and abuse reporting. Keep advertising, recommendation and global analytics outside the first release.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Users create a short alias for an HTTP or HTTPS URL and later redirect through that alias. An active alias identifies one intended destination; it must not silently change because two creators collide. Include expiry, ownership and abuse reporting. Keep advertising, recommendation and global analytics outside the first release.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "An alias is blocked for abuse while it is cached for an hour. What can you honestly promise about blocking time?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 1 million new links/day, 100 million redirects/day, 500 bytes of raw metadata/link and 365-day retention. Creates average about 11.6/s; redirects about 1,157/s. At an assumed 10× read peak, plan about 11,574 redirects/s. Raw metadata is about 182.5 GB before indexes and copies. Seven base62 characters offer 62^7 ≈ 3.52 trillion strings, but random collisions still require handling.",
+          "The read/write ratio is about 100:1, and a single popular alias can dominate traffic. Cache hit rate and per-key load matter more than the size of the creator API fleet. A mutable or revoked alias introduces cache freshness and abuse-response constraints."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "Creation validates the destination and atomically inserts a unique alias with the command identity. If a generated alias collides, retry a bounded number of new candidates rather than overwriting. Redirect first checks a bounded cache, then the authoritative store on a miss. Return an explicitly chosen redirect status: permanent caching can obstruct later edits or blocking, so mutable links often need a temporary or controlled-cache policy. Analytics must be asynchronous and must not block the redirect. Do not fetch arbitrary destination URLs on the server without a separate SSRF-safe design.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Begin with one application, a database with unique aliases and an optional cache once reads justify it. Use per-tenant creation quotas and destination policy to reduce abuse. Measure redirect success, p99, cache misses, collision retries and block-propagation delay. Expand reads separately from the alias authority; never let two writers overwrite the same key independently.",
+          "If the cache fails, protect the database with bounded fallback and admission control instead of opening unlimited reads. If a create reply is lost, replay the same command identity. A deleted alias cached at an edge can continue redirecting until invalidated or expired, so the revocation promise must match the actual cache contract. Audit access to destination and owner data without storing unnecessary click identities."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/links",
+        "contract": "Authenticated create with destination, optional expiry and stable command identity; return alias or a conflict."
+      },
+      {
+        "method": "GET",
+        "path": "/{alias}",
+        "contract": "Resolve an active alias and return the chosen redirect status and Location; expired or blocked aliases do not redirect."
+      },
+      {
+        "method": "DELETE",
+        "path": "/links/{alias}",
+        "contract": "Owner-authorized revoke; make propagation and cache invalidation policy explicit."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Link",
+        "fields": "alias PK, destination, owner_id, created_at, expires_at, status, version",
+        "rule": "Unique alias; validate destination scheme and bound URL length."
+      },
+      {
+        "entity": "CreateCommand",
+        "fields": "owner_id + key UNIQUE, payload_hash, link_id, outcome",
+        "rule": "Concurrent retries resolve to the same creation result."
+      },
+      {
+        "entity": "ClickEvent",
+        "fields": "event_id, alias, coarse timestamp",
+        "rule": "Optional async analytics with privacy and retention policy."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Alias generation",
+        "temptation": "Random aliases never collide, so a uniqueness check is unnecessary.",
+        "choice": "Enforce a unique key and retry bounded collisions; choose sequential/base62 IDs only after considering predictability and enumeration."
+      },
+      {
+        "question": "Read path",
+        "temptation": "Send every redirect and analytics write through one transaction.",
+        "choice": "Cache hot active mappings with expiry/version handling and enqueue optional click data independently."
+      },
+      {
+        "question": "Revocation",
+        "temptation": "A cached redirect can remain valid forever.",
+        "choice": "Bound caching and define how blocks or changes reach edge and browser caches; sensitive revocation may require a live check."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "An alias is blocked for abuse while it is cached for an hour. What can you honestly promise about blocking time?",
+      "solution": "You cannot promise immediate global blocking with an unrevocable one-hour cache. Shorten the cache window, implement and verify invalidation where available, or add a live block check for the required risk. Include browser caching in the contract. Test by warming a cache, blocking the alias and measuring when each path stops redirecting."
+    },
+    "prerequisiteIds": [
+      "http-and-rest",
+      "caching",
+      "database-performance"
+    ]
+  },
+  "design-ticket-booking": {
+    "kind": "case-study",
+    "invariant": "Customers browse shows, hold assigned seats for a short period, pay and receive confirmation. At most one confirmed booking owns a given (show, seat). A hold is temporary and a payment timeout is not proof of failure. Exclude resale and seat recommendations from the first design.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Customers browse shows, hold assigned seats for a short period, pay and receive confirmation. At most one confirmed booking owns a given (show, seat). A hold is temporary and a payment timeout is not proof of failure. Exclude resale and seat recommendations from the first design.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "A payment succeeds after the hold expires and another customer acquires the seat. What must the system do?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume a launch burst of 20,000 browsers, each refreshing every 5 seconds: about 4,000 browse requests/s. Booking attempts peak at 100/s for ten minutes: 60,000 attempts. One hot show can receive most of them. A chosen hold duration of 5 minutes at 100 successful holds/s would reach 30,000 active holds if seats existed; actual seat capacity bounds success.",
+          "The seat decision is a contention problem on a hot key, not just a high total request count. A cached seating map can be stale. The authoritative conditional transition must decide whether a hold still owns the seat when payment completes."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "A browse request may use cached availability, but a hold request uses the database’s clock and atomic seat transitions. For a group of seats, lock or update them in a consistent order within one transaction and roll back if the whole group cannot be obtained. Commit a pending booking before external payment work. Use one provider intent/command identity, then process signed provider results idempotently. Confirm only if the hold or its fenced checkout transition still owns the seats. Expiry and late payment need a written refund or reconciliation policy, not a silent second sale.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "A first version can use PostgreSQL transactions, bounded app replicas and an outbox worker. Add a cache for show descriptions and safe browse views. Separate browse SLOs from confirmation correctness. Track conflicting claims, active/expired holds, pending-payment age, provider reconciliation and overbooking invariant checks. A regional failover must fence the old seat writer before the new writer confirms seats.",
+          "Exercise the race between expiry and payment completion. A client clock is never the expiry authority. A late success after seats are released cannot simply reconfirm a seat now owned by someone else; reconcile and compensate under a visible policy. Duplicate provider callbacks must converge to one state. Restore drills should verify booking ownership and payment references, not merely row counts."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/shows/{show}/holds",
+        "contract": "Stable command key; requested seats; return hold ID and server expiry, or conflict."
+      },
+      {
+        "method": "POST",
+        "path": "/holds/{id}/checkout",
+        "contract": "Create or resume one payment intent for the authorized hold; return pending/confirmed status."
+      },
+      {
+        "method": "GET",
+        "path": "/bookings/{id}",
+        "contract": "Owner-authorized durable outcome; never derive confirmation from a browser timer."
+      }
+    ],
+    "models": [
+      {
+        "entity": "ShowSeat",
+        "fields": "(show_id, seat_id) PK, state, hold_id, expires_at, version",
+        "rule": "One authoritative seat row; claim and confirmation are conditional transitions."
+      },
+      {
+        "entity": "Booking",
+        "fields": "id PK, user_id, hold_id, status, payment_ref UNIQUE",
+        "rule": "Pending is a real state; confirmation requires valid ownership and payment policy."
+      },
+      {
+        "entity": "Outbox",
+        "fields": "event_id PK, booking_id, type, payload, published_at",
+        "rule": "Commit booking change and downstream event together."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Seat authority",
+        "temptation": "A Redis expiry or browser countdown alone guarantees no double booking.",
+        "choice": "Enforce ownership in the authoritative transactional store; a cache or countdown is a view of the rule."
+      },
+      {
+        "question": "Payment",
+        "temptation": "A network timeout means payment failed, so start another charge.",
+        "choice": "Persist pending outcome, reuse identity and reconcile before deciding whether to confirm or refund."
+      },
+      {
+        "question": "Flash sale",
+        "temptation": "Allow every request into an unbounded database queue.",
+        "choice": "Use admission limits or a waiting room, bounded retries and per-show monitoring; fairness requires an explicit policy."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "A payment succeeds after the hold expires and another customer acquires the seat. What must the system do?",
+      "solution": "Keep the seat invariant. Do not confirm the late payment against a different owner. Record the provider result, transition the old booking to a visible reconciliation state and refund or apply the documented compensation policy idempotently. Test expiry, reassignment and the late callback in a deterministic interleaving."
+    },
+    "prerequisiteIds": [
+      "concurrency-and-parallelism",
+      "message-queues",
+      "cap-and-consistency",
+      "authentication-and-authorization"
+    ]
+  },
+  "design-news-feed": {
+    "kind": "case-study",
+    "invariant": "Users publish posts, follow accounts and read a personalized chronological feed in the first release. Users must not see posts they are forbidden to read. A short freshness delay is acceptable by assumption; removing access must follow an explicit propagation policy. Exclude machine-learned ranking initially.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Users publish posts, follow accounts and read a personalized chronological feed in the first release. Users must not see posts they are forbidden to read. A short freshness delay is acceptable by assumption; removing access must follow an explicit propagation policy. Exclude machine-learned ranking initially.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "An author with 10 million followers posts during a queue backlog. How do you keep ordinary feeds usable?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 1 million active users each read 20 feed pages/day and publish 2 posts/day. That is 20 million page reads/day, about 231/s average, and 2 million posts/day, about 23/s average. If each post fans out to 200 followers on average, write-time fanout creates about 400 million feed references/day. A single account with 10 million followers breaks the average.",
+          "The key choice is where to pay the join cost: on post creation or on feed reading. Hot authors, graph changes and permissions dominate the hard cases. Raw post bytes are separate from the number of copied feed references."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "Commit a post and an outbox event. For ordinary authors, workers insert deduplicated post references into follower inboxes. For very large authors, read recent posts at feed time and merge them with the inbox. Fetch a bounded set of candidates, check visibility and hydration, then return a cursor. Unfollow and deletion events invalidate or remove derived references, but reads still enforce current permissions where required. Keep feed IDs separate from large media bytes so delivery storage is not copied for every follower.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Begin with a relational follow graph and post store plus a derived feed table if measured needs justify it. Add queue partitioning by reader or author under a clear ordering contract. Track feed freshness, queue age, fanout size, dropped jobs and forbidden-content tests. If ranking is added later, define candidate retrieval and a separate ranking budget rather than rewriting the ownership model.",
+          "A failed fanout worker can replay a post event using a unique (reader,post) key. During backlog, serve a degraded recent feed rather than pretending it is current. Deleted or private content must not leak through caches, media URLs or an old entry. For privacy-sensitive access loss, long-lived public cache URLs may be incompatible with the promise."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/posts",
+        "contract": "Create content with visibility and stable operation identity."
+      },
+      {
+        "method": "GET",
+        "path": "/feed?cursor=...",
+        "contract": "Bounded page ordered by stable (time,id) cursor; enforce current view permission."
+      },
+      {
+        "method": "POST",
+        "path": "/follows",
+        "contract": "Follow or unfollow a target with versioned graph changes."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Post",
+        "fields": "id PK, author_id, body_ref, created_at, visibility, version, deleted_at",
+        "rule": "Authoritative content and visibility; tombstones propagate to views."
+      },
+      {
+        "entity": "Follow",
+        "fields": "(follower_id, author_id) UNIQUE, created_at, version",
+        "rule": "Graph relationship used by feed builders."
+      },
+      {
+        "entity": "FeedEntry",
+        "fields": "(reader_id, post_id) UNIQUE, sort_key, source_version",
+        "rule": "Derived reference, not an independent permission grant."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Fanout",
+        "temptation": "Copy every celebrity post to every follower synchronously.",
+        "choice": "Use a measured hybrid: write-time fanout for ordinary authors and read-time merge for very large fanout."
+      },
+      {
+        "question": "Consistency",
+        "temptation": "A feed entry proves the reader may see the post forever.",
+        "choice": "Treat entries as candidates and enforce the chosen current visibility/revocation contract at read time."
+      },
+      {
+        "question": "Pagination",
+        "temptation": "Offset pagination is stable while posts arrive and disappear.",
+        "choice": "Use a deterministic cursor and document how deletions and ranking changes affect subsequent pages."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "An author with 10 million followers posts during a queue backlog. How do you keep ordinary feeds usable?",
+      "solution": "Do not synchronously write ten million entries on the request path. Apply a measured celebrity/read-time merge policy, partition and rate-limit background fanout, and prioritize bounded freshness for ordinary work. Monitor queue age by class, not only total queue length. Verify visibility when merged candidates are read."
+    },
+    "prerequisiteIds": [
+      "caching",
+      "message-queues",
+      "data-partitioning",
+      "authentication-and-authorization"
+    ]
+  },
+  "design-notifications": {
+    "kind": "case-study",
+    "invariant": "Deliver transactional and optional notifications through email, SMS and push. Respect current user preferences and tenant boundaries. A request being accepted is not the same as a provider accepting it or a person reading it. Exclude campaign optimization from the first release.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Deliver transactional and optional notifications through email, SMS and push. Respect current user preferences and tenant boundaries. A request being accepted is not the same as a provider accepting it or a person reading it. Exclude campaign optimization from the first release.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "The provider accepted an SMS, but the reply was lost and the worker crashed. Can a second provider be used immediately without duplication risk?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 5 million notification requests/day: about 58/s average. A launch generates 100,000 requests in 60 seconds, about 1,667/s. If a provider quota is 200 sends/s, that burst cannot drain in one minute through that provider. A 30-second provider timeout and 1,000 concurrent attempts could also tie up the whole worker pool.",
+          "The difficult boundary is an uncertain provider result. Retrying after a timeout may duplicate a message, while refusing to retry may drop it. Provider-specific idempotency, lookup and delivery callbacks determine which guarantees are possible."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "A business transaction writes a notification event to its outbox. A dispatcher validates the schema, resolves the template version and routes by channel and priority. Workers check current applicable preferences, apply per-provider quotas and send with stable provider identities where supported. Delivery callbacks are authenticated and deduplicated. Status records distinguish the logical notification from each physical attempt. A dead-letter path needs an owner and replay procedure, not an unmonitored graveyard.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Use a durable queue, logical message store, versioned templates and channel-specific adapters. Enforce tenant budgets and recipient abuse limits. Track queue age by priority, delivery outcome by channel, unknown attempts, retry volume and dead letters. Protect phone numbers, addresses and rendered content in logs. Choose retention deliberately because delivery data can be personal.",
+          "A crash after provider acceptance but before local status update creates uncertainty. Reusing a stable identity helps only within that provider’s documented scope and retention. Switching to another provider may still duplicate a successful first send. For urgent notices, make the product policy explicit: delayed, possibly duplicated or manual reconciliation. No generic queue can promise that a human reads a message exactly once."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/notifications",
+        "contract": "Tenant-scoped request identity, template, recipient reference and channel intent; return notification ID."
+      },
+      {
+        "method": "GET",
+        "path": "/notifications/{id}",
+        "contract": "Return accepted/queued/sending/provider-accepted/delivered/failed/unknown where supported."
+      },
+      {
+        "method": "PATCH",
+        "path": "/preferences",
+        "contract": "Authorize recipient settings; distinguish mandatory service notices from opt-in communication."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Notification",
+        "fields": "id PK, tenant_id, request_key UNIQUE per tenant, template_version, recipient_ref, status",
+        "rule": "Persist the logical message before sending."
+      },
+      {
+        "entity": "Attempt",
+        "fields": "id PK, notification_id, provider, provider_ref, outcome, next_retry_at",
+        "rule": "Retain unknown outcomes; bound retry count and age."
+      },
+      {
+        "entity": "Preference",
+        "fields": "user_id + channel + topic, consent_version, allowed",
+        "rule": "Re-check applicable consent before delayed delivery."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Delivery semantics",
+        "temptation": "Every provider timeout means the message was not sent.",
+        "choice": "Preserve unknown outcomes, query or reconcile when supported, and define duplicate-tolerant fallback where exact deduplication is unavailable."
+      },
+      {
+        "question": "Priorities",
+        "temptation": "Marketing bursts may consume the entire shared worker pool.",
+        "choice": "Use bounded priority queues or separate quotas so urgent transactional work retains capacity."
+      },
+      {
+        "question": "Preferences",
+        "temptation": "Consent checked at enqueue time remains valid forever.",
+        "choice": "Re-check applicable current preferences before sending delayed optional messages and record policy version."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "The provider accepted an SMS, but the reply was lost and the worker crashed. Can a second provider be used immediately without duplication risk?",
+      "solution": "No. The first provider may already have sent it. Persist unknown state, query or reconcile using the original identity where supported, and follow the documented urgency/duplicate policy. A second provider is a new side-effect boundary and cannot magically deduplicate the first provider’s send."
+    },
+    "prerequisiteIds": [
+      "message-queues",
+      "event-driven-architecture",
+      "rate-limiting",
+      "observability-and-slos"
+    ]
+  },
+  "design-chat": {
+    "kind": "case-study",
+    "invariant": "Users send one-to-one and small-group messages, receive new-message updates and catch up after reconnecting. A server-acknowledged message must have durable history under the stated durability policy. Presence and typing may be approximate. End-to-end encrypted content is an optional separate scope requiring explicit key management.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Users send one-to-one and small-group messages, receive new-message updates and catch up after reconnecting. A server-acknowledged message must have durable history under the stated durability policy. Presence and typing may be approximate. End-to-end encrypted content is an optional separate scope requiring explicit key management.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "A phone sends a message, loses the acknowledgement and reconnects. How do you avoid duplicate messages?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 100,000 concurrent connections, 10 million messages/day and 1 kB stored per message before attachments and indexes. That is about 116 messages/s average and 10 GB/day raw history. At a chosen 10× peak, plan about 1,160 messages/s. Connection count, recipient fanout and payload bandwidth are separate capacity dimensions.",
+          "The important order is usually within a conversation, not one global order across every user. Offline delivery, duplicate sends and membership changes matter more than merely keeping a WebSocket open."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "The sender assigns a client message ID and sends it to a conversation owner. The server checks membership, appends a durable record and only then acknowledges under the selected durability contract. A fanout path notifies connected recipients; disconnected recipients fetch after their last cursor. Repeated sends with the same identity return the existing message. Assign ordering per conversation through a suitable store or owner; do not use unrelated client clocks as a total order. Attachments use separately authorized storage and scanning.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Start with a message store partitioned around conversations, a connection gateway and async fanout. Keep replayable history independent of active sockets. Monitor append latency, history durability, fanout lag, reconnect rate and slow consumers. Rate-limit sends and new group membership. If true end-to-end encryption is required, teach key distribution, multi-device recovery and its impact on search/moderation separately rather than calling TLS end-to-end encryption.",
+          "A lost server acknowledgement causes the sender to resend with the same client ID, not create a second bubble. A lagging connection server should instruct resync instead of retaining an unbounded buffer. Membership removal must affect history and subscriptions under the chosen policy. Region failover must preserve the conversation sequence and prevent overlapping owners; otherwise acknowledgements and order become ambiguous."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/conversations/{id}/messages",
+        "contract": "Client message ID plus body; authenticate membership and return durable message identity/sequence."
+      },
+      {
+        "method": "GET",
+        "path": "/conversations/{id}/messages?after=...",
+        "contract": "Authorized ordered history with a bounded page and cursor."
+      },
+      {
+        "method": "WS",
+        "path": "/realtime",
+        "contract": "Authorized subscriptions, message events and resume cursors; bounded slow-consumer policy."
+      }
+    ],
+    "models": [
+      {
+        "entity": "ConversationMember",
+        "fields": "conversation_id + user_id, role, joined_at, revoked_at",
+        "rule": "Current membership controls read and send policy."
+      },
+      {
+        "entity": "Message",
+        "fields": "conversation_id + sequence UNIQUE, message_id, sender_id, client_message_id UNIQUE per sender/conversation",
+        "rule": "Durable ordering and duplicate-send identity."
+      },
+      {
+        "entity": "Receipt",
+        "fields": "conversation_id + user_id, delivered_cursor, read_cursor",
+        "rule": "Define delivered and read separately; never infer either from online presence alone."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Acknowledgement",
+        "temptation": "A WebSocket write proves the receiver read the message.",
+        "choice": "Distinguish durable server acceptance, device delivery and user read; model separate acknowledgements."
+      },
+      {
+        "question": "Ordering",
+        "temptation": "Wall-clock timestamps from every phone establish a perfect order.",
+        "choice": "Use a defined per-conversation sequence/ordering contract and treat client timestamps as metadata."
+      },
+      {
+        "question": "Presence",
+        "temptation": "Presence must share the same durable database guarantees as message history.",
+        "choice": "Use expiring presence state and tolerate brief inaccuracies while keeping important history durable."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "A phone sends a message, loses the acknowledgement and reconnects. How do you avoid duplicate messages?",
+      "solution": "Persist and reuse the client message ID. The server atomically deduplicates that identity within the conversation and sender scope, checks that the payload matches, and returns the original durable message and sequence. The client applies received messages by identity and resumes history from its cursor."
+    },
+    "prerequisiteIds": [
+      "websockets-sse-and-polling",
+      "message-queues",
+      "data-partitioning",
+      "authentication-and-authorization"
+    ]
+  },
+  "design-auctions": {
+    "kind": "case-study",
+    "invariant": "Sellers publish timed auctions and buyers submit bids. For this first design, bids are explicit amounts rather than proxy bidding. A bid is accepted only under one authoritative ordering and closing rule. The winning accepted bid and final outcome must agree. Exclude live video and recommendation ranking.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Sellers publish timed auctions and buyers submit bids. For this first design, bids are explicit amounts rather than proxy bidding. A bid is accepted only under one authoritative ordering and closing rule. The winning accepted bid and final outcome must agree. Exclude live video and recommendation ranking.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "A bid waits for a lock until after the closing time. Can it win simply because the browser sent it before the deadline?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 100,000 live auctions and 2 million bids/day: about 23 bids/s average across the platform. One popular auction may see 1,000 bids/s near close. A 300-byte bid record gives about 600 MB/day raw bid data. The global average does not describe the hot auction’s serialized decision load.",
+          "The difficult boundary is the race between a bid and closing, including duplicate commands and failover. Define acceptance time at the server authority, tie-break ordering and any anti-sniping extension policy before choosing a queue or database."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "Route a bid to the auction authority, verify bidder eligibility and amount, and serialize its decision with closing using a row lock or an equivalent per-auction ownership protocol. Under the lock, use the authoritative decision time to check whether the auction is still open; do not rely on an earlier browser or transaction-start clock. Validate the increment and record the accepted sequence and top bid atomically. The close operation uses the same authority. A separate payment settlement workflow handles the winner’s payment and uncertainty without changing who won.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Start with a transactional auction row and append-only accepted bids. Push display updates through SSE or WebSockets, but keep the UI’s highest bid explicitly non-authoritative until acknowledged. Monitor per-auction contention, rejected bids, close latency, duplicate keys and settlement age. Fenced failover and an audit trail matter more than a globally distributed animation.",
+          "A bid may commit and lose its reply; replay the same command key to recover its accepted or rejected result. A delayed close worker must use the published closing policy rather than accepting bids indefinitely because its timer was late. If product policy extends the auction near closing, persist the extension atomically with the bid so every participant observes one revised deadline."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/auctions/{id}/bids",
+        "contract": "Authenticated bidder, amount in minor units and command key; return accepted sequence or rejection."
+      },
+      {
+        "method": "GET",
+        "path": "/auctions/{id}",
+        "contract": "Return current authoritative or explicitly delayed display state and server closing time."
+      },
+      {
+        "method": "GET",
+        "path": "/auctions/{id}/result",
+        "contract": "Return final winner only after an authoritative close transition."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Auction",
+        "fields": "id PK, seller_id, currency, closes_at, status, top_bid_id, version",
+        "rule": "One ordered authority for bid and close transitions."
+      },
+      {
+        "entity": "Bid",
+        "fields": "id PK, auction_id, bidder_id, amount_minor, accepted_sequence, command_key",
+        "rule": "Unique command scope; immutable accepted bid history."
+      },
+      {
+        "entity": "Settlement",
+        "fields": "auction_id UNIQUE, winner_bid_id, payment_status",
+        "rule": "Settlement does not rewrite accepted bidding history silently."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Ordering",
+        "temptation": "A queue timestamp or the client clock alone decides every close race.",
+        "choice": "Define one authoritative bid/close order and enforce it at the state owner; document receipt versus acceptance semantics."
+      },
+      {
+        "question": "Scale",
+        "temptation": "Partition bids randomly to spread one auction over many independent writers.",
+        "choice": "Partition by auction or use coordinated ownership; a hot auction may need admission control rather than conflicting decisions."
+      },
+      {
+        "question": "Settlement",
+        "temptation": "An accepted winning bid proves payment succeeded.",
+        "choice": "Separate auction result from payment and settlement states, with a documented nonpayment policy."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "A bid waits for a lock until after the closing time. Can it win simply because the browser sent it before the deadline?",
+      "solution": "Only if the published protocol explicitly grants acceptance based on a trusted earlier receipt ordering and can enforce that ordering. Under this case’s decision-time policy, the authority checks time after ownership is acquired and rejects a late decision. The important requirement is one enforced, auditable rule for bids and closing, not each server’s guess."
+    },
+    "prerequisiteIds": [
+      "concurrency-and-parallelism",
+      "http-and-rest",
+      "websockets-sse-and-polling"
+    ]
+  },
+  "design-rentals": {
+    "kind": "case-study",
+    "invariant": "Guests search listings and request reservations for date ranges. A confirmed listing-night cannot belong to overlapping reservations. Hosts manage availability and guests pay through a separate pending workflow. Use one listing timezone and half-open date ranges for the first design. Exclude pricing recommendations and multi-property bundles.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Guests search listings and request reservations for date ranges. A confirmed listing-night cannot belong to overlapping reservations. Hosts manage availability and guests pay through a separate pending workflow. Use one listing timezone and half-open date ranges for the first design. Exclude pricing recommendations and multi-property bundles.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "Two guests request overlapping stays but different check-in dates. Is a unique key on (listing_id, start_date) sufficient?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 1 million listings, 10 million searches/day and 100,000 reservation attempts/day. Search averages about 116/s and attempts about 1.16/s before peak factors. A 365-day availability view at 1 byte per listing-day would be 365 MB raw, but indexes, metadata and realistic representation add substantial overhead. A popular listing still requires serialized overlap decisions.",
+          "Search combines geography, dates and filters, while reservation confirmation needs an authoritative overlap check. A search index’s available badge is a candidate result, not a booking guarantee. Timezone boundaries, cancellations and payment deadlines affect the reservation state machine."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "Search reads a geospatial/text projection and returns candidates. A reservation command revalidates listing status, dates and policy at the authoritative store. Model [check-in,check-out) so adjacent stays can share a boundary without overlap. Enforce overlap exclusion for active rows or atomically claim listing-day inventory. Do not use a time-dependent index predicate to make expired holds disappear by magic: transition expired rows or claim calendar units transactionally. Payment confirmation checks the reservation’s current ownership before committing.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Begin with a relational reservation authority and a search projection when needed. Use stable reservation commands, server-side hold expiry and an outbox for follow-up work. Monitor overlap violations, stale-search conflicts, expiring holds, pending payments and refund age. Keep host/guest access separate and expose only the location detail justified by the booking stage.",
+          "Race two overlapping date requests and verify only one active reservation wins. Then inject a late payment after hold expiry and cancellation during provider uncertainty. A repair process must compare authoritative dates and payment state without silently confirming a stay whose nights were reassigned. Regional recovery needs a fenced listing owner or equivalent coordination."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "GET",
+        "path": "/listings/search",
+        "contract": "Destination, date range, filters and bounded cursor; result availability may be delayed."
+      },
+      {
+        "method": "POST",
+        "path": "/listings/{id}/reservations",
+        "contract": "Dates and stable command key; atomically hold or reject overlap."
+      },
+      {
+        "method": "POST",
+        "path": "/reservations/{id}/cancel",
+        "contract": "Authorized state transition with refund and availability-release policy."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Listing",
+        "fields": "id PK, host_id, timezone, status",
+        "rule": "Owner and timezone anchor the availability contract."
+      },
+      {
+        "entity": "Reservation",
+        "fields": "id PK, listing_id, guest_id, start_date, end_date, status, expires_at",
+        "rule": "No overlapping active held/confirmed date range under the chosen policy."
+      },
+      {
+        "entity": "Payment",
+        "fields": "reservation_id, provider_ref, status, amount_minor, currency",
+        "rule": "Payment uncertainty and compensation are explicit."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Availability",
+        "temptation": "Search results prove the dates are still bookable.",
+        "choice": "Re-check and atomically enforce availability at reservation time; show a conflict if another guest won."
+      },
+      {
+        "question": "Data model",
+        "temptation": "A unique listing_id prevents all double bookings.",
+        "choice": "Use date-overlap exclusion or per-night inventory uniqueness, since one listing supports many non-overlapping stays."
+      },
+      {
+        "question": "Cancellation",
+        "temptation": "Refund and inventory release always commit atomically with the provider.",
+        "choice": "Persist cancellation state and reconcile external refund separately; define when dates may be offered again."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "Two guests request overlapping stays but different check-in dates. Is a unique key on (listing_id, start_date) sufficient?",
+      "solution": "No. [June 1, June 5) and [June 3, June 7) have different starts but overlap. Use a supported range-exclusion rule or atomic per-night claims, and test adjacent, nested and identical ranges. Handle expiring holds explicitly so they cannot remain permanent blockers or be ignored before ownership actually changes."
+    },
+    "prerequisiteIds": [
+      "concurrency-and-parallelism",
+      "sql-nosql-and-polyglot",
+      "design-ticket-booking"
+    ]
+  },
+  "design-cloud-storage": {
+    "kind": "case-study",
+    "invariant": "Users upload files, organize folders, share access and synchronize versions across devices. A ready file version must identify complete validated bytes owned by an authorized user. Concurrent edits must not silently erase a version. Exclude a full collaborative text editor from this file-sync design.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Users upload files, organize folders, share access and synchronize versions across devices. A ready file version must identify complete validated bytes owned by an authorized user. Concurrent edits must not silently erase a version. Exclude a full collaborative text editor from this file-sync design.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "Two offline devices edit the same file and later reconnect. Should the server use whichever device clock is later?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 100,000 users upload 5 files/day averaging 10 MB. That is 500,000 files/day and 5 TB/day of raw new bytes, or about 58 MB/s averaged across the day. At 1 kB metadata per version, metadata adds about 500 MB/day raw. Thirty days retain 150 TB of new content before replication, compression or retention changes.",
+          "Separate the control plane—identity, folders, versions and permissions—from the bulk byte transfer. Upload retries, concurrent device versions, quota enforcement and permission loss are more important than merely listing a bucket."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "The app creates an upload record after authorizing the parent and quota, then grants scoped multipart permissions. The client sends bytes directly to storage, retries parts and calls complete. The server verifies checksums, size and content policy, then compares the expected file metadata version before publishing a new immutable content version. A conflict creates a visible alternate version or asks the user to resolve it. Sync clients consume a cursor-based change log; if history is too old, they rebuild from an authorized snapshot.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Use a transactional metadata store, immutable object versions and a retained change log. Start with a simple conflict-copy policy rather than inventing byte-level merge. Monitor incomplete-upload age, orphan bytes, version conflicts, sync lag and authorization failures. Back up metadata and keys as well as object bytes, and define trash/retention behaviour across all copies.",
+          "If metadata publication fails after bytes arrive, keep a pending upload that a reconciler can finish or clean. If a file is moved or access is revoked during an upload, completion must re-check authority. Signed download URLs may remain usable until expiry; immediate revocation requires a compatible serving boundary. A deleted file must not reappear when an old device later uploads stale metadata."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/files/{id}/uploads",
+        "contract": "Authorize parent and quota, base version and content size; return upload identity and scoped part permissions."
+      },
+      {
+        "method": "POST",
+        "path": "/uploads/{id}/complete",
+        "contract": "Verify assembled content and compare expected metadata version; publish ready or return conflict."
+      },
+      {
+        "method": "GET",
+        "path": "/changes?cursor=...",
+        "contract": "Authorized versioned change feed or snapshot fallback for sync clients."
+      }
+    ],
+    "models": [
+      {
+        "entity": "File",
+        "fields": "id PK, owner_id, parent_id, current_version, metadata_version, deleted_at",
+        "rule": "Stable identity separate from mutable path/name."
+      },
+      {
+        "entity": "FileVersion",
+        "fields": "file_id + version UNIQUE, object_key, bytes, checksum, status",
+        "rule": "Immutable ready content; pending upload is not published."
+      },
+      {
+        "entity": "ShareGrant",
+        "fields": "file_id, subject_id, permission, policy_version",
+        "rule": "Reads and downloads require current applicable permission."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Conflict policy",
+        "temptation": "The device with the latest wall clock may silently overwrite every other version.",
+        "choice": "Use metadata compare-and-swap and explicit conflict handling; phone clocks are not an ownership protocol."
+      },
+      {
+        "question": "Deduplication",
+        "temptation": "A global content hash may reveal that another user owns the same private file.",
+        "choice": "Deduplicate only within a justified trust scope and account for authorization, encryption and side-channel risks."
+      },
+      {
+        "question": "Sharing",
+        "temptation": "An object key or permanent signed URL is sufficient access control.",
+        "choice": "Check grants and scope download credentials with deliberate expiry and revocation limits."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "Two offline devices edit the same file and later reconnect. Should the server use whichever device clock is later?",
+      "solution": "No. Compare the device’s base metadata version with the current server version. If both diverged, preserve content and create a visible conflict or use an explicitly supported merge rule. Do not discard bytes silently because one device clock is ahead. Sync tombstones and permission changes must also win under documented rules."
+    },
+    "prerequisiteIds": [
+      "object-storage",
+      "serialization",
+      "authentication-and-authorization",
+      "backups-and-point-in-time-recovery"
+    ]
+  },
+  "design-video-sharing": {
+    "kind": "case-study",
+    "invariant": "Creators upload videos and viewers play authorized ready videos on varied networks. Publication follows validation and successful required renditions, not merely byte upload. Transcoding and moderation are asynchronous. Exclude live streaming, ads and recommendation ranking from the first design.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Creators upload videos and viewers play authorized ready videos on varied networks. Publication follows validation and successful required renditions, not merely byte upload. Transcoding and moderation are asynchronous. Exclude live streaming, ads and recommendation ranking from the first design.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "A worker dies after writing half a rendition. Can the manifest reference its current directory immediately?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 10,000 uploads/day averaging 100 MB: 1 TB/day of originals. Assume 1 million daily viewers watch 10 minutes at an average 2 megabits/s: 1,000,000 × 600 × 2,000,000 ÷ 8 = 150 TB/day delivered, about 1.74 GB/s average. Renditions, bursts, region and CDN hit rate change both storage and origin bandwidth.",
+          "Delivery bytes can dwarf upload traffic. Compute for transcoding and bandwidth for playback are different bottlenecks. One celebrity video can be a cache hot key, while a transcoding backlog delays publication without necessarily breaking playback of existing ready videos."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "The creator uploads directly to object storage. Validation checks integrity, type and content policy in a constrained processing environment. A durable job creates several bitrate/resolution renditions and segmented output. Publish a versioned manifest only when the required output set is verified; keep incomplete assets hidden. The playback API authorizes the viewer and returns a manifest or signed delivery contract. The player selects a supported bitrate while a CDN serves immutable segments and protects the origin.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Separate upload, processing and playback responsibilities. Use immutable source/output versions, deduplicated jobs and a manifest publication gate. Track time-to-ready, oldest job age, processing failure by profile, player startup, rebuffer ratio, CDN hit rate and origin bytes. Rate-limit uploads and sandbox parsers because untrusted media can stress CPU, memory and decoders.",
+          "A worker crash may leave partial rendition objects; replay the same source-version/profile job and publish only the complete verified set. Quarantine poison files rather than retrying forever. A cache outage can drive a huge origin burst, so bound fallback and plan popular-content warming if justified. Privacy changes must affect manifests, segment credentials and existing caches under a stated revocation window."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/videos/uploads",
+        "contract": "Creator authorization, quotas and scoped upload identity."
+      },
+      {
+        "method": "GET",
+        "path": "/videos/{id}/status",
+        "contract": "Return uploaded/validating/transcoding/ready/failed with visible retry policy."
+      },
+      {
+        "method": "GET",
+        "path": "/videos/{id}/playback",
+        "contract": "Check view permission and return an authorized versioned manifest or unavailable outcome."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Video",
+        "fields": "id PK, creator_id, visibility, state, source_object, version",
+        "rule": "Only approved ready versions are playable."
+      },
+      {
+        "entity": "Rendition",
+        "fields": "video_id + source_version + profile UNIQUE, object_key, checksum, state",
+        "rule": "Retries cannot mix output from different source versions."
+      },
+      {
+        "entity": "ProcessingJob",
+        "fields": "id PK, video_id, source_version, attempt, outcome",
+        "rule": "Bound retry and quarantine persistently failed input."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Processing",
+        "temptation": "Upload completion means the video is ready to watch.",
+        "choice": "Use a durable processing state machine and publish only verified required renditions."
+      },
+      {
+        "question": "Delivery",
+        "temptation": "Every segment must pass through the application server.",
+        "choice": "Use controlled CDN/object delivery for bulk bytes; keep access and publication in the application control plane."
+      },
+      {
+        "question": "Quality",
+        "temptation": "Always force the largest rendition.",
+        "choice": "Provide supported adaptive choices and measure startup time, rebuffering, quality and delivery cost together."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "A worker dies after writing half a rendition. Can the manifest reference its current directory immediately?",
+      "solution": "No. Keep output unpublished until the expected segments and integrity checks are complete. Retry using a deterministic source-version/profile identity, clean abandoned partial data and atomically publish a ready manifest version. Test player behaviour while processing fails; existing ready videos should remain playable."
+    },
+    "prerequisiteIds": [
+      "object-storage",
+      "cdn",
+      "message-queues",
+      "observability-and-slos"
+    ]
+  },
+  "design-search-engine": {
+    "kind": "case-study",
+    "invariant": "Crawl an explicitly allowed collection of web pages, index their text and return relevant keyword results with snippets. Respect crawl rules and deletion policy. The first scope is a bounded corpus, not the entire public web. Exclude ad auctions and personalized ranking initially.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Crawl an explicitly allowed collection of web pages, index their text and return relevant keyword results with snippets. Respect crawl rules and deletion policy. The first scope is a bounded corpus, not the entire public web. Exclude ad auctions and personalized ranking initially.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "A page is deleted, but an older queued crawl finishes later. How do you prevent it from returning to results?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 10 million pages averaging 50 kB of fetched content: about 500 GB raw. Refreshing all once per day would require about 116 fetches/s average, before retries, politeness and skew. Assume 1 million searches/day: about 11.6 queries/s average. A chosen 20× query peak is about 232/s. Index size depends on analysis, postings, fields and replicas, not a fixed ratio.",
+          "Crawling is a scheduled network workload with per-host constraints; query serving is a latency-sensitive retrieval workload. Freshness, relevance and coverage compete for budget. A crawler allowed to fetch arbitrary URLs also needs SSRF and redirect controls."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "A scheduler chooses allowed crawl tasks using host budgets and freshness signals. Fetchers validate destinations and redirects, parse supported content, canonicalize and deduplicate documents. An analyzer tokenizes text and builds an inverted index: a term points to candidate document IDs rather than scanning every page. Query serving applies compatible analysis, retrieves and ranks candidates, and creates safe snippets. Publish index generations or versioned updates with deletion support. The authoritative document metadata and retained content permit rebuilding derived indexes.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Start with a bounded corpus, durable crawl queue, document store and a search engine for the derived index. Separate crawl and query capacity. Evaluate relevance with judged query examples, including typos, identifiers, empty results and removed content. Track crawl failures, index age, query p99, result relevance and deletion lag. Snippets must escape untrusted text.",
+          "A malformed or blocked host must not monopolize workers. Bound redirects and payload size, and prevent access to internal metadata/private addresses under a robust fetch policy. During index rebuild, serve a validated generation and cut over deliberately. Deletions must not reappear after an older crawl task or index replay. A query cache must carry the relevant index/policy version."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "POST",
+        "path": "/crawl-jobs",
+        "contract": "Administrative allowed seed set, policy and budget; never an unrestricted public fetch proxy."
+      },
+      {
+        "method": "GET",
+        "path": "/search?q=...",
+        "contract": "Bounded query, filters and cursor; return document IDs, snippets and freshness metadata."
+      },
+      {
+        "method": "DELETE",
+        "path": "/documents/{id}",
+        "contract": "Authorized removal/tombstone that propagates to serving indexes and caches."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Document",
+        "fields": "id PK, canonical_url, content_version, fetched_at, status, source_hash",
+        "rule": "Stable identity, deduplicated/canonical source and deletion state."
+      },
+      {
+        "entity": "Posting",
+        "fields": "term → ordered document references, positions and field statistics",
+        "rule": "Derived inverted index; compatible analyzer/query semantics."
+      },
+      {
+        "entity": "CrawlTask",
+        "fields": "url, host, next_fetch_at, attempt, policy_version",
+        "rule": "Bound per-host rate, redirects and retry age."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Retrieval",
+        "temptation": "Scan every raw page for every user query.",
+        "choice": "Use a derived inverted index for lexical candidates and rank a bounded set under a latency budget."
+      },
+      {
+        "question": "Freshness",
+        "temptation": "Crawl every site as fast as possible.",
+        "choice": "Respect allowed scope, host policies, per-host budgets, conditional fetches and a measured freshness schedule."
+      },
+      {
+        "question": "Modern additions",
+        "temptation": "Vector search replaces all exact-term retrieval automatically.",
+        "choice": "Add semantic/hybrid retrieval only when relevance evaluation shows value; exact names and codes still need lexical behaviour."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "A page is deleted, but an older queued crawl finishes later. How do you prevent it from returning to results?",
+      "solution": "Version document state and deletion policy. Reject a stale crawl/index update that precedes the current tombstone or authorization decision. Apply deletion to active indexes and caches, verify with a query test and preserve the rule during a full rebuild."
+    },
+    "prerequisiteIds": [
+      "sql-nosql-and-polyglot",
+      "message-queues",
+      "data-partitioning",
+      "rate-limiting"
+    ]
+  },
+  "design-ecommerce": {
+    "kind": "case-study",
+    "invariant": "Customers discover products, keep a cart, place an order, pay and track fulfilment. A confirmed order must have a valid inventory and payment outcome under the stated policy. The cart is an intention, not an inventory reservation. Exclude multi-seller settlement and recommendation ranking initially.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Customers discover products, keep a cart, place an order, pay and track fulfilment. A confirmed order must have a valid inventory and payment outcome under the stated policy. The cart is an intention, not an inventory reservation. Exclude multi-seller settlement and recommendation ranking initially.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "Payment succeeded, but the inventory reservation expired before confirmation. Can you simply mark the order confirmed?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 1 million daily users make 20 catalogue reads and 0.05 orders each. That is 20 million reads/day, about 231/s average, and 50,000 orders/day, about 0.58/s average. An assumed 100× sale peak gives about 58 orders/s. Ten lines at 200 bytes each add about 100 MB/day raw line snapshots, separate from product media and indexes.",
+          "Read-heavy catalogue traffic and scarce-inventory writes need separate contracts. A single discounted SKU can be hotter than the rest of the catalogue combined. Price, promotion, tax and shipping must be snapshotted or versioned when an order is accepted so later catalogue edits do not rewrite history."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "Catalogue and search can be cached, but checkout revalidates current terms. The first design can use one transactional database to create an order and reserve stock together. Record an outbox event for payment work. A worker uses a stable provider intent, while the order remains pending until the outcome is resolved. After payment and reservation ownership are verified, commit confirmation and publish fulfilment work. If inventory later moves to another service, model the workflow as explicit state transitions and compensations; a saga is not an ACID transaction across providers.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Start with a modular application, relational order/inventory authority, object delivery for media and a durable outbox. Add service boundaries only with clear ownership and operating needs. Monitor checkout conversion separately from correctness, stock conflicts, pending-payment age, outbox lag and fulfilment duplicates. Protect customer addresses and do not store raw payment card data in a learning architecture.",
+          "Race two checkouts for one unit, then lose one provider reply. The losing inventory command must not become a confirmed order, and the pending payment must not spawn a new charge identity. If a reservation expires before late payment success, refund or otherwise compensate under policy. A fulfilment consumer must deduplicate so a replay does not ship two parcels."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "GET",
+        "path": "/products?query=...",
+        "contract": "Search/browse with bounded pages and documented freshness."
+      },
+      {
+        "method": "POST",
+        "path": "/orders",
+        "contract": "Stable checkout key, cart version and shipping intent; revalidate price and reserve inventory atomically where required."
+      },
+      {
+        "method": "GET",
+        "path": "/orders/{id}",
+        "contract": "Owner-authorized pending/paid/confirmed/fulfilling/cancelled outcome and next action."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Order",
+        "fields": "id PK, customer_id, command_key, status, total_minor, currency",
+        "rule": "One logical checkout result per scoped key; retain price/policy snapshot."
+      },
+      {
+        "entity": "OrderLine",
+        "fields": "order_id + line_id, sku, quantity, unit_price_minor, tax_snapshot",
+        "rule": "Immutable accepted commercial terms or explicit revisions."
+      },
+      {
+        "entity": "InventoryReservation",
+        "fields": "id PK, order_id, sku, quantity, expires_at, state",
+        "rule": "Atomic stock budget; release/confirm under known ownership."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Checkout",
+        "temptation": "The browser cart total is the final price and stock promise.",
+        "choice": "Revalidate server-side, snapshot accepted terms and atomically reserve the authoritative stock budget."
+      },
+      {
+        "question": "Transactions",
+        "temptation": "A saga rolls back every external effect instantly.",
+        "choice": "Persist each step and compensation, allow pending/failed compensation states, and reconcile uncertain provider outcomes."
+      },
+      {
+        "question": "Catalogue scale",
+        "temptation": "A cache is the source of truth for the last unit.",
+        "choice": "Use cache for discovery and an authoritative conditional reservation for scarce stock."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "Payment succeeded, but the inventory reservation expired before confirmation. Can you simply mark the order confirmed?",
+      "solution": "No. Verify current reservation ownership. If stock was reassigned, preserve the truth of the inventory invariant and reconcile or refund the payment under a documented policy. Record the compensation durably and retry it idempotently. A customer-visible pending exception is more honest than selling stock that no longer exists."
+    },
+    "prerequisiteIds": [
+      "event-driven-architecture",
+      "concurrency-and-parallelism",
+      "sql-nosql-and-polyglot",
+      "design-ticket-booking"
+    ]
+  },
+  "design-taxi-hailing": {
+    "kind": "case-study",
+    "invariant": "Riders request trips, nearby eligible drivers receive offers, one driver accepts, and both see trip status and recent location. One driver must not hold two active assignments, and one trip must not confirm two drivers. Exclude pooled rides, dynamic pricing optimization and navigation routing internals.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Riders request trips, nearby eligible drivers receive offers, one driver accepts, and both see trip status and recent location. One driver must not hold two active assignments, and one trip must not confirm two drivers. Exclude pooled rides, dynamic pricing optimization and navigation routing internals.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "Two riders receive an offer from the same driver, and the driver taps accept on both. How do you preserve correctness?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 100,000 online drivers send a location every 4 seconds: 25,000 updates/s before retries. At 100 bytes/update, raw input is about 2.5 MB/s or 216 GB/day if every point is retained. Storing only a recent searchable position is much smaller. Assume 100 trip requests/s at peak; matching and location ingest have very different workloads.",
+          "Location search is approximate and freshness-sensitive, while assignment is a transactional decision. A nearby driver in a geo index can already be busy or have stale coordinates. Search candidates broadly enough near cell boundaries, then verify availability and timestamp before an offer."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "Ingest driver locations into a bounded recent-location index, dropping obsolete sequences and retaining only the history justified by policy. A matcher queries nearby cells, expands across boundaries, filters stale/ineligible candidates and sends bounded offers. A driver accept command checks offer expiry and atomically claims both the trip and driver under one authority or an equivalent coordinated assignment protocol. Publish committed assignment events to rider and driver connections. Later state transitions—arrived, started, completed, cancelled—validate the actor and expected version.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Use separate location-ingest and assignment paths, a geo index for candidates, transactional trip/driver state and push updates with replayable status. Partition geography carefully but keep cross-cell ownership rules explicit. Measure location age, match delay, offer expiry, duplicate assignments and reconnection recovery. In dense zones, limit candidate fanout and use admission controls instead of a notification storm.",
+          "A driver can disconnect after accepting. The rider should query the durable assignment rather than creating another trip immediately. A stale or duplicate accept cannot override a newer assignment. Test two matchers, two offers and one driver in a controlled race. During partition or failover, do not let independent regions confirm conflicting assignments merely to keep both UIs responsive."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "PUT",
+        "path": "/drivers/me/location",
+        "contract": "Driver-authenticated position with sequence, device time and server receipt time; validate bounds and rate."
+      },
+      {
+        "method": "POST",
+        "path": "/trips",
+        "contract": "Rider-authorized pickup/drop-off and stable command identity; return searching state."
+      },
+      {
+        "method": "POST",
+        "path": "/offers/{id}/accept",
+        "contract": "Authorized driver and offer version; atomic assignment or expired/conflict result."
+      }
+    ],
+    "models": [
+      {
+        "entity": "DriverState",
+        "fields": "driver_id PK, active_trip_id, availability_version",
+        "rule": "One active assignment under authoritative control."
+      },
+      {
+        "entity": "RecentLocation",
+        "fields": "driver_id, geo_cell, lat, lon, sequence, received_at, expires_at",
+        "rule": "Derived candidate index; stale/out-of-order points cannot replace newer state silently."
+      },
+      {
+        "entity": "TripOffer",
+        "fields": "id PK, trip_id, driver_id, expires_at, status, assignment_version",
+        "rule": "A temporary offer is distinct from a confirmed assignment."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Geo search",
+        "temptation": "The nearest indexed driver is guaranteed free and current.",
+        "choice": "Treat geo results as candidates; verify freshness and authoritative availability before confirming an assignment."
+      },
+      {
+        "question": "Matching",
+        "temptation": "Two independent matchers may confirm the same driver and fix it later.",
+        "choice": "Enforce atomic trip/driver ownership with version or transaction checks; losing offers return conflict."
+      },
+      {
+        "question": "Location retention",
+        "temptation": "Keep every precise location forever because storage is cheap.",
+        "choice": "Minimize precision and retention according to product, safety and privacy requirements; separate live lookup from justified history."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "Two riders receive an offer from the same driver, and the driver taps accept on both. How do you preserve correctness?",
+      "solution": "The authoritative accept transition checks both driver and trip state atomically. Only one command can claim the driver; the other receives an explicit conflict or expired offer and resumes matching. Persist command identities so a lost reply returns the existing assignment rather than creating another trip."
+    },
+    "prerequisiteIds": [
+      "concurrency-and-parallelism",
+      "data-partitioning",
+      "websockets-sse-and-polling",
+      "cap-and-consistency"
+    ]
+  },
+  "design-collaborative-editor": {
+    "kind": "case-study",
+    "invariant": "Authorized users edit a shared text document, see other cursors and reconnect after brief offline work. Concurrent edits must converge under a chosen algorithm without losing acknowledged durable operations. Cursor presence is temporary. Exclude spreadsheets, arbitrary rich-layout fidelity and end-to-end encryption in the first release.",
+    "stages": [
+      {
+        "title": "1. Understand the problem and define the scope",
+        "paragraphs": [
+          "Authorized users edit a shared text document, see other cursors and reconnect after brief offline work. Concurrent edits must converge under a chosen algorithm without losing acknowledged durable operations. Cursor presence is temporary. Exclude spreadsheets, arbitrary rich-layout fidelity and end-to-end encryption in the first release.",
+          "Write the user promise before selecting products. Separate an acknowledged success from accepted or pending work. List what is deliberately outside this first design, then confirm those boundaries with your reviewer."
+        ],
+        "bullets": [
+          "A user edits offline, loses access to the document, then reconnects. Should mergeable updates automatically be accepted?"
+        ]
+      },
+      {
+        "title": "2. Estimate scale and identify bottlenecks",
+        "paragraphs": [
+          "Assume 100,000 connected editors and 2 editing operations/s each at peak: 200,000 operations/s. At an assumed 200 bytes/operation before fanout, input is 40 MB/s. A ten-editor document can multiply outgoing delivery; a very popular single document is a hot partition. Snapshot frequency trades replay cost against write and storage work.",
+          "Sending whole text on every keystroke with last-write-wins loses concurrent changes. The core choice is an operation/merge model such as OT or CRDT, plus durable update storage, document authorization, compaction and reconnect semantics. Neither algorithm automatically supplies those operating boundaries."
+        ],
+        "bullets": [
+          "Treat these values as exercise assumptions, not real-company figures or benchmarks. Change one assumption and identify which component is affected first."
+        ]
+      },
+      {
+        "title": "3. Design APIs, data and the normal path",
+        "paragraphs": [
+          "Choose an established synchronization algorithm/library and define its document type before implementing networking. A CRDT can support mergeable concurrent updates; OT generally transforms operations against a coordinated history. Their storage and coordination trade-offs differ, so do not mix informal custom rules. On connect, authorize the user and exchange a snapshot plus missing updates or a state vector. Persist validated updates, then acknowledge durability and broadcast. Compact snapshots with a verified replay boundary while preserving any history needed for supported offline clients.",
+          "The contracts below are sketches for a whiteboard design. Add authentication, input bounds, error schemas and version rules before implementing a production API."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "4. Compare technology and infrastructure decisions",
+        "paragraphs": [
+          "Choose components by the invariant and the access pattern. Each option below changes an operational or correctness cost; none is a universal product recommendation."
+        ],
+        "bullets": []
+      },
+      {
+        "title": "5. Defend the final design and test failures",
+        "paragraphs": [
+          "Start with a proven text CRDT or OT implementation, per-document access control, durable updates/snapshots and a bounded sync gateway. Keep presence separate and allow it to expire. Track update acknowledgement latency, reconnect replay bytes, snapshot verification, document hot spots and unauthorized updates. Test convergence using multiple clients, duplicate/out-of-order delivery and offline edits; then test durability separately by restarting the server.",
+          "A server crash after broadcasting but before persistence can make clients believe changes survived when they did not. Define the meaning of acknowledgement and persist before promising durability. Compaction must not drop causal or replay information still needed under the supported offline window. Permission revocation should close or downgrade active sessions and reject stale writes; algorithmic mergeability does not grant authorization."
+        ],
+        "bullets": [
+          "Walk through a duplicate request, a lost reply, an unavailable dependency and a restart. Name the durable state and the user-visible result at each point.",
+          "Start with one deployment region unless the prompt needs more. Add regional recovery only with explicit ownership, RPO, RTO and failover tests."
+        ]
+      }
+    ],
+    "apis": [
+      {
+        "method": "GET",
+        "path": "/documents/{id}",
+        "contract": "Authorize and return a snapshot plus synchronization version/state vector."
+      },
+      {
+        "method": "WS",
+        "path": "/documents/{id}/sync",
+        "contract": "Authorized document subscription carrying bounded algorithm-specific updates and acknowledgements."
+      },
+      {
+        "method": "POST",
+        "path": "/documents/{id}/shares",
+        "contract": "Owner-authorized policy change with explicit effect on existing sessions and offline updates."
+      }
+    ],
+    "models": [
+      {
+        "entity": "Document",
+        "fields": "id PK, owner_id, policy_version, snapshot_ref, snapshot_version",
+        "rule": "Stable ownership and permission authority."
+      },
+      {
+        "entity": "UpdateLog",
+        "fields": "document_id + update_id UNIQUE, payload, committed_at, algorithm_version",
+        "rule": "Persist updates before durable acknowledgement under the chosen contract."
+      },
+      {
+        "entity": "Presence",
+        "fields": "document_id + session_id, cursor, expires_at",
+        "rule": "Ephemeral bounded data; not part of the permanent document content."
+      }
+    ],
+    "decisions": [
+      {
+        "question": "Concurrency",
+        "temptation": "Last-write-wins whole-document replacement preserves everyone’s typing.",
+        "choice": "Use a tested OT or CRDT model with explicit update identity, convergence tests and a defined content type."
+      },
+      {
+        "question": "Persistence",
+        "temptation": "A CRDT library automatically makes every update durably stored.",
+        "choice": "Separate merge semantics from server storage, acknowledgement, backup and replay contracts."
+      },
+      {
+        "question": "Access loss",
+        "temptation": "An offline editor may replay every old update after permission is revoked.",
+        "choice": "Re-check current edit permission and document policy on reconnect and receipt; define rejection or recovery for disallowed updates."
+      }
+    ],
+    "failureDrill": {
+      "prompt": "A user edits offline, loses access to the document, then reconnects. Should mergeable updates automatically be accepted?",
+      "solution": "No. Mergeability and permission are separate. Re-check current document policy before accepting updates or sending history. Reject disallowed writes and provide a product-defined local recovery/export path if appropriate. Test active sessions and offline replays after revocation, without revealing newly protected content."
+    },
+    "prerequisiteIds": [
+      "websockets-sse-and-polling",
+      "serialization",
+      "cap-and-consistency",
+      "backups-and-point-in-time-recovery"
+    ]
+  }
+}

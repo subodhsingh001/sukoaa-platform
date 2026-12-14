@@ -1,0 +1,1446 @@
+{
+  "system-design-start-here": {
+    "prerequisites": "No distributed-systems background is required; familiarity with a website and basic programming is enough",
+    "goals": [
+      "Name the user outcome: System design means deciding how software parts cooperate to meet a user need, including what happens when traffic grows or a part fails.",
+      "Return a truthful outcome: Keep the seat decision in a database transaction. Move receipt delivery to a worker only if it would otherwise delay the user or need independent retries.",
+      "Practise: The receipt provider is unavailable for ten minutes. Should customers lose their already confirmed seats?"
+    ],
+    "prediction": {
+      "question": "The receipt provider is unavailable for ten minutes. Should customers lose their already confirmed seats?",
+      "answer": "No. Persist the booking and a receipt event together, return confirmation after that transaction commits, and retry receipt delivery separately with duplicate protection. Show a delivery delay if needed. Test that stopping the worker does not change the seat invariant."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "The receipt provider is unavailable for ten minutes. Should customers lose their already confirmed seats?",
+        "Write the assumptions and work through this example: At 100 requests/second and 0.2 seconds average response time, roughly 20 requests are in flight on average in a stable system: concurrency ≈ arrival rate × time. This is not a server-size benchmark.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Persist the booking and a receipt event together, return confirmation after that transaction commits, and retry receipt delivery separately with duplicate protection. Show a delivery delay if needed. Test that stopping the worker does not change the seat invariant."
+    },
+    "misconception": {
+      "claim": "A professional design always starts with many microservices.",
+      "correction": "Choose the smallest design that meets stated needs, then justify each extra component with a requirement or evidence."
+    },
+    "interviewLevels": {
+      "foundation": "What makes a system-design answer convincing?",
+      "practical": "The receipt provider is unavailable for ten minutes. Should customers lose their already confirmed seats?",
+      "advanced": "If the database becomes the limit, which queries and waits would you inspect before splitting the application?"
+    },
+    "narration": [
+      "Think of a small restaurant. A waiter receives an order, a cook prepares it, and a notebook records the bill. A second waiter helps only if taking orders is the slow part. If there is one overloaded stove, more waiters just create a longer queue. Software has the same need to find the real constraint. A customer asks for a seat, not a microservice. Write the action and success condition before choosing infrastructure.",
+      "System design means deciding how software parts cooperate to meet a user need, including what happens when traffic grows or a part fails. The application asks the database to make an atomic seat decision. A cached picture is useful for browsing but cannot grant ownership.",
+      "A component is a part with a responsibility: a browser, application, database or worker. A request is a message asking for work. Follow one request before drawing ten services. Distinguish a synchronous reply, which the caller waits for, from work finished later. Only a committed result may be called confirmed. A timeout can mean unknown, so return a request identifier that can be checked.",
+      "At 100 requests/second and 0.2 seconds average response time, roughly 20 requests are in flight on average in a stable system: concurrency ≈ arrival rate × time. This is not a server-size benchmark. Keep the seat decision in a database transaction. Move receipt delivery to a worker only if it would otherwise delay the user or need independent retries.",
+      "Functional requirements describe actions such as reserve a seat. Quality requirements describe measurable behaviour such as search latency under a stated load. An invariant is a rule that must not break: at most one confirmed booking owns a seat for a show. Measure database wait, application CPU and external calls separately. Do not assume the busiest-looking box is the bottleneck.",
+      "The receipt provider is unavailable for ten minutes. Should customers lose their already confirmed seats? No. Persist the booking and a receipt event together, return confirmation after that transaction commits, and retry receipt delivery separately with duplicate protection. Show a delivery delay if needed. Test that stopping the worker does not change the seat invariant."
+    ]
+  },
+  "requirements-and-estimation": {
+    "prerequisites": "Start here: how to think about a system",
+    "goals": [
+      "Bound the question: Estimate enough to find the likely bottleneck. State your assumptions, keep units visible, and distinguish average traffic, peak traffic, storage and bandwidth.",
+      "Model the peak: Benchmark the read path near the chosen peak and define latency and error targets there. Do not buy 6 GB of disk and assume the rest of the design is solved.",
+      "Practise: If retention changes from 30 to 90 days, does required peak request capacity necessarily triple?"
+    ],
+    "prediction": {
+      "question": "If retention changes from 30 to 90 days, does required peak request capacity necessarily triple?",
+      "answer": "Raw retained payload rises from 6 GB to 18 GB under the same daily event count. Peak incoming requests stay the same unless usage changes. Query work may still increase if queries scan the larger history, so inspect indexes and plans rather than equating storage growth with request growth."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "If retention changes from 30 to 90 days, does required peak request capacity necessarily triple?",
+        "Write the assumptions and work through this example: 20,000,000 ÷ 86,400 ≈ 231 reads/second average. A chosen 10× burst is about 2,315 reads/second. Raw events: 100,000 × 2,000 × 30 = 6,000,000,000 bytes = 6 GB before indexes, copies and backups.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Raw retained payload rises from 6 GB to 18 GB under the same daily event count. Peak incoming requests stay the same unless usage changes. Query work may still increase if queries scan the larger history, so inspect indexes and plans rather than equating storage growth with request growth."
+    },
+    "misconception": {
+      "claim": "Average requests per second are enough to size every tier.",
+      "correction": "Estimate peak and resource cost by operation; an average hides bursts, slow dependencies and hot keys."
+    },
+    "interviewLevels": {
+      "foundation": "How do you estimate without accurate business numbers?",
+      "practical": "If retention changes from 30 to 90 days, does required peak request capacity necessarily triple?",
+      "advanced": "What happens to queue age if arrival rate stays above service rate for twenty minutes?"
+    },
+    "narration": [
+      "A water tank needs enough daily water, but its pipe must also handle the morning rush. Daily usage and peak flow answer different questions. Likewise, a large disk does not guarantee enough network bandwidth or enough requests per second. Choose one operation, one population and one day. Separate user reads from background jobs so unrelated workloads are not hidden.",
+      "Estimate enough to find the likely bottleneck. State your assumptions, keep units visible, and distinguish average traffic, peak traffic, storage and bandwidth. Divide daily requests by 86,400. Carry requests and seconds through the arithmetic before rounding.",
+      "Clarify users, important actions, geographic reach, data retention and acceptable delay. Ask what is out of scope. Set example targets as assumptions, not claims about a real company. A latency target needs a percentile, operation, load and measurement boundary. Apply an explicit peak assumption and check the hottest key or tenant, not just total traffic.",
+      "20,000,000 ÷ 86,400 ≈ 231 reads/second average. A chosen 10× burst is about 2,315 reads/second. Raw events: 100,000 × 2,000 × 30 = 6,000,000,000 bytes = 6 GB before indexes, copies and backups. Benchmark the read path near the chosen peak and define latency and error targets there. Do not buy 6 GB of disk and assume the rest of the design is solved.",
+      "Average requests/second = daily requests ÷ 86,400. Peak is a separate assumption. Storage = records × bytes per record × retention; then account separately for indexes, replication and backups. Use decimal MB/GB here unless explicitly marked MiB/GiB. Measure a realistic read/write mix and response percentiles. Simulate the loss of one instance while holding the target load.",
+      "If retention changes from 30 to 90 days, does required peak request capacity necessarily triple? Raw retained payload rises from 6 GB to 18 GB under the same daily event count. Peak incoming requests stay the same unless usage changes. Query work may still increase if queries scan the larger history, so inspect indexes and plans rather than equating storage growth with request growth."
+    ]
+  },
+  "client-server-and-ip": {
+    "prerequisites": "Requirements and estimation; basic use of a browser",
+    "goals": [
+      "Resolve the name: A client asks for work, a server answers, and IP addresses help route packets between hosts. Ports select a service; DNS gives people a usable name.",
+      "Forward the request: Record request IDs and timing boundaries at the edge and app. Trust forwarded client-address headers only from known proxies.",
+      "Practise: A hostname resolves, but connecting to port 443 fails. Should you debug the SQL query first?"
+    ],
+    "prediction": {
+      "question": "A hostname resolves, but connecting to port 443 fails. Should you debug the SQL query first?",
+      "answer": "No. Verify routing, the server listener, security rules and connection reachability first. The SQL query cannot run until the request reaches the application. Preserve the failure stage in logs so DNS, connect, TLS and HTTP errors do not collapse into one generic error."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A hostname resolves, but connecting to port 443 fails. Should you debug the SQL query first?",
+        "Write the assumptions and work through this example: If the outside request takes 240 ms and the app trace takes 80 ms, about 160 ms lies outside that app span. This subtraction suggests where to investigate; it does not identify DNS alone as the cause.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Verify routing, the server listener, security rules and connection reachability first. The SQL query cannot run until the request reaches the application. Preserve the failure stage in logs so DNS, connect, TLS and HTTP errors do not collapse into one generic error."
+    },
+    "misconception": {
+      "claim": "The client IP address proves which user is logged in.",
+      "correction": "Authenticate the user explicitly; IP addresses describe network endpoints and can be shared or changed."
+    },
+    "interviewLevels": {
+      "foundation": "How is a reverse proxy different from a forward proxy?",
+      "practical": "A hostname resolves, but connecting to port 443 fails. Should you debug the SQL query first?",
+      "advanced": "How would you validate forwarded headers when more than one proxy is present?"
+    },
+    "narration": [
+      "An office address gets a courier to the building, while a room number gets the parcel to the correct desk. An IP address is like the building and a port is like the room. A receptionist forwarding requests is like a reverse proxy; an employee’s outbound courier desk is closer to a forward proxy. The browser resolves a hostname to an address. A cached answer can outlive a deployment change until its cache policy permits refresh.",
+      "A client asks for work, a server answers, and IP addresses help route packets between hosts. Ports select a service; DNS gives people a usable name. Packets are routed to an address and port. A closed port or firewall rejection can stop the request before the app runs.",
+      "A host may have private addresses inside a network and public reachability through routing or NAT. A TCP connection is identified using source and destination addresses and ports. IPv4 and IPv6 are address families; neither identifies a logged-in user. A trusted reverse proxy forwards the HTTP request to an application instance. It should preserve a traceable request identifier.",
+      "If the outside request takes 240 ms and the app trace takes 80 ms, about 160 ms lies outside that app span. This subtraction suggests where to investigate; it does not identify DNS alone as the cause. Record request IDs and timing boundaries at the edge and app. Trust forwarded client-address headers only from known proxies.",
+      "A forward proxy acts on behalf of clients making outbound requests. A reverse proxy stands in front of servers and may route, terminate TLS or buffer requests. A load balancer distributes work, and an API gateway applies API policies; one product may combine these roles. Compare edge timing with application and database spans. Missing spans are also evidence that the request never reached that layer.",
+      "A hostname resolves, but connecting to port 443 fails. Should you debug the SQL query first? No. Verify routing, the server listener, security rules and connection reachability first. The SQL query cannot run until the request reaches the application. Preserve the failure stage in logs so DNS, connect, TLS and HTTP errors do not collapse into one generic error."
+    ]
+  },
+  "tcp-udp-and-quic": {
+    "prerequisites": "Client, server and IP addresses",
+    "goals": [
+      "Choose the message meaning: Transport protocols move bytes or datagrams. Choose them for the application’s delay and delivery needs; no transport proves that a business transaction committed.",
+      "Process at the receiver: Use ordinary HTTPS APIs as the first choice for business commands. For real-time media or telemetry, define freshness, ordering and loss tolerance before choosing a transport.",
+      "Practise: The checkout socket closes after the app sends a payment request. Can you conclude that the payment failed?"
+    ],
+    "prediction": {
+      "question": "The checkout socket closes after the app sends a payment request. Can you conclude that the payment failed?",
+      "answer": "No. The server may have committed before the reply was lost. Show pending, check the stored outcome by a stable request ID and reconcile with the provider. Repeating with a new identity can charge twice even if the transport was reliable."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "The checkout socket closes after the app sends a payment request. Can you conclude that the payment failed?",
+        "Write the assumptions and work through this example: A location that is 12 seconds old has missed six 2-second update intervals. Replaying all six stale positions may be less useful than obtaining the latest one. A lost payment reply must instead be reconciled by command ID.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. The server may have committed before the reply was lost. Show pending, check the stored outcome by a stable request ID and reconcile with the provider. Repeating with a new identity can charge twice even if the transport was reliable."
+    },
+    "misconception": {
+      "claim": "TCP guarantees exactly one business transaction.",
+      "correction": "Transport reliability does not replace application idempotency, durable state and outcome verification."
+    },
+    "interviewLevels": {
+      "foundation": "When would UDP be a reasonable choice?",
+      "practical": "The checkout socket closes after the app sends a payment request. Can you conclude that the payment failed?",
+      "advanced": "What can independent QUIC streams improve, and what bandwidth or server limits remain shared?"
+    },
+    "narration": [
+      "TCP resembles a numbered series of letters with missing pieces resent before the reader sees a complete stream. UDP resembles postcards that may arrive late, out of order or not at all. QUIC builds reliable streams and other features over UDP; using UDP does not automatically make an application unreliable. A position update says where a driver was at a particular time. A payment command requests a durable financial effect. Do not give them identical retry rules.",
+      "Transport protocols move bytes or datagrams. Choose them for the application’s delay and delivery needs; no transport proves that a business transaction committed. The network may delay or drop packets. TCP or QUIC can retransmit within their connection semantics; UDP alone does not promise that.",
+      "TCP provides an ordered byte stream to an application, with congestion control and retransmission. It has no built-in application message boundaries; a protocol must frame its messages. A timeout or reset still leaves uncertainty about what the remote application processed. The application validates the message and decides whether to commit data. Delivery to a socket is not a database commit.",
+      "A location that is 12 seconds old has missed six 2-second update intervals. Replaying all six stale positions may be less useful than obtaining the latest one. A lost payment reply must instead be reconciled by command ID. Use ordinary HTTPS APIs as the first choice for business commands. For real-time media or telemetry, define freshness, ordering and loss tolerance before choosing a transport.",
+      "UDP preserves datagram boundaries but does not itself guarantee delivery or ordering. Voice or game state may prefer fresh updates over delayed old data. Applications still need congestion-aware behaviour, size limits and protection against abuse. Query by the stable command ID. For telemetry, inspect timestamp and sequence and discard stale state according to policy.",
+      "The checkout socket closes after the app sends a payment request. Can you conclude that the payment failed? No. The server may have committed before the reply was lost. Show pending, check the stored outcome by a stable request ID and reconcile with the provider. Repeating with a new identity can charge twice even if the transport was reliable."
+    ]
+  },
+  "http-and-rest": {
+    "prerequisites": "Client-server requests and basic JSON",
+    "goals": [
+      "Describe the resource: HTTP defines request and response messages. REST is an architectural style often used to expose resources through a consistent API; using JSON alone does not make an API RESTful.",
+      "Commit or accept work: Offer a bounded page size, document the error schema, and return the existing booking outcome for a replayed command whose identity and payload match.",
+      "Practise: A server returns 202 Accepted for a video upload. Should the UI say the video is ready to watch?"
+    ],
+    "prediction": {
+      "question": "A server returns 202 Accepted for a video upload. Should the UI say the video is ready to watch?",
+      "answer": "No. Show processing and use the returned status resource until the server reports ready or failed. Accepted describes queued responsibility, not completed transcoding. A client refresh should check the same job rather than create another job."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A server returns 202 Accepted for a video upload. Should the UI say the video is ready to watch?",
+        "Write the assumptions and work through this example: A 100-item page at 1 kB per item is about 100 kB of payload before headers and compression. Fetching 50,000 items at once would be about 50 MB and increases memory and timeout risk.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Show processing and use the returned status resource until the server reports ready or failed. Accepted describes queued responsibility, not completed transcoding. A client refresh should check the same job rather than create another job."
+    },
+    "misconception": {
+      "claim": "Every successful HTTP status means the whole business process is complete.",
+      "correction": "Describe whether an operation is complete or merely accepted, and provide a way to check its durable status."
+    },
+    "interviewLevels": {
+      "foundation": "How do you make a POST safe to retry?",
+      "practical": "A server returns 202 Accepted for a video upload. Should the UI say the video is ready to watch?",
+      "advanced": "How would cursor pagination behave when records are inserted or removed between requests?"
+    },
+    "narration": [
+      "A library catalogue gives each book a stable identifier and defines allowed actions such as viewing or borrowing. An API also needs names, actions and clear outcomes. A successful-looking envelope is not enough if the action inside it failed. The client sends a seat and show identifier with a stable operation key. The server treats body fields as untrusted input.",
+      "HTTP defines request and response messages. REST is an architectural style often used to expose resources through a consistent API; using JSON alone does not make an API RESTful. Check the caller and requested resource, then validate business fields. A well-formed JSON body may still be unauthorized or invalid.",
+      "An HTTP request has a method, target, headers and sometimes a body. Responses have a status, headers and optional body. GET should be safe; PUT is defined as idempotent, while a POST command needs an explicit duplicate policy if clients may retry it. The service either commits a known result or records pending work. The status code and body must describe which happened.",
+      "A 100-item page at 1 kB per item is about 100 kB of payload before headers and compression. Fetching 50,000 items at once would be about 50 MB and increases memory and timeout risk. Offer a bounded page size, document the error schema, and return the existing booking outcome for a replayed command whose identity and payload match.",
+      "Represent resources with stable identifiers. Validate inputs on the server, return consistent errors, and authorize every resource access. A 202 response means accepted for processing, not completed. Include a status resource for asynchronous jobs. Look up the operation key and compare inputs. Return the existing result instead of starting the same booking twice.",
+      "A server returns 202 Accepted for a video upload. Should the UI say the video is ready to watch? No. Show processing and use the returned status resource until the server reports ready or failed. Accepted describes queued responsibility, not completed transcoding. A client refresh should check the same job rather than create another job."
+    ]
+  },
+  "websockets-sse-and-polling": {
+    "prerequisites": "HTTP requests and asynchronous work",
+    "goals": [
+      "Open an authorized stream: Real-time delivery means choosing how updates travel, how clients reconnect, and how missed messages are recovered. A permanently open connection is only one part of the design.",
+      "Deliver an event: Start with SSE for one-way progress if infrastructure supports it. Give events monotonic IDs per job and a snapshot fallback when a cursor is too old.",
+      "Practise: A client reconnects after an hour, but the server retains only ten minutes of events. What should happen?"
+    ],
+    "prediction": {
+      "question": "A client reconnects after an hour, but the server retains only ten minutes of events. What should happen?",
+      "answer": "Tell the client its cursor is outside the replay window and return or request a fresh authorized snapshot with a new cursor. Do not claim the stream replayed all missed events. If every event is legally or financially important, choose a retention and history API that meet that requirement."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A client reconnects after an hour, but the server retains only ten minutes of events. What should happen?",
+        "Write the assumptions and work through this example: Polling every 2 seconds makes about 10,000 ÷ 2 = 5,000 requests/second even if nothing changes. A push stream reduces empty polling but still holds 10,000 connections and needs capacity for reconnect bursts.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Tell the client its cursor is outside the replay window and return or request a fresh authorized snapshot with a new cursor. Do not claim the stream replayed all missed events. If every event is legally or financially important, choose a retention and history API that meet that requirement."
+    },
+    "misconception": {
+      "claim": "WebSockets automatically store and replay every missed message.",
+      "correction": "Use explicit message IDs, retained history and a resync contract; an open connection is not a durable message log."
+    },
+    "interviewLevels": {
+      "foundation": "When would you choose SSE instead of WebSockets?",
+      "practical": "A client reconnects after an hour, but the server retains only ten minutes of events. What should happen?",
+      "advanced": "How will you handle a deploy that causes 100,000 clients to reconnect together?"
+    },
+    "narration": [
+      "Polling is repeatedly asking a receptionist whether a parcel arrived. SSE is asking them to notify you when it arrives. A WebSocket is a two-way conversation kept open. In every case, if your phone disconnects, you still need a way to find messages you missed. The user subscribes to a specific job or conversation. Check access before sending any event, not after the first payload.",
+      "Real-time delivery means choosing how updates travel, how clients reconnect, and how missed messages are recovered. A permanently open connection is only one part of the design. Commit important state before announcing it. A connection server should not be the only place a job result exists.",
+      "Polling is easy to operate and works well for infrequent updates, but adds repeated requests and delay. Long polling waits for an event or timeout before asking again. Use backoff, jitter and bounded server waits. Send an event identifier with the payload. The client can remember its last applied event and ignore duplicate deliveries.",
+      "Polling every 2 seconds makes about 10,000 ÷ 2 = 5,000 requests/second even if nothing changes. A push stream reduces empty polling but still holds 10,000 connections and needs capacity for reconnect bursts. Start with SSE for one-way progress if infrastructure supports it. Give events monotonic IDs per job and a snapshot fallback when a cursor is too old.",
+      "Server-Sent Events deliver a server-to-browser event stream over HTTP. Event IDs can support resumption if the server keeps replayable history and implements the cursor contract. A connection reopening does not recreate deleted history. Ask for events after the last cursor. If history was pruned, fetch a snapshot and a new cursor instead of silently skipping data.",
+      "A client reconnects after an hour, but the server retains only ten minutes of events. What should happen? Tell the client its cursor is outside the replay window and return or request a fresh authorized snapshot with a new cursor. Do not claim the stream replayed all missed events. If every event is legally or financially important, choose a retention and history API that meet that requirement."
+    ]
+  },
+  "graphql-and-grpc": {
+    "prerequisites": "HTTP and REST; basic structured data",
+    "goals": [
+      "Choose the consumer: GraphQL lets clients request a shaped graph of fields. gRPC defines typed remote service methods, often using Protocol Buffers. Choose an API style for a concrete communication problem.",
+      "Resolve bounded work: Batch author reads, limit list size and measure backend calls per request. Use explicit deadlines for internal RPCs so an abandoned screen does not keep consuming work.",
+      "Practise: A GraphQL page is slow despite returning little JSON. What do you inspect first?"
+    ],
+    "prediction": {
+      "question": "A GraphQL page is slow despite returning little JSON. What do you inspect first?",
+      "answer": "Inspect resolver traces, database query counts and downstream latency. A small response may hide N+1 lookups or an expensive nested resolver. Batch related reads, cap complexity and verify authorization before adding cache layers."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A GraphQL page is slow despite returning little JSON. What do you inspect first?",
+        "Write the assumptions and work through this example: One post-list query plus 20 author lookups makes 21 backend calls. A batched author query can reduce that to two calls for this simple model, but does not eliminate the need for database indexes.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Inspect resolver traces, database query counts and downstream latency. A small response may hide N+1 lookups or an expensive nested resolver. Batch related reads, cap complexity and verify authorization before adding cache layers."
+    },
+    "misconception": {
+      "claim": "GraphQL makes every query efficient automatically.",
+      "correction": "API shape and backend cost are separate; bound work and measure resolver or RPC behaviour."
+    },
+    "interviewLevels": {
+      "foundation": "Why might you use gRPC internally but REST for a public API?",
+      "practical": "A GraphQL page is slow despite returning little JSON. What do you inspect first?",
+      "advanced": "How do you evolve a contract when an old mobile app cannot be upgraded immediately?"
+    },
+    "narration": [
+      "REST is like ordering from a menu of dishes. GraphQL is like selecting the ingredients for a particular plate. gRPC resembles a strongly specified conversation between two kitchen stations. Each still needs limits, permission checks and a policy for mistakes. Identify whether the caller is a browser screen, a mobile app or an internal service. That determines tooling and transport constraints.",
+      "GraphQL lets clients request a shaped graph of fields. gRPC defines typed remote service methods, often using Protocol Buffers. Choose an API style for a concrete communication problem. Specify resource representations, graph fields or service methods. Decide what old clients will see when the schema changes.",
+      "GraphQL uses a schema and resolvers. Nested fields can trigger many backend calls, so batch related lookups and constrain depth, complexity and page size. Authorization belongs at the underlying data boundary as well as the endpoint. Fetch related records in batches where appropriate. Count database operations and enforce limits on nested or repeated work.",
+      "One post-list query plus 20 author lookups makes 21 backend calls. A batched author query can reduce that to two calls for this simple model, but does not eliminate the need for database indexes. Batch author reads, limit list size and measure backend calls per request. Use explicit deadlines for internal RPCs so an abandoned screen does not keep consuming work.",
+      "gRPC uses service definitions and supports patterns including unary calls and streaming. Set deadlines and cancellation, distinguish retryable operations, and evolve schemas compatibly. Browser support often involves a gateway or gRPC-Web rather than an ordinary direct browser call. A valid token cannot authorize every graph field or RPC object. Check access to each protected resource before returning data.",
+      "A GraphQL page is slow despite returning little JSON. What do you inspect first? Inspect resolver traces, database query counts and downstream latency. A small response may hide N+1 lookups or an expensive nested resolver. Batch related reads, cap complexity and verify authorization before adding cache layers."
+    ]
+  },
+  "architecture-patterns": {
+    "prerequisites": "Start-here lesson; synchronous versus asynchronous requests",
+    "goals": [
+      "Name responsibilities: Architecture is how responsibilities and deployment boundaries are arranged. Begin with clear modules; split deployments when independent scaling, ownership or isolation justifies the added complexity.",
+      "Find an isolation need: Start with a modular monolith. Isolate receipt work if its provider failures and scaling differ; extract booking only when ownership and consistency requirements are understood.",
+      "Practise: A three-person team wants twelve microservices for its first release. What would you ask?"
+    ],
+    "prediction": {
+      "question": "A three-person team wants twelve microservices for its first release. What would you ask?",
+      "answer": "Ask which boundaries need independent scaling, release schedules or failure isolation, who will operate them, and how cross-service invariants will work. A modular monolith may satisfy the present requirements with fewer failure modes; split a demonstrated boundary later."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A three-person team wants twelve microservices for its first release. What would you ask?",
+        "Write the assumptions and work through this example: If a screen makes 5 sequential service calls at an illustrative 20 ms each, those hops alone add about 100 ms. Parallel work may overlap latency but still consumes downstream capacity.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Ask which boundaries need independent scaling, release schedules or failure isolation, who will operate them, and how cross-service invariants will work. A modular monolith may satisfy the present requirements with fewer failure modes; split a demonstrated boundary later."
+    },
+    "misconception": {
+      "claim": "Microservices are always more scalable and reliable than a monolith.",
+      "correction": "Architecture choices depend on workload, consistency, ownership and operating cost; more services add coordination work."
+    },
+    "interviewLevels": {
+      "foundation": "What is the difference between layers and deployment tiers?",
+      "practical": "A three-person team wants twelve microservices for its first release. What would you ask?",
+      "advanced": "How would you migrate a shared database into explicit domain ownership without stopping releases?"
+    },
+    "narration": [
+      "A small workshop can keep design, assembly and packing in one building with separate benches. Moving each bench into a different building creates delivery schedules, communication delays and coordination work. It helps only when those separations solve a real problem. Separate catalogue reads from booking invariants and receipt delivery. Assign one owner for each kind of state.",
+      "Architecture is how responsibilities and deployment boundaries are arranged. Begin with clear modules; split deployments when independent scaling, ownership or isolation justifies the added complexity. Keep modules together when one team changes them together. Deployment independence is useful only if the team can operate it.",
+      "A layered or multi-tier design separates interface, business logic and data access. Logical layers may share one process; physical tiers may run separately. A modular monolith deploys together while enforcing domain boundaries in code. Receipt-provider failures should not block seat decisions. A worker boundary can isolate this specific failure and retry policy.",
+      "If a screen makes 5 sequential service calls at an illustrative 20 ms each, those hops alone add about 100 ms. Parallel work may overlap latency but still consumes downstream capacity. Start with a modular monolith. Isolate receipt work if its provider failures and scaling differ; extract booking only when ownership and consistency requirements are understood.",
+      "Microservices introduce independent deployments and data ownership. Cross-service calls add partial failures and compatibility work. Sharing one mutable database across all services can undermine ownership even when processes are separate. Count deployments, dashboards, secrets and incidents the team must manage. Extra services are not free reliability.",
+      "A three-person team wants twelve microservices for its first release. What would you ask? Ask which boundaries need independent scaling, release schedules or failure isolation, who will operate them, and how cross-service invariants will work. A modular monolith may satisfy the present requirements with fewer failure modes; split a demonstrated boundary later."
+    ]
+  },
+  "sessions-and-stateless-services": {
+    "prerequisites": "HTTP, cookies and authentication at a basic level",
+    "goals": [
+      "Log in safely: A session connects requests to a signed-in user. Stateless application instances avoid keeping essential user state only in one instance’s memory; the system can still store state elsewhere.",
+      "Route to another replica: Use a secure opaque cookie with a shared session store for this first design. Fail closed for protected actions if identity cannot be verified; never silently grant access on store failure.",
+      "Practise: Users stay signed in on one replica but are logged out on another. What is the likely design problem?"
+    ],
+    "prediction": {
+      "question": "Users stay signed in on one replica but are logged out on another. What is the likely design problem?",
+      "answer": "Check whether sessions or signing keys are instance-local or inconsistent. Share required session state or verification keys according to policy, then test instance loss. Sticky routing may hide the problem during normal operation but fails when the sticky instance disappears."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Users stay signed in on one replica but are logged out on another. What is the likely design problem?",
+        "Write the assumptions and work through this example: If 100,000 sessions need an assumed 1 kB each, raw session data is about 100 MB before store overhead and replicas. Budget lookup latency and store availability as well as memory.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Check whether sessions or signing keys are instance-local or inconsistent. Share required session state or verification keys according to policy, then test instance loss. Sticky routing may hide the problem during normal operation but fails when the sticky instance disappears."
+    },
+    "misconception": {
+      "claim": "Stateless services mean the application stores no state anywhere.",
+      "correction": "Stateless instances move essential request state to explicit stores or verifiable credentials; the overall system still has state."
+    },
+    "interviewLevels": {
+      "foundation": "What are the trade-offs between opaque sessions and JWT-style tokens?",
+      "practical": "Users stay signed in on one replica but are logged out on another. What is the likely design problem?",
+      "advanced": "How fast must account suspension take effect across regions, and how will you prove it?"
+    },
+    "narration": [
+      "A cloakroom gives you a ticket, while the coat stays in a managed store. Any authorized attendant can use the ticket to find the coat. If the only attendant remembers everything in their head, changing attendants loses the customer’s state. Validate credentials through the identity system, then issue a new session identifier. Do not reuse an attacker-supplied pre-login ID.",
+      "A session connects requests to a signed-in user. Stateless application instances avoid keeping essential user state only in one instance’s memory; the system can still store state elsewhere. Persist the user/session mapping outside a single app process. Set expiry and record revocation information.",
+      "With an opaque session ID, the browser holds a random identifier and the server stores session state. Rotate it at login or privilege changes and define expiry, revocation and concurrent-session policy. The cookie is a bearer credential and must be protected. The next request can reach another app instance. It verifies the same credential using the shared identity contract.",
+      "If 100,000 sessions need an assumed 1 kB each, raw session data is about 100 MB before store overhead and replicas. Budget lookup latency and store availability as well as memory. Use a secure opaque cookie with a shared session store for this first design. Fail closed for protected actions if identity cannot be verified; never silently grant access on store failure.",
+      "A signed token can let servers verify claims without a session lookup, but revocation and stale privileges still need a strategy. A signature does not encrypt claims. Short lifetimes, audience checks, issuer checks and secure key management matter. Logout or an administrative action makes the credential unusable under the chosen revocation policy. Expiry alone may be too slow.",
+      "Users stay signed in on one replica but are logged out on another. What is the likely design problem? Check whether sessions or signing keys are instance-local or inconsistent. Share required session state or verification keys according to policy, then test instance loss. Sticky routing may hide the problem during normal operation but fails when the sticky instance disappears."
+    ]
+  },
+  "serialization": {
+    "prerequisites": "JSON objects and simple API messages",
+    "goals": [
+      "Define meaning: Serialization converts structured values into a format that can be transmitted or stored. A schema tells readers how to interpret those bytes, including when old and new versions coexist.",
+      "Store or transport: Keep amountMinor and currency explicit, version the event contract where needed, and run compatibility fixtures for both worker versions before deployment.",
+      "Practise: Can you rename a money field and change cents to decimals in one rolling release without coordination?"
+    ],
+    "prediction": {
+      "question": "Can you rename a money field and change cents to decimals in one rolling release without coordination?",
+      "answer": "Not safely. Old consumers may misread the new meaning or reject the field. Add an explicitly named field or version, deploy readers that understand both contracts, verify outputs with fixtures, and only then change producers and retire old support after the retention window."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Can you rename a money field and change cents to decimals in one rolling release without coordination?",
+        "Write the assumptions and work through this example: 1299 cents = 12.99 currency units. Misinterpreting 1299 as 1299.00 creates a 100× error. A valid JSON parser will not detect this business meaning mismatch.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Not safely. Old consumers may misread the new meaning or reject the field. Add an explicitly named field or version, deploy readers that understand both contracts, verify outputs with fixtures, and only then change producers and retire old support after the retention window."
+    },
+    "misconception": {
+      "claim": "If JSON parses successfully, the data contract is correct.",
+      "correction": "Validate both syntax and meaning, including units, versions, required fields and compatibility with existing readers."
+    },
+    "interviewLevels": {
+      "foundation": "When would you prefer a binary schema over JSON?",
+      "practical": "Can you rename a money field and change cents to decimals in one rolling release without coordination?",
+      "advanced": "How will consumers handle an event produced six months before the current schema?"
+    },
+    "narration": [
+      "Packing a moving box is not enough; the label must tell the receiver what is inside. If you rename “kitchen” to “room 7” without telling the mover, the box arrives but is interpreted incorrectly. Data contracts have the same distinction between transport and meaning. Name fields and units before choosing a wire format. Decide whether an identifier is arithmetic data or an opaque string.",
+      "Serialization converts structured values into a format that can be transmitted or stored. A schema tells readers how to interpret those bytes, including when old and new versions coexist. Serialize using the chosen schema. Validate required values, size and version before accepting untrusted input.",
+      "JSON is human-readable and widely supported but has limited built-in type information. Choose explicit formats for timestamps, money and identifiers. Large integer IDs may lose precision in some consumers, so a string representation can be safer. A queue or file may retain this message after the original producer is replaced. The bytes have a lifecycle independent of a process.",
+      "1299 cents = 12.99 currency units. Misinterpreting 1299 as 1299.00 creates a 100× error. A valid JSON parser will not detect this business meaning mismatch. Keep amountMinor and currency explicit, version the event contract where needed, and run compatibility fixtures for both worker versions before deployment.",
+      "Binary formats such as Protocol Buffers use explicit schemas and field identifiers. They can reduce size and support generated clients, but require schema discipline and tooling. Never assume a smaller payload alone fixes an expensive query. Check payload size, parse cost and downstream correctness. A parser success does not prove the amount or timestamp was interpreted correctly.",
+      "Can you rename a money field and change cents to decimals in one rolling release without coordination? Not safely. Old consumers may misread the new meaning or reject the field. Add an explicitly named field or version, deploy readers that understand both contracts, verify outputs with fixtures, and only then change producers and retire old support after the retention window."
+    ]
+  },
+  "cors-and-browser-security": {
+    "prerequisites": "HTTP headers, cookies and sessions",
+    "goals": [
+      "Identify the origin: CORS tells a browser when scripts from another origin may read a response. It is not login, object authorization or a firewall for non-browser clients.",
+      "Return a bounded policy: Maintain an explicit origin allowlist and test allowed, disallowed and credentialed cases. Return proper policy headers without using them as an access-control database.",
+      "Practise: An API blocks your browser with a CORS error. Does that mean an attacker cannot call it with curl?"
+    ],
+    "prediction": {
+      "question": "An API blocks your browser with a CORS error. Does that mean an attacker cannot call it with curl?",
+      "answer": "No. CORS is enforced by browsers for script access, not by every HTTP client. The API must authenticate and authorize the request itself. Fix the intended browser origin policy without weakening the resource permission checks."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "An API blocks your browser with a CORS error. Does that mean an attacker cannot call it with curl?",
+        "Write the assumptions and work through this example: A preflight adding an illustrative 80 ms before a 120 ms API call gives about 200 ms before other page work. A browser may cache eligible preflight results according to policy, but authentication must still run on the real request.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. CORS is enforced by browsers for script access, not by every HTTP client. The API must authenticate and authorize the request itself. Fix the intended browser origin policy without weakening the resource permission checks."
+    },
+    "misconception": {
+      "claim": "CORS prevents every unauthorized API call.",
+      "correction": "CORS controls browser cross-origin reading; server-side authentication and authorization protect the resource."
+    },
+    "interviewLevels": {
+      "foundation": "What is the difference between CORS and CSRF protection?",
+      "practical": "An API blocks your browser with a CORS error. Does that mean an attacker cannot call it with curl?",
+      "advanced": "How would a shared cache behave if access headers differ by Origin but Vary is missing?"
+    },
+    "narration": [
+      "A receptionist may be allowed to show a document only to visitors from a particular office. That rule is about who may view the copy at the desk; it does not prove the visitor owns the document. The server still needs to check identity and permission. Compare scheme, host and port for the frontend and API. A different subdomain is a different origin even if it belongs to the same company.",
+      "CORS tells a browser when scripts from another origin may read a response. It is not login, object authorization or a firewall for non-browser clients. For a request requiring preflight, the browser sends OPTIONS with the intended method and headers before the business request.",
+      "An origin includes scheme, hostname and port. Same-site and same-origin are different concepts. Browsers restrict script access across origins; a CORS preflight can ask permission for a method and headers before the actual request. The API allows only intended origins, methods and headers. Avoid reflecting arbitrary origins or mixing wildcard access with credentials.",
+      "A preflight adding an illustrative 80 ms before a 120 ms API call gives about 200 ms before other page work. A browser may cache eligible preflight results according to policy, but authentication must still run on the real request. Maintain an explicit origin allowlist and test allowed, disallowed and credentialed cases. Return proper policy headers without using them as an access-control database.",
+      "For credentialed requests, allow specific trusted origins and handle credentials deliberately. Do not reflect arbitrary Origin values. Cache behaviour may require Vary: Origin when response access policy differs by request origin. Inspect the preflight response and browser console separately from application logs. A CORS error may hide a server response from script.",
+      "An API blocks your browser with a CORS error. Does that mean an attacker cannot call it with curl? No. CORS is enforced by browsers for script access, not by every HTTP client. The API must authenticate and authorize the request itself. Fix the intended browser origin policy without weakening the resource permission checks."
+    ]
+  },
+  "scaling-strategies": {
+    "prerequisites": "Requirements and estimation; load balancing",
+    "goals": [
+      "Measure a baseline: Vertical scaling gives one machine more resources. Horizontal scaling adds machines. Diagonal scaling combines them. None of these choices removes a shared database limit automatically.",
+      "Choose a scaling axis: Budget per-instance pools against the database limit before raising the autoscaler ceiling. Choose targets from load tests at the required latency, not vendor core counts.",
+      "Practise: The app doubles from 5 to 10 replicas and the database becomes slower. Why can this happen?"
+    ],
+    "prediction": {
+      "question": "The app doubles from 5 to 10 replicas and the database becomes slower. Why can this happen?",
+      "answer": "Each new replica may add its own connection pool and parallel queries. Check total connections, lock contention and query cost; cap pools and concurrency, then optimize or scale the actual database workload. More app capacity can increase pressure on a shared dependency."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "The app doubles from 5 to 10 replicas and the database becomes slower. Why can this happen?",
+        "Write the assumptions and work through this example: ceil(1,800 ÷ 300) = 6 healthy instances at the tested ceiling; 7 gives N+1 capacity at that ceiling. More headroom may be needed for latency, uneven load and startup. Seven 40-connection pools can open 280 DB connections.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Each new replica may add its own connection pool and parallel queries. Check total connections, lock contention and query cost; cap pools and concurrency, then optimize or scale the actual database workload. More app capacity can increase pressure on a shared dependency."
+    },
+    "misconception": {
+      "claim": "Horizontal scaling always doubles throughput when you double instances.",
+      "correction": "Throughput improves only while the added instances can do independent useful work within shared resource limits."
+    },
+    "interviewLevels": {
+      "foundation": "How would you choose an autoscaling metric?",
+      "practical": "The app doubles from 5 to 10 replicas and the database becomes slower. Why can this happen?",
+      "advanced": "What happens when the maximum instance count is reached during a dependency slowdown?"
+    },
+    "narration": [
+      "A shop can buy a faster checkout counter, open more counters, or do both. If every cashier must ask one manager to approve each purchase, more counters do not remove the manager’s bottleneck. That manager is a shared dependency. Load-test one instance with realistic data and a defined response target. Separate CPU-bound work from downstream waiting.",
+      "Vertical scaling gives one machine more resources. Horizontal scaling adds machines. Diagonal scaling combines them. None of these choices removes a shared database limit automatically. Observe CPU, memory, connection pools and database waits. Scaling a non-limiting tier can increase cost without useful throughput.",
+      "Vertical scaling can simplify operations but has hardware limits, potential restart time and a larger failure unit. Horizontal scaling needs routing, suitable state placement and partitionable work. Diagonal is a descriptive combination, not a separate consistency guarantee. Use a larger instance, more instances or both based on workload and operational constraints. Make essential state accessible after instance replacement.",
+      "ceil(1,800 ÷ 300) = 6 healthy instances at the tested ceiling; 7 gives N+1 capacity at that ceiling. More headroom may be needed for latency, uneven load and startup. Seven 40-connection pools can open 280 DB connections. Budget per-instance pools against the database limit before raising the autoscaler ceiling. Choose targets from load tests at the required latency, not vendor core counts.",
+      "A load balancer may use round robin, least outstanding requests, weights or hashing. Layer-4 routing sees connection information; layer-7 routing can use HTTP details. Long-lived connections and uneven request costs can make request counts misleading. Adding app replicas must not create unlimited database connections or provider calls. Couple scaling limits with downstream admission control.",
+      "The app doubles from 5 to 10 replicas and the database becomes slower. Why can this happen? Each new replica may add its own connection pool and parallel queries. Check total connections, lock contention and query cost; cap pools and concurrency, then optimize or scale the actual database workload. More app capacity can increase pressure on a shared dependency."
+    ]
+  },
+  "cap-and-consistency": {
+    "prerequisites": "Replication, network failures and transaction basics",
+    "goals": [
+      "State the invariant: Consistency describes which results an operation may observe. During a network partition, a distributed service cannot promise both linearizable behaviour and a response from every non-failing node for every request.",
+      "Partition the network: Allow a stale public display name if the product accepts it. Route seat claims to an authoritative owner and reject or wait when ownership cannot be verified.",
+      "Practise: Can two isolated regions each confirm the same last seat and resolve the conflict later?"
+    ],
+    "prediction": {
+      "question": "Can two isolated regions each confirm the same last seat and resolve the conflict later?",
+      "answer": "Not if the promise is that every confirmed booking is valid. A later winner cannot undo the original double promise. Use one fenced authority or a coordination protocol that refuses progress when it cannot establish ownership; allow browsing to degrade separately."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Can two isolated regions each confirm the same last seat and resolve the conflict later?",
+        "Write the assumptions and work through this example: At 100 updates/second, five seconds of lag can represent roughly 500 unreplicated updates under a steady illustrative workload. It does not mean every read is exactly five seconds stale.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Not if the promise is that every confirmed booking is valid. A later winner cannot undo the original double promise. Use one fenced authority or a coordination protocol that refuses progress when it cannot establish ownership; allow browsing to degrade separately."
+    },
+    "misconception": {
+      "claim": "CAP means you can choose any two features forever.",
+      "correction": "CAP concerns conflicting consistency and availability promises during partitions; define the required contract for each operation."
+    },
+    "interviewLevels": {
+      "foundation": "How is eventual consistency different from read-your-writes?",
+      "practical": "Can two isolated regions each confirm the same last seat and resolve the conflict later?",
+      "advanced": "How would you check that a promoted writer cannot overlap with the old writer?"
+    },
+    "narration": [
+      "Imagine two ticket desks that cannot call each other. Both see one remaining seat. If each desk must sell immediately, they can promise the same seat twice. If one desk refuses until ownership is known, some customers must wait. The lost communication forces a decision about this operation. Write the exact rule: no two confirmed bookings own the same show seat. Do not begin by assigning a CAP label to every component.",
+      "Consistency describes which results an operation may observe. During a network partition, a distributed service cannot promise both linearizable behaviour and a response from every non-failing node for every request. A replica may return an older public profile. Decide whether that is allowed for this specific user action.",
+      "In the formal CAP setting, consistency means linearizability: operations appear to occur one at a time in an order compatible with real time. Availability means each request to a non-failing node eventually receives a response under the model. These are not the same as uptime dashboards or ACID consistency. The application cannot verify the authoritative seat state across the failed link. A local copy alone cannot prove the seat is free.",
+      "At 100 updates/second, five seconds of lag can represent roughly 500 unreplicated updates under a steady illustrative workload. It does not mean every read is exactly five seconds stale. Allow a stale public display name if the product accepts it. Route seat claims to an authoritative owner and reject or wait when ownership cannot be verified.",
+      "A partition is a communication failure between parts of the system. It is not a third feature that can simply be turned off. On a conflicting operation, decide whether to wait or reject, or return a result that may be stale. State the contract per operation. When communication returns, reconcile allowed concurrent data using documented rules. Conflicting seat ownership should have been prevented, not silently merged.",
+      "Can two isolated regions each confirm the same last seat and resolve the conflict later? Not if the promise is that every confirmed booking is valid. A later winner cannot undo the original double promise. Use one fenced authority or a coordination protocol that refuses progress when it cannot establish ownership; allow browsing to degrade separately."
+    ]
+  },
+  "sql-nosql-and-polyglot": {
+    "prerequisites": "Tables, keys and a basic SELECT query",
+    "goals": [
+      "List the queries: Choose storage around access patterns, correctness and operations. SQL databases, document stores, key-value stores and search engines solve overlapping but different problems.",
+      "Choose the first store: Commit business changes and an outbox record together. Replay into the search index, monitor lag and re-check live booking rules before confirming a purchase.",
+      "Practise: The database update succeeds but the search-index update fails. How do you avoid losing the change?"
+    ],
+    "prediction": {
+      "question": "The database update succeeds but the search-index update fails. How do you avoid losing the change?",
+      "answer": "Write the domain change and an outbox event in one database transaction. A retrying consumer applies versioned updates to the derived index and records progress. Duplicate events must be safe. Monitor lag and support rebuilding from authoritative data rather than relying on an unprotected dual write."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "The database update succeeds but the search-index update fails. How do you avoid losing the change?",
+        "Write the assumptions and work through this example: If the catalogue emits 50 changes/second and the consumer is down for 60 seconds, roughly 3,000 changes accumulate. The search copy must catch up or be rebuilt; searching faster does not make it authoritative.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Write the domain change and an outbox event in one database transaction. A retrying consumer applies versioned updates to the derived index and records progress. Duplicate events must be safe. Monitor lag and support rebuilding from authoritative data rather than relying on an unprotected dual write."
+    },
+    "misconception": {
+      "claim": "NoSQL automatically scales and SQL does not.",
+      "correction": "Evaluate the specific product and workload: transactions, query patterns, partitioning, indexing and operational limits determine fit."
+    },
+    "interviewLevels": {
+      "foundation": "When should a system use more than one database type?",
+      "practical": "The database update succeeds but the search-index update fails. How do you avoid losing the change?",
+      "advanced": "How would you propagate deletion requests into caches, indexes, analytics and backups under a defined retention policy?"
+    },
+    "narration": [
+      "A filing cabinet, a phone book and a library index all store information, but each helps answer a different kind of question. Buying every kind of cabinet creates more copies to keep synchronized. Data stores also need a clear original record and a purpose for each copy. Write exact queries such as find an event by ID, search by words, and atomically claim a seat. Different query shapes expose different needs.",
+      "Choose storage around access patterns, correctness and operations. SQL databases, document stores, key-value stores and search engines solve overlapping but different problems. The booking database owns seat state. A derived search document may help discovery but cannot override that state.",
+      "Relational databases support structured relations, joins, constraints and transactions. Start by modelling identities and invariants, then design indexes for the queries. SQL does not mean a system cannot scale horizontally; scale depends on architecture and workload. Use a store whose transactions, indexes and operating model fit the invariant. Check product-specific guarantees rather than category slogans.",
+      "If the catalogue emits 50 changes/second and the consumer is down for 60 seconds, roughly 3,000 changes accumulate. The search copy must catch up or be rebuilt; searching faster does not make it authoritative. Commit business changes and an outbox record together. Replay into the search index, monitor lag and re-check live booking rules before confirming a purchase.",
+      "NoSQL includes distinct models such as key-value, document, wide-column and graph. Products differ in transactions, indexing, consistency and query limits. Do not assume every NoSQL store is eventually consistent or every document store is schema-free in practice. Measure projection lag and compare samples against the authority. Build a replay or rebuild process before the first incident.",
+      "The database update succeeds but the search-index update fails. How do you avoid losing the change? Write the domain change and an outbox event in one database transaction. A retrying consumer applies versioned updates to the derived index and records progress. Duplicate events must be safe. Monitor lag and support rebuilding from authoritative data rather than relying on an unprotected dual write."
+    ]
+  },
+  "object-storage": {
+    "prerequisites": "HTTP, authorization and metadata records",
+    "goals": [
+      "Authorize an upload: Object storage holds bytes under keys, usually with metadata and version options. Keep large immutable files separate from the small transactional records that describe them.",
+      "Retry a failed part: Issue scoped upload permission, keep the metadata record pending, verify completion and validation, then atomically mark the version ready for readers.",
+      "Practise: The object upload finishes but the metadata update fails. Should it appear immediately in the user’s file list?"
+    ],
+    "prediction": {
+      "question": "The object upload finishes but the metadata update fails. Should it appear immediately in the user’s file list?",
+      "answer": "No. Keep the upload pending until completion is reconciled and a ready metadata record is committed. A background reconciler can verify the object and finish or clean it up. Publishing based solely on a client callback can expose unvalidated or unowned bytes."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "The object upload finishes but the metadata update fails. Should it appear immediately in the user’s file list?",
+        "Write the assumptions and work through this example: 500 MB ÷ 10 MB = 50 parts. Retrying one 10 MB part transfers much less than restarting 500 MB. Total throughput still depends on network, parallelism and provider limits.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Keep the upload pending until completion is reconciled and a ready metadata record is committed. A background reconciler can verify the object and finish or clean it up. Publishing based solely on a client callback can expose unvalidated or unowned bytes."
+    },
+    "misconception": {
+      "claim": "An object appearing in storage proves the complete user upload workflow succeeded.",
+      "correction": "Separate byte transfer, integrity validation, authorization and application publication into explicit states."
+    },
+    "interviewLevels": {
+      "foundation": "Why use signed URLs instead of proxying all bytes through the app?",
+      "practical": "The object upload finishes but the metadata update fails. Should it appear immediately in the user’s file list?",
+      "advanced": "What happens to a still-valid signed URL after a user loses file access?"
+    },
+    "narration": [
+      "A warehouse stores labelled boxes while an inventory database records owners and locations. A box being placed on a shelf does not mean it has been inspected or approved for sale. Likewise, an uploaded object may still need validation before the app calls it ready. Check the caller’s quota and destination ownership. Create an upload record before granting narrowly scoped write permission.",
+      "Object storage holds bytes under keys, usually with metadata and version options. Keep large immutable files separate from the small transactional records that describe them. The client sends bytes to object storage. Separate the large data path from the small application control path.",
+      "An object key identifies bytes in a bucket or namespace; it is not necessarily a filesystem path with rename or POSIX locking. Use immutable versioned keys for published assets. Check the selected provider’s consistency and overwrite semantics instead of assuming all object stores behave the same. Use the same upload identity and part contract. Verify checksums rather than treating a completed network call as proof of correct bytes.",
+      "500 MB ÷ 10 MB = 50 parts. Retrying one 10 MB part transfers much less than restarting 500 MB. Total throughput still depends on network, parallelism and provider limits. Issue scoped upload permission, keep the metadata record pending, verify completion and validation, then atomically mark the version ready for readers.",
+      "An authorized client can receive a short-lived, narrowly scoped signed upload URL. Validate owner, size, content and checksum before publication. Treat the signed URL as a temporary credential; avoid logging it or granting broad bucket access. Readers request an authorized immutable version through a signed read or controlled CDN policy. Private object keys are not authorization by themselves.",
+      "The object upload finishes but the metadata update fails. Should it appear immediately in the user’s file list? No. Keep the upload pending until completion is reconciled and a ready metadata record is committed. A background reconciler can verify the object and finish or clean it up. Publishing based solely on a client callback can expose unvalidated or unowned bytes."
+    ]
+  },
+  "distributed-file-systems": {
+    "prerequisites": "Object storage, replication and throughput estimates",
+    "goals": [
+      "Resolve a file name: A file system exposes operations on named files and directories. A distributed file system spreads metadata and data across machines, so failures and coordination become part of file behaviour.",
+      "Verify integrity: Budget repair bandwidth and metadata availability. During a failure, avoid letting rebuild traffic starve normal reads and writes.",
+      "Practise: Three copies of every block exist, but the metadata service has no recovery plan. Is the storage system highly available?"
+    ],
+    "prediction": {
+      "question": "Three copies of every block exist, but the metadata service has no recovery plan. Is the storage system highly available?",
+      "answer": "Not necessarily. Clients may be unable to locate files or verify ownership even when bytes survive. Design redundant and recoverable metadata, test its failover, and verify that recovered metadata points to valid data versions. Count the entire read path, not only block durability."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Three copies of every block exist, but the metadata service has no recovery plan. Is the storage system highly available?",
+        "Write the assumptions and work through this example: 10 TB × 3 = 30 TB raw replicated bytes before metadata, free space and repair headroom. Rebuilding a missing 1 TB at a sustained 100 MB/second takes about 10,000 seconds, or 2.8 hours, ignoring contention.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Not necessarily. Clients may be unable to locate files or verify ownership even when bytes survive. Design redundant and recoverable metadata, test its failover, and verify that recovered metadata points to valid data versions. Count the entire read path, not only block durability."
+    },
+    "misconception": {
+      "claim": "Replicating data blocks alone solves every storage failure.",
+      "correction": "Data, metadata, permissions and repair capacity all need explicit failure and recovery plans."
+    },
+    "interviewLevels": {
+      "foundation": "How is object storage different from a shared filesystem?",
+      "practical": "Three copies of every block exist, but the metadata service has no recovery plan. Is the storage system highly available?",
+      "advanced": "How do many tiny files stress a system differently from a few large sequential files?"
+    },
+    "narration": [
+      "A large library may keep its catalogue at a desk and actual books on several floors. Losing a shelf is different from losing the only catalogue. Copying books helps only when the catalogue can still find valid copies and permissions remain correct. The client asks for the file’s metadata and block map. Permissions are checked before returning usable locations.",
+      "A file system exposes operations on named files and directories. A distributed file system spreads metadata and data across machines, so failures and coordination become part of file behaviour. The client reads bytes from a selected healthy storage node. Block size and placement affect throughput and repair cost.",
+      "Separate metadata such as path, permissions and block locations from data blocks. A metadata service can become a bottleneck or availability dependency. Cache metadata carefully and define what happens when it is stale. Checksums detect corrupted data. A second valid copy can repair bytes only when the system can identify a good source.",
+      "10 TB × 3 = 30 TB raw replicated bytes before metadata, free space and repair headroom. Rebuilding a missing 1 TB at a sustained 100 MB/second takes about 10,000 seconds, or 2.8 hours, ignoring contention. Budget repair bandwidth and metadata availability. During a failure, avoid letting rebuild traffic starve normal reads and writes.",
+      "Replication adds copies; erasure coding encodes recoverable fragments with different storage, network and repair costs. Neither removes the need for integrity checks, failure-domain placement, backups or tested recovery. Rebuild missing copies while limiting network and disk load. Preserve enough headroom for user traffic and additional failures.",
+      "Three copies of every block exist, but the metadata service has no recovery plan. Is the storage system highly available? Not necessarily. Clients may be unable to locate files or verify ownership even when bytes survive. Design redundant and recoverable metadata, test its failover, and verify that recovered metadata points to valid data versions. Count the entire read path, not only block durability."
+    ]
+  },
+  "big-data-and-stream-processing": {
+    "prerequisites": "Queues, partitions and basic aggregation",
+    "goals": [
+      "Ingest an identified event: Large-scale data processing divides work across partitions. Batch processes bounded datasets; streaming processes ongoing events with explicit state, time and replay rules.",
+      "Update a time window: Keep a replayable log, partition by a suitable key and define late-event updates. Size both sustained ingest and state recovery, not only the final count table.",
+      "Practise: A worker restarts and replays 10,000 events. Must an external email be sent again for every event?"
+    ],
+    "prediction": {
+      "question": "A worker restarts and replays 10,000 events. Must an external email be sent again for every event?",
+      "answer": "No. Internal replay and external effects are different boundaries. Store a durable delivery identity or use a provider’s documented duplicate protection, then reconcile unknown outcomes. For analytics, use deterministic result keys or transactional sink behaviour so replay does not inflate counts."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A worker restarts and replays 10,000 events. Must an external email be sent again for every event?",
+        "Write the assumptions and work through this example: 10,000 × 500 = 5,000,000 bytes/second, about 5 MB/second raw. Five minutes contain 3 million events or 1.5 GB raw. State for aggregated counts can be smaller, but retention and replay logs add storage.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Internal replay and external effects are different boundaries. Store a durable delivery identity or use a provider’s documented duplicate protection, then reconcile unknown outcomes. For analytics, use deterministic result keys or transactional sink behaviour so replay does not inflate counts."
+    },
+    "misconception": {
+      "claim": "A streaming framework guarantees exactly once for every external effect automatically.",
+      "correction": "State the guarantee’s boundary and protect external effects with appropriate identities, transactions or reconciliation."
+    },
+    "interviewLevels": {
+      "foundation": "When should you choose batch instead of streaming?",
+      "practical": "A worker restarts and replays 10,000 events. Must an external email be sent again for every event?",
+      "advanced": "How will you correct yesterday’s aggregate after a late or amended event arrives?"
+    },
+    "narration": [
+      "Counting all ballots after a polling station closes is a batch task. Updating a live scoreboard as ballots arrive is streaming. Late ballots, corrected ballots and a counting machine restarting require rules in either case; distributing the counters does not decide those rules. Give each event an identity and event timestamp. Validate schema and size before the event enters the retained log.",
+      "Large-scale data processing divides work across partitions. Batch processes bounded datasets; streaming processes ongoing events with explicit state, time and replay rules. Route related state to a known owner. Monitor skew so one popular campaign does not silently determine whole-job latency.",
+      "Partition work by a key that balances load while keeping required state together. A hot key can overload one worker even when the total cluster is mostly idle. Repartitioning and aggregation have network and state costs. Aggregate by the chosen event-time rule. A late event can belong to an older window even if it was received now.",
+      "10,000 × 500 = 5,000,000 bytes/second, about 5 MB/second raw. Five minutes contain 3 million events or 1.5 GB raw. State for aggregated counts can be smaller, but retention and replay logs add storage. Keep a replayable log, partition by a suitable key and define late-event updates. Size both sustained ingest and state recovery, not only the final count table.",
+      "Event time is when something happened; processing time is when a worker observes it. Windows group data over time, and watermarks express a system’s progress assumption about late data. Decide whether late events update old results, are quarantined or are dropped under policy. Restart from the checkpoint and apply duplicate-safe sink updates. External side effects need their own idempotency or reconciliation.",
+      "A worker restarts and replays 10,000 events. Must an external email be sent again for every event? No. Internal replay and external effects are different boundaries. Store a durable delivery identity or use a provider’s documented duplicate protection, then reconcile unknown outcomes. For analytics, use deterministic result keys or transactional sink behaviour so replay does not inflate counts."
+    ]
+  },
+  "concurrency-and-parallelism": {
+    "prerequisites": "Transactions and basic asynchronous programming",
+    "goals": [
+      "Start two requests: Concurrency means multiple tasks can be in progress; parallelism means work executes at the same time. Correctness depends on coordinating shared state, not just running more tasks.",
+      "Make an atomic decision: Use a bounded worker pool and a database-enforced stock condition. Increasing concurrency is a tuning decision; it is not a correctness mechanism.",
+      "Practise: Does a JavaScript mutex in one application instance stop another instance from selling the same item?"
+    ],
+    "prediction": {
+      "question": "Does a JavaScript mutex in one application instance stop another instance from selling the same item?",
+      "answer": "No. It coordinates only that process. Enforce the stock condition at the shared authoritative database or through a correctly fenced ownership protocol. Test concurrent requests across replicas and verify one reservation wins while retries with the same command identity return its result."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Does a JavaScript mutex in one application instance stop another instance from selling the same item?",
+        "Write the assumptions and work through this example: An I/O operation averaging 0.1 seconds with concurrency 20 has an idealized upper rate around 200/second while continuously busy. Real throughput is lower when CPU, database or provider limits dominate.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. It coordinates only that process. Enforce the stock condition at the shared authoritative database or through a correctly fenced ownership protocol. Test concurrent requests across replicas and verify one reservation wins while retries with the same command identity return its result."
+    },
+    "misconception": {
+      "claim": "Async or parallel code automatically makes shared updates safe.",
+      "correction": "Bound concurrency for capacity and enforce shared invariants atomically at the authoritative state boundary."
+    },
+    "interviewLevels": {
+      "foundation": "How do concurrency and parallelism differ?",
+      "practical": "Does a JavaScript mutex in one application instance stop another instance from selling the same item?",
+      "advanced": "How will you detect and retry a deadlock without repeating an external side effect?"
+    },
+    "narration": [
+      "One cook can alternate between two simmering pots: concurrent progress. Two cooks can chop at the same time: parallel work. If both see the last egg and each promises an omelette, neither faster knives nor extra cooks prevent the double promise. Both buyers reach the application close together. Timing differences are expected and should not decide whether the invariant survives.",
+      "Concurrency means multiple tasks can be in progress; parallelism means work executes at the same time. Correctness depends on coordinating shared state, not just running more tasks. A plain read can show both callers stock=1. The value may change before either caller acts on it.",
+      "An asynchronous task can release an execution thread while waiting for I/O. CPU work still consumes CPU. Bounded concurrency, deadlines and cancellation prevent thousands of pending tasks from consuming memory and downstream capacity. A protected conditional update or constraint determines one winner. The business decision and state change share a transaction boundary.",
+      "An I/O operation averaging 0.1 seconds with concurrency 20 has an idealized upper rate around 200/second while continuously busy. Real throughput is lower when CPU, database or provider limits dominate. Use a bounded worker pool and a database-enforced stock condition. Increasing concurrency is a tuning decision; it is not a correctness mechanism.",
+      "A race occurs when an outcome depends on interleaving shared access. Reading stock and later decrementing it without a protected condition can oversell. Use database atomic updates, constraints or suitable transaction isolation; in-process locks do not coordinate independent replicas. Bound the number of active database operations. An unbounded async loop can exhaust connections even while CPU is idle.",
+      "Does a JavaScript mutex in one application instance stop another instance from selling the same item? No. It coordinates only that process. Enforce the stock condition at the shared authoritative database or through a correctly fenced ownership protocol. Test concurrent requests across replicas and verify one reservation wins while retries with the same command identity return its result."
+    ]
+  },
+  "database-performance": {
+    "prerequisites": "SELECT, WHERE, JOIN, ORDER BY and basic indexes",
+    "goals": [
+      "Capture a slow operation: Optimize the query and its workload before guessing at infrastructure. Inspect plans, row counts, indexes, lock waits and connection usage with representative data.",
+      "Change one cause: Test a matching index and stable cursor, compare rows scanned versus returned, and retain the change only if measured read gains justify write and storage cost.",
+      "Practise: A query is fast alone but slow during a sale. Does it definitely need another index?"
+    ],
+    "prediction": {
+      "question": "A query is fast alone but slow during a sale. Does it definitely need another index?",
+      "answer": "No. Check connection waits, lock waits, CPU, I/O and transaction duration. It may be queued behind other work. Compare actual plans and contention under a representative load, then choose a targeted fix such as shorter transactions, bounded concurrency or a relevant index."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A query is fast alone but slow during a sale. Does it definitely need another index?",
+        "Write the assumptions and work through this example: If 100 requests each issue 51 queries, that is 5,100 database queries for those requests. A list query plus a bounded joined or batched lookup may reduce calls, but actual speed still depends on plan and data.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Check connection waits, lock waits, CPU, I/O and transaction duration. It may be queued behind other work. Compare actual plans and contention under a representative load, then choose a targeted fix such as shorter transactions, bounded concurrency or a relevant index."
+    },
+    "misconception": {
+      "claim": "Every sequential scan is bad and every extra index improves the system.",
+      "correction": "Choose indexes and query changes using representative plans and measured workload costs, including write overhead."
+    },
+    "interviewLevels": {
+      "foundation": "What do you look for in EXPLAIN ANALYZE?",
+      "practical": "A query is fast alone but slow during a sale. Does it definitely need another index?",
+      "advanced": "How would you introduce an index on a large busy table without unacceptable blocking?"
+    },
+    "narration": [
+      "Finding one name in an alphabetized contact list is easier than reading every page. But if you need nearly every contact, walking the list can be sensible. An index is helpful when it matches the question; it is not a free speed switch. Record the query shape, parameters, frequency and user latency. Mask sensitive values before sharing traces.",
+      "Optimize the query and its workload before guessing at infrastructure. Inspect plans, row counts, indexes, lock waits and connection usage with representative data. Compare estimated and actual rows where safe. Identify the scan, join, sort or wait that consumes work.",
+      "Start with a slow query and a realistic data distribution. EXPLAIN shows the chosen plan; EXPLAIN ANALYZE executes it and reports observations. Use safe environments and explicit rollback for modifying statements when appropriate, because measurement can have real effects. Try a query rewrite, bounded page or relevant index. Keep business ordering and correctness unchanged.",
+      "If 100 requests each issue 51 queries, that is 5,100 database queries for those requests. A list query plus a bounded joined or batched lookup may reduce calls, but actual speed still depends on plan and data. Test a matching index and stable cursor, compare rows scanned versus returned, and retain the change only if measured read gains justify write and storage cost.",
+      "Index order should match filters, joins and ordering. A composite index on (tenant_id, created_at, id) can support a tenant’s ordered history. Extra indexes consume space and write work. Low selectivity or broad scans may make a sequential scan reasonable. A fast isolated query can still wait for locks or a connection under load. Inspect long transactions and pool saturation.",
+      "A query is fast alone but slow during a sale. Does it definitely need another index? No. Check connection waits, lock waits, CPU, I/O and transaction duration. It may be queued behind other work. Compare actual plans and contention under a representative load, then choose a targeted fix such as shorter transactions, bounded concurrency or a relevant index."
+    ]
+  },
+  "backups-and-point-in-time-recovery": {
+    "prerequisites": "Replication, transactions and disaster recovery objectives",
+    "goals": [
+      "Define recovery promises: A backup is useful only if it can be restored into a correct working system. Replication handles some failures but also copies accidental deletes and corrupted logical changes.",
+      "Detect the bad change: Restore into an isolated environment, replay to the chosen point, validate booking counts and constraints, and choose a safe reconciliation/cutover plan for later legitimate writes.",
+      "Practise: The backup job reports success every night. Is that enough to promise a 15-minute RPO and 30-minute RTO?"
+    ],
+    "prediction": {
+      "question": "The backup job reports success every night. Is that enough to promise a 15-minute RPO and 30-minute RTO?",
+      "answer": "No. A nightly backup alone can lose nearly a day of changes, and restore time is unknown without a drill. Continuous log protection or another strategy may meet the RPO, but the full provisioning, replay, validation and cutover must be timed to support the RTO."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "The backup job reports success every night. Is that enough to promise a 15-minute RPO and 30-minute RTO?",
+        "Write the assumptions and work through this example: Copying 600 GB at a sustained 100 MB/second takes about 6,000 seconds, or 100 minutes, before log replay and validation. A 30-minute RTO needs a different tested recovery plan.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. A nightly backup alone can lose nearly a day of changes, and restore time is unknown without a drill. Continuous log protection or another strategy may meet the RPO, but the full provisioning, replay, validation and cutover must be timed to support the RTO."
+    },
+    "misconception": {
+      "claim": "A successful backup job proves the service can recover within its target.",
+      "correction": "Verify the entire restore chain and user workflow in timed drills; backup creation and service recovery are different outcomes."
+    },
+    "interviewLevels": {
+      "foundation": "Why can replication fail to protect against accidental deletion?",
+      "practical": "The backup job reports success every night. Is that enough to promise a 15-minute RPO and 30-minute RTO?",
+      "advanced": "How would recovery work if the production identity or encryption key is compromised?"
+    },
+    "narration": [
+      "Photocopying today’s notebook onto a second desk helps if one desk burns. It does not help if both copies immediately receive the same wrong erasure. A dated archive helps, but you still need to find it, read it and rebuild the office before work resumes. Agree what data loss and service outage the business can tolerate. Name which workflows are included in the recovery clock.",
+      "A backup is useful only if it can be restored into a correct working system. Replication handles some failures but also copies accidental deletes and corrupted logical changes. Create a valid base backup and retain required logs in an isolated location. Replication is not a substitute for this history.",
+      "RPO is the maximum acceptable data loss expressed as a time objective; RTO is the restoration-time objective. Define the affected service and clock boundaries. A database restore duration alone excludes provisioning, validation, secrets and traffic cutover. Identify the destructive operation and desired recovery point. Stop unplanned writes that would complicate recovery decisions.",
+      "Copying 600 GB at a sustained 100 MB/second takes about 6,000 seconds, or 100 minutes, before log replay and validation. A 30-minute RTO needs a different tested recovery plan. Restore into an isolated environment, replay to the chosen point, validate booking counts and constraints, and choose a safe reconciliation/cutover plan for later legitimate writes.",
+      "PostgreSQL-style point-in-time recovery uses a suitable base backup plus a continuous WAL archive to replay to a target. Missing required log segments can prevent recovery to that target. Backup credentials and keys must remain available when primary systems fail. Check invariants, permissions, keys and sample user workflows. File presence alone does not establish a successful restore.",
+      "The backup job reports success every night. Is that enough to promise a 15-minute RPO and 30-minute RTO? No. A nightly backup alone can lose nearly a day of changes, and restore time is unknown without a drill. Continuous log protection or another strategy may meet the RPO, but the full provisioning, replay, validation and cutover must be timed to support the RTO."
+    ]
+  },
+  "authentication-and-authorization": {
+    "prerequisites": "HTTP, sessions and database predicates",
+    "goals": [
+      "Verify identity: Authentication establishes who is calling. Authorization decides what that caller may do to a particular resource. A valid login never means access to every record.",
+      "Authorize this object: Resolve trusted tenant membership from verified identity, then fetch the booking only within that scope. Test cross-tenant requests and permission changes explicitly.",
+      "Practise: A booking ID is a UUID. Can you skip the ownership check because guessing it is difficult?"
+    ],
+    "prediction": {
+      "question": "A booking ID is a UUID. Can you skip the ownership check because guessing it is difficult?",
+      "answer": "No. IDs can leak through logs, links or another endpoint. Authenticate the caller, resolve trusted tenant membership and authorize the requested action on that booking. Add negative tests where a valid user supplies another tenant’s valid UUID."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A booking ID is a UUID. Can you skip the ownership check because guessing it is difficult?",
+        "Write the assumptions and work through this example: One missing tenant predicate can expose many rows regardless of whether there are 10 users or 10 million. This is a correctness boundary, not a throughput problem solved by a larger cluster.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. IDs can leak through logs, links or another endpoint. Authenticate the caller, resolve trusted tenant membership and authorize the requested action on that booking. Add negative tests where a valid user supplies another tenant’s valid UUID."
+    },
+    "misconception": {
+      "claim": "A valid JWT or a hard-to-guess ID authorizes every requested record.",
+      "correction": "Verify identity and enforce object-, tenant- and action-specific permission on every protected access path."
+    },
+    "interviewLevels": {
+      "foundation": "How would you isolate tenants in a shared application?",
+      "practical": "A booking ID is a UUID. Can you skip the ownership check because guessing it is difficult?",
+      "advanced": "How quickly will role revocation affect cached data and an already-open WebSocket subscription?"
+    },
+    "narration": [
+      "An office badge identifies an employee, but it does not open every cupboard. A contractor may enter the building yet have no right to read payroll. Software must check both the badge and the requested room every time. The edge or app validates the credential using the correct issuer and audience. Unverified token contents are not trusted claims.",
+      "Authentication establishes who is calling. Authorization decides what that caller may do to a particular resource. A valid login never means access to every record. Determine tenant membership and role from trusted policy. A caller-supplied tenant ID is a request, not proof.",
+      "Validate credentials or tokens through the chosen identity system. For tokens, check issuer, audience, signature, expiry and accepted algorithms under the library’s documented contract. OAuth delegates access; OpenID Connect adds identity semantics for sign-in. Check the action against the actual resource. Reading, changing, sharing and deleting can have different permissions.",
+      "One missing tenant predicate can expose many rows regardless of whether there are 10 users or 10 million. This is a correctness boundary, not a throughput problem solved by a larger cluster. Resolve trusted tenant membership from verified identity, then fetch the booking only within that scope. Test cross-tenant requests and permission changes explicitly.",
+      "Use deny-by-default permissions. RBAC groups permissions by role; ABAC uses attributes; resource ownership adds object-specific rules. Scope database queries to the authorized tenant and action. An unguessable ID is not a permission check. Record who acted on what and the decision. Avoid raw tokens, passwords and sensitive payloads in telemetry.",
+      "A booking ID is a UUID. Can you skip the ownership check because guessing it is difficult? No. IDs can leak through logs, links or another endpoint. Authenticate the caller, resolve trusted tenant membership and authorize the requested action on that booking. Add negative tests where a valid user supplies another tenant’s valid UUID."
+    ]
+  },
+  "encryption-and-secrets": {
+    "prerequisites": "Authentication, trust boundaries and backup basics",
+    "goals": [
+      "Identify sensitive data: Encryption protects bytes under a key, while identity and authorization decide who may use them. Protect transport, stored data, passwords and operational secrets with the appropriate separate mechanisms.",
+      "Use scoped credentials: Use managed key storage and documented recovery access, test key availability in drills, and log access decisions rather than raw secret values.",
+      "Practise: A secret was placed in a frontend environment variable and bundled into JavaScript. Is it safe because the site uses HTTPS?"
+    ],
+    "prediction": {
+      "question": "A secret was placed in a frontend environment variable and bundled into JavaScript. Is it safe because the site uses HTTPS?",
+      "answer": "No. Anyone who receives the browser bundle may inspect its contents. Revoke the exposed secret, remove it from the bundle and move privileged calls behind a server-side authorization boundary. HTTPS protects transit, not secrets intentionally delivered to the browser."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A secret was placed in a frontend environment variable and bundled into JavaScript. Is it safe because the site uses HTTPS?",
+        "Write the assumptions and work through this example: A 10 TB encrypted backup with no recoverable decryption key can yield zero usable restored data. Backup size and successful byte transfer do not establish recoverability.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Anyone who receives the browser bundle may inspect its contents. Revoke the exposed secret, remove it from the bundle and move privileged calls behind a server-side authorization boundary. HTTPS protects transit, not secrets intentionally delivered to the browser."
+    },
+    "misconception": {
+      "claim": "HTTPS or encryption at rest removes the need for authorization and key management.",
+      "correction": "Protect the bytes and separately control identities, permissions, secrets, logging and key recovery."
+    },
+    "interviewLevels": {
+      "foundation": "Why should passwords be hashed with a dedicated password-hashing scheme?",
+      "practical": "A secret was placed in a frontend environment variable and bundled into JavaScript. Is it safe because the site uses HTTPS?",
+      "advanced": "How do you revoke an exposed signing key while keeping legitimate sessions and service traffic understandable?"
+    },
+    "narration": [
+      "A sealed delivery box protects contents on the road, but the warehouse still needs locks and a policy for who holds keys. Writing the key on the box defeats the seal. Encryption and secret management have the same dependence on handling and access policy. List credentials, personal fields and business secrets. Decide which paths and copies need protection, including exports and backups.",
+      "Encryption protects bytes under a key, while identity and authorization decide who may use them. Protect transport, stored data, passwords and operational secrets with the appropriate separate mechanisms. Verify the destination identity and use TLS on intended trust boundaries. Do not bypass certificate checks to silence an error.",
+      "TLS protects an authenticated transport connection when certificates and endpoints are verified correctly. It does not make the application’s input trustworthy, prevent SQL injection or protect plaintext after termination. Decide whether internal hops also need TLS and identity verification. Fetch secrets through a controlled identity and restrict their use. A public frontend bundle cannot keep a private API key secret.",
+      "A 10 TB encrypted backup with no recoverable decryption key can yield zero usable restored data. Backup size and successful byte transfer do not establish recoverability. Use managed key storage and documented recovery access, test key availability in drills, and log access decisions rather than raw secret values.",
+      "Use established password-hashing schemes with per-password salts and reviewed parameters; do not encrypt passwords for routine login or invent a custom hash. Use maintained libraries and an identity provider where appropriate. Rate limits and account recovery also affect credential security. Rotate credentials with a tested overlap period, revoke old ones and inspect authentication errors. Redact secrets in traces and debug snapshots.",
+      "A secret was placed in a frontend environment variable and bundled into JavaScript. Is it safe because the site uses HTTPS? No. Anyone who receives the browser bundle may inspect its contents. Revoke the exposed secret, remove it from the bundle and move privileged calls behind a server-side authorization boundary. HTTPS protects transit, not secrets intentionally delivered to the browser."
+    ]
+  },
+  "observability-and-slos": {
+    "prerequisites": "Latency, errors, basic metrics and request tracing",
+    "goals": [
+      "Define a good event: Measure whether users can complete important actions. An SLI is an indicator, an SLO is its target over a window, and an alert should help someone act on a meaningful failure.",
+      "Set the objective: Track user outcomes and dependency signals separately. Page on fast budget burn or severe correctness failure; use lower urgency for trends with time to act.",
+      "Practise: All app instances are healthy, but bookings time out. What should your service dashboard reveal?"
+    ],
+    "prediction": {
+      "question": "All app instances are healthy, but bookings time out. What should your service dashboard reveal?",
+      "answer": "It should show eligible booking outcomes, latency distribution, pending age and errors, then break down database waits, provider calls and queue lag. Infrastructure health alone misses a shared dependency failure. Use correlation IDs to follow one affected request without exposing credentials."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "All app instances are healthy, but bookings time out. What should your service dashboard reveal?",
+        "Write the assumptions and work through this example: 1,000,000 × (1 − 0.999) = 1,000 allowed bad requests in that request-based window. A time-based 30-day availability budget would be 43.2 minutes, which is a different denominator.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "It should show eligible booking outcomes, latency distribution, pending age and errors, then break down database waits, provider calls and queue lag. Infrastructure health alone misses a shared dependency failure. Use correlation IDs to follow one affected request without exposing credentials."
+    },
+    "misconception": {
+      "claim": "Healthy CPU and HTTP 200 rates prove users are succeeding.",
+      "correction": "Define and measure correct user outcomes over an explicit boundary, denominator and window."
+    },
+    "interviewLevels": {
+      "foundation": "How is an SLO different from an SLA?",
+      "practical": "All app instances are healthy, but bookings time out. What should your service dashboard reveal?",
+      "advanced": "Which release or traffic action should follow if the service burns most of its error budget in an hour?"
+    },
+    "narration": [
+      "A restaurant may have every stove switched on while customers wait an hour for food. Counting powered stoves measures equipment, not service. A useful measure follows the customer’s meal from order to delivery. Describe the actual user outcome and measurement boundary. A process being alive does not prove a booking is correct.",
+      "Measure whether users can complete important actions. An SLI is an indicator, an SLO is its target over a window, and an alert should help someone act on a meaningful failure. Count eligible attempts and good outcomes consistently. Separate invalid input from service failures using a published rule.",
+      "Define the service boundary and eligible events. A booking-success SLI might count valid attempts that reach a durable accepted outcome, excluding clearly invalid input under a documented policy. A latency SLI needs a named operation and percentile or threshold. Choose a target and window that reflect the user need and operating cost. Do not copy a number without understanding its budget.",
+      "1,000,000 × (1 − 0.999) = 1,000 allowed bad requests in that request-based window. A time-based 30-day availability budget would be 43.2 minutes, which is a different denominator. Track user outcomes and dependency signals separately. Page on fast budget burn or severe correctness failure; use lower urgency for trends with time to act.",
+      "An error budget expresses the allowed amount of failure for the chosen SLO window. Use it to reason about risk and release pace. A target such as 99.9% is incomplete without the denominator, window and meaning of success. Notify an owner when the user promise is threatened at a rate needing action. Include a runbook and a clear first investigation step.",
+      "All app instances are healthy, but bookings time out. What should your service dashboard reveal? It should show eligible booking outcomes, latency distribution, pending age and errors, then break down database waits, provider calls and queue lag. Infrastructure health alone misses a shared dependency failure. Use correlation IDs to follow one affected request without exposing credentials."
+    ]
+  },
+  "system-design-blueprint": {
+    "prerequisites": "Requirements and estimation; storage, queues and failure basics",
+    "goals": [
+      "Clarify the problem: Use a repeatable design process: clarify the problem, estimate the pressures, draw the smallest working data path, then test its decisions against failures and trade-offs.",
+      "Define APIs and data: Spend the deep dive on atomic holds, payment uncertainty and burst admission, rather than drawing a recommendation service outside the agreed scope.",
+      "Practise: You have five minutes left and have not discussed failures. Should you add more boxes to the diagram?"
+    ],
+    "prediction": {
+      "question": "You have five minutes left and have not discussed failures. Should you add more boxes to the diagram?",
+      "answer": "No. Trace the most important failure against the invariant, explain the user-visible outcome and recovery evidence, then summarize trade-offs and open risks. A small design with understood failure semantics is more defensible than a large unexplained diagram."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "You have five minutes left and have not discussed failures. Should you add more boxes to the diagram?",
+        "Write the assumptions and work through this example: An illustrative timebox is 5 minutes for scope, 5 for estimates, 12 for the initial model, 18 for deep dives and 5 for recap. Adapt to the interviewer rather than treating this as an exam rule.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Trace the most important failure against the invariant, explain the user-visible outcome and recovery evidence, then summarize trade-offs and open risks. A small design with understood failure semantics is more defensible than a large unexplained diagram."
+    },
+    "misconception": {
+      "claim": "A complete design interview answer is a diagram containing every popular component.",
+      "correction": "Tie every component and guarantee to a requirement, and defend one complete success and failure path."
+    },
+    "interviewLevels": {
+      "foundation": "How do you handle an ambiguous design prompt?",
+      "practical": "You have five minutes left and have not discussed failures. Should you add more boxes to the diagram?",
+      "advanced": "Which design decision would change first if the team, geography or traffic changed by an order of magnitude?"
+    },
+    "narration": [
+      "An architect first asks what a house must do, checks the site and loads, sketches the structure, and tests safety and cost. Drawing an impressive roof before checking the foundation is risky. A system diagram also needs requirements and calculations behind it. Ask whether seats are assigned, how holds expire and what confirmation means. Name features deliberately excluded from the first design.",
+      "Use a repeatable design process: clarify the problem, estimate the pressures, draw the smallest working data path, then test its decisions against failures and trade-offs. Calculate browsing and booking separately. Model the sale burst and the hottest show, not only daily totals.",
+      "Step 1: scope. Name users, top actions and non-goals. Separate functional requirements from latency, availability, durability, privacy and cost needs. Write invariants and ask which outcomes may be stale or pending. Sketch booking identity, seat ownership, hold expiry and operation status. Choose the transaction that protects the core invariant.",
+      "An illustrative timebox is 5 minutes for scope, 5 for estimates, 12 for the initial model, 18 for deep dives and 5 for recap. Adapt to the interviewer rather than treating this as an exam rule. Spend the deep dive on atomic holds, payment uncertainty and burst admission, rather than drawing a recommendation service outside the agreed scope.",
+      "Step 2: estimate. Calculate traffic, peaks, bytes, retention and hotspot distribution with units. Step 3: model. Define APIs, keys, state transitions and the authoritative path before adding a cache or queue. Trace one successful request completely. Lose the payment reply after success. Explain pending state, identity reuse, reconciliation and what the customer sees.",
+      "You have five minutes left and have not discussed failures. Should you add more boxes to the diagram? No. Trace the most important failure against the invariant, explain the user-visible outcome and recovery evidence, then summarize trade-offs and open risks. A small design with understood failure semantics is more defensible than a large unexplained diagram."
+    ]
+  },
+  "final-interview-preparation": {
+    "prerequisites": "Complete at least one case study independently before using the rubric",
+    "goals": [
+      "Choose a prompt: Interview readiness means explaining decisions under changing requirements, not memorizing a company diagram. Practise aloud, review with a rubric and repeat the parts where your reasoning is weak.",
+      "Accept a constraint change: Repeat the same case after fixing the weakest category, then attempt a different system to check whether the reasoning transfers.",
+      "Practise: You finish a mock with a polished diagram but cannot explain what happens after a payment timeout. Are you finished?"
+    ],
+    "prediction": {
+      "question": "You finish a mock with a polished diagram but cannot explain what happens after a payment timeout. Are you finished?",
+      "answer": "No. Revisit pending outcomes, durable command identity and reconciliation, then repeat that failure path aloud. Update the diagram only to make ownership and recovery explicit. Practise a second case with the same uncertain-outcome pattern to verify understanding transfers."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "You finish a mock with a polished diagram but cannot explain what happens after a payment timeout. Are you finished?",
+        "Write the assumptions and work through this example: Use six rubric categories scored 0, 1 or 2, for a maximum of 12 self-assessment points. The score guides revision only; it is not a hiring predictor or a pass certificate.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Revisit pending outcomes, durable command identity and reconciliation, then repeat that failure path aloud. Update the diagram only to make ownership and recovery explicit. Practise a second case with the same uncertain-outcome pattern to verify understanding transfers."
+    },
+    "misconception": {
+      "claim": "Memorizing a reference architecture makes someone interview-ready for every role.",
+      "correction": "Practise explaining and revising decisions with explicit assumptions, failure paths and evidence."
+    },
+    "interviewLevels": {
+      "foundation": "How should a senior answer differ from an early-career answer?",
+      "practical": "You finish a mock with a polished diagram but cannot explain what happens after a payment timeout. Are you finished?",
+      "advanced": "What evidence would make you reject your preferred design after a load test or recovery drill?"
+    },
+    "narration": [
+      "Knowing a recipe by heart is different from cooking when one ingredient is missing and six more guests arrive. Good practice changes the conditions so you learn why the recipe works. System design practice should change traffic, failure and correctness assumptions too. Select one case study and read only its scope first. Write your own assumptions before opening the worked design.",
+      "Interview readiness means explaining decisions under changing requirements, not memorizing a company diagram. Practise aloud, review with a rubric and repeat the parts where your reasoning is weak. State users, invariants, estimates and data ownership aloud. Make the request path understandable to a teammate unfamiliar with the drawing.",
+      "For foundation practice, trace requests and define terms without jargon. For practical depth, add data models, estimates, atomic updates, timeouts and operating signals. For advanced depth, defend migrations, ownership, correlated failures, cost, recovery and organizational constraints. Change traffic, consistency or geography. Identify which earlier assumption no longer holds and revise the affected part.",
+      "Use six rubric categories scored 0, 1 or 2, for a maximum of 12 self-assessment points. The score guides revision only; it is not a hiring predictor or a pass certificate. Repeat the same case after fixing the weakest category, then attempt a different system to check whether the reasoning transfers.",
+      "Run a mock with a clear scope and timebox. Record assumptions before drawing. When challenged, revise a decision using the new requirement instead of defending an obsolete assumption. Honest uncertainty plus a test plan is better than an invented guarantee. Use the six-category rubric and cite one concrete improvement for each weak category. A fluent answer can still miss the invariant.",
+      "You finish a mock with a polished diagram but cannot explain what happens after a payment timeout. Are you finished? No. Revisit pending outcomes, durable command identity and reconciliation, then repeat that failure path aloud. Update the diagram only to make ownership and recovery explicit. Practise a second case with the same uncertain-outcome pattern to verify understanding transfers."
+    ]
+  },
+  "design-url-shortener": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "An alias is blocked for abuse while it is cached for an hour. What can you honestly promise about blocking time?",
+      "answer": "You cannot promise immediate global blocking with an unrevocable one-hour cache. Shorten the cache window, implement and verify invalidation where available, or add a live block check for the required risk. Include browser caching in the contract. Test by warming a cache, blocking the alias and measuring when each path stops redirecting."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "An alias is blocked for abuse while it is cached for an hour. What can you honestly promise about blocking time?",
+        "Write the assumptions and work through this example: Assume 1 million new links/day, 100 million redirects/day, 500 bytes of raw metadata/link and 365-day retention. Creates average about 11.6/s; redirects about 1,157/s. At an assumed 10× read peak, plan about 11,574 redirects/s. Raw metadata is about 182.5 GB before indexes and copies. Seven base62 characters offer 62^7 ≈ 3.52 trillion strings, but random collisions still require handling.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "You cannot promise immediate global blocking with an unrevocable one-hour cache. Shorten the cache window, implement and verify invalidation where available, or add a live block check for the required risk. Include browser caching in the contract. Test by warming a cache, blocking the alias and measuring when each path stops redirecting."
+    },
+    "misconception": {
+      "claim": "Random aliases never collide, so a uniqueness check is unnecessary.",
+      "correction": "Enforce a unique key and retry bounded collisions; choose sequential/base62 IDs only after considering predictability and enumeration."
+    },
+    "interviewLevels": {
+      "foundation": "Why is a large alias namespace not enough to guarantee uniqueness?",
+      "practical": "An alias is blocked for abuse while it is cached for an hour. What can you honestly promise about blocking time?",
+      "advanced": "How would an emergency block propagate through CDN, application cache and browser caches?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Users create a short alias for an HTTP or HTTPS URL and later redirect through that alias. An active alias identifies one intended destination; it must not silently change because two creators collide. Include expiry, ownership and abuse reporting. Keep advertising, recommendation and global analytics outside the first release. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Validate the URL and caller. A unique insert chooses the alias owner; a collision cannot overwrite another destination.",
+      "Users create a short alias for an HTTP or HTTPS URL and later redirect through that alias. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. The browser requests one alias. A cache may answer only within the chosen expiry and revocation policy.",
+      "Users create a short alias for an HTTP or HTTPS URL and later redirect through that alias. An active alias identifies one intended destination; it must not silently change because two creators collide. Include expiry, ownership and abuse reporting. Keep advertising, recommendation and global analytics outside the first release. On a miss, read active status, expiry and destination, then populate a bounded cache if policy allows.",
+      "Assume 1 million new links/day, 100 million redirects/day, 500 bytes of raw metadata/link and 365-day retention. Creates average about 11.6/s; redirects about 1,157/s. At an assumed 10× read peak, plan about 11,574 redirects/s. Raw metadata is about 182.5 GB before indexes and copies. Seven base62 characters offer 62^7 ≈ 3.52 trillion strings, but random collisions still require handling. Begin with one application, a database with unique aliases and an optional cache once reads justify it. Use per-tenant creation quotas and destination policy to reduce abuse. Measure redirect success, p99, cache misses, collision retries and block-propagation delay. Expand reads separately from the alias authority; never let two writers overwrite the same key independently.",
+      "Creation validates the destination and atomically inserts a unique alias with the command identity. If a generated alias collides, retry a bounded number of new candidates rather than overwriting. Redirect first checks a bounded cache, then the authoritative store on a miss. Return an explicitly chosen redirect status: permanent caching can obstruct later edits or blocking, so mutable links often need a temporary or controlled-cache policy. Analytics must be asynchronous and must not block the redirect. Do not fetch arbitrary destination URLs on the server without a separate SSRF-safe design. Publish click information outside the critical redirect path. A failed analytics consumer must not make every redirect fail.",
+      "An alias is blocked for abuse while it is cached for an hour. What can you honestly promise about blocking time? You cannot promise immediate global blocking with an unrevocable one-hour cache. Shorten the cache window, implement and verify invalidation where available, or add a live block check for the required risk. Include browser caching in the contract. Test by warming a cache, blocking the alias and measuring when each path stops redirecting."
+    ]
+  },
+  "design-ticket-booking": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "A payment succeeds after the hold expires and another customer acquires the seat. What must the system do?",
+      "answer": "Keep the seat invariant. Do not confirm the late payment against a different owner. Record the provider result, transition the old booking to a visible reconciliation state and refund or apply the documented compensation policy idempotently. Test expiry, reassignment and the late callback in a deterministic interleaving."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A payment succeeds after the hold expires and another customer acquires the seat. What must the system do?",
+        "Write the assumptions and work through this example: Assume a launch burst of 20,000 browsers, each refreshing every 5 seconds: about 4,000 browse requests/s. Booking attempts peak at 100/s for ten minutes: 60,000 attempts. One hot show can receive most of them. A chosen hold duration of 5 minutes at 100 successful holds/s would reach 30,000 active holds if seats existed; actual seat capacity bounds success.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Keep the seat invariant. Do not confirm the late payment against a different owner. Record the provider result, transition the old booking to a visible reconciliation state and refund or apply the documented compensation policy idempotently. Test expiry, reassignment and the late callback in a deterministic interleaving."
+    },
+    "misconception": {
+      "claim": "A Redis expiry or browser countdown alone guarantees no double booking.",
+      "correction": "Enforce ownership in the authoritative transactional store; a cache or countdown is a view of the rule."
+    },
+    "interviewLevels": {
+      "foundation": "Why is a seat map not enough to decide a booking?",
+      "practical": "A payment succeeds after the hold expires and another customer acquires the seat. What must the system do?",
+      "advanced": "How will you fence the old region and reconcile payment outcomes during a regional failover?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Customers browse shows, hold assigned seats for a short period, pay and receive confirmation. At most one confirmed booking owns a given (show, seat). A hold is temporary and a payment timeout is not proof of failure. Exclude resale and seat recommendations from the first design. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Show descriptions and an availability view can be cached. Tell the learner that seeing green is not ownership of a seat.",
+      "Customers browse shows, hold assigned seats for a short period, pay and receive confirmation. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Validate the user and perform one conditional seat transition with an operation identity. Competing claims cannot both win.",
+      "Customers browse shows, hold assigned seats for a short period, pay and receive confirmation. At most one confirmed booking owns a given (show, seat). A hold is temporary and a payment timeout is not proof of failure. Exclude resale and seat recommendations from the first design. Store the booking and payment work before contacting the provider. Record server expiry and the intended next state.",
+      "Assume a launch burst of 20,000 browsers, each refreshing every 5 seconds: about 4,000 browse requests/s. Booking attempts peak at 100/s for ten minutes: 60,000 attempts. One hot show can receive most of them. A chosen hold duration of 5 minutes at 100 successful holds/s would reach 30,000 active holds if seats existed; actual seat capacity bounds success. A first version can use PostgreSQL transactions, bounded app replicas and an outbox worker. Add a cache for show descriptions and safe browse views. Separate browse SLOs from confirmation correctness. Track conflicting claims, active/expired holds, pending-payment age, provider reconciliation and overbooking invariant checks. A regional failover must fence the old seat writer before the new writer confirms seats.",
+      "A browse request may use cached availability, but a hold request uses the database’s clock and atomic seat transitions. For a group of seats, lock or update them in a consistent order within one transaction and roll back if the whole group cannot be obtained. Commit a pending booking before external payment work. Use one provider intent/command identity, then process signed provider results idempotently. Confirm only if the hold or its fenced checkout transition still owns the seats. Expiry and late payment need a written refund or reconciliation policy, not a silent second sale. A lost reply leaves payment pending. Query or reconcile the existing intent; do not assume failure and release promises blindly.",
+      "A payment succeeds after the hold expires and another customer acquires the seat. What must the system do? Keep the seat invariant. Do not confirm the late payment against a different owner. Record the provider result, transition the old booking to a visible reconciliation state and refund or apply the documented compensation policy idempotently. Test expiry, reassignment and the late callback in a deterministic interleaving."
+    ]
+  },
+  "design-news-feed": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "An author with 10 million followers posts during a queue backlog. How do you keep ordinary feeds usable?",
+      "answer": "Do not synchronously write ten million entries on the request path. Apply a measured celebrity/read-time merge policy, partition and rate-limit background fanout, and prioritize bounded freshness for ordinary work. Monitor queue age by class, not only total queue length. Verify visibility when merged candidates are read."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "An author with 10 million followers posts during a queue backlog. How do you keep ordinary feeds usable?",
+        "Write the assumptions and work through this example: Assume 1 million active users each read 20 feed pages/day and publish 2 posts/day. That is 20 million page reads/day, about 231/s average, and 2 million posts/day, about 23/s average. If each post fans out to 200 followers on average, write-time fanout creates about 400 million feed references/day. A single account with 10 million followers breaks the average.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Do not synchronously write ten million entries on the request path. Apply a measured celebrity/read-time merge policy, partition and rate-limit background fanout, and prioritize bounded freshness for ordinary work. Monitor queue age by class, not only total queue length. Verify visibility when merged candidates are read."
+    },
+    "misconception": {
+      "claim": "Copy every celebrity post to every follower synchronously.",
+      "correction": "Use a measured hybrid: write-time fanout for ordinary authors and read-time merge for very large fanout."
+    },
+    "interviewLevels": {
+      "foundation": "What is the trade-off between fanout on write and fanout on read?",
+      "practical": "An author with 10 million followers posts during a queue backlog. How do you keep ordinary feeds usable?",
+      "advanced": "How would a private-account change remove access from already-built feeds and cached media?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Users publish posts, follow accounts and read a personalized chronological feed in the first release. Users must not see posts they are forbidden to read. A short freshness delay is acceptable by assumption; removing access must follow an explicit propagation policy. Exclude machine-learned ranking initially. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Store content, visibility and an event together. Do not build a feed from an uncommitted post.",
+      "Users publish posts, follow accounts and read a personalized chronological feed in the first release. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Estimate follower count and backlog. Large-author posts can take a read-time path rather than flooding every inbox immediately.",
+      "Users publish posts, follow accounts and read a personalized chronological feed in the first release. Users must not see posts they are forbidden to read. A short freshness delay is acceptable by assumption; removing access must follow an explicit propagation policy. Exclude machine-learned ranking initially. Workers add references with a unique reader/post key. Replaying the event cannot create repeated copies in one inbox.",
+      "Assume 1 million active users each read 20 feed pages/day and publish 2 posts/day. That is 20 million page reads/day, about 231/s average, and 2 million posts/day, about 23/s average. If each post fans out to 200 followers on average, write-time fanout creates about 400 million feed references/day. A single account with 10 million followers breaks the average. Begin with a relational follow graph and post store plus a derived feed table if measured needs justify it. Add queue partitioning by reader or author under a clear ordering contract. Track feed freshness, queue age, fanout size, dropped jobs and forbidden-content tests. If ranking is added later, define candidate retrieval and a separate ranking budget rather than rewriting the ownership model.",
+      "Commit a post and an outbox event. For ordinary authors, workers insert deduplicated post references into follower inboxes. For very large authors, read recent posts at feed time and merge them with the inbox. Fetch a bounded set of candidates, check visibility and hydration, then return a cursor. Unfollow and deletion events invalidate or remove derived references, but reads still enforce current permissions where required. Keep feed IDs separate from large media bytes so delivery storage is not copied for every follower. Hydrate candidates from allowed, current content. A cached feed ID is not an authorization token.",
+      "An author with 10 million followers posts during a queue backlog. How do you keep ordinary feeds usable? Do not synchronously write ten million entries on the request path. Apply a measured celebrity/read-time merge policy, partition and rate-limit background fanout, and prioritize bounded freshness for ordinary work. Monitor queue age by class, not only total queue length. Verify visibility when merged candidates are read."
+    ]
+  },
+  "design-notifications": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "The provider accepted an SMS, but the reply was lost and the worker crashed. Can a second provider be used immediately without duplication risk?",
+      "answer": "No. The first provider may already have sent it. Persist unknown state, query or reconcile using the original identity where supported, and follow the documented urgency/duplicate policy. A second provider is a new side-effect boundary and cannot magically deduplicate the first provider’s send."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "The provider accepted an SMS, but the reply was lost and the worker crashed. Can a second provider be used immediately without duplication risk?",
+        "Write the assumptions and work through this example: Assume 5 million notification requests/day: about 58/s average. A launch generates 100,000 requests in 60 seconds, about 1,667/s. If a provider quota is 200 sends/s, that burst cannot drain in one minute through that provider. A 30-second provider timeout and 1,000 concurrent attempts could also tie up the whole worker pool.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. The first provider may already have sent it. Persist unknown state, query or reconcile using the original identity where supported, and follow the documented urgency/duplicate policy. A second provider is a new side-effect boundary and cannot magically deduplicate the first provider’s send."
+    },
+    "misconception": {
+      "claim": "Every provider timeout means the message was not sent.",
+      "correction": "Preserve unknown outcomes, query or reconcile when supported, and define duplicate-tolerant fallback where exact deduplication is unavailable."
+    },
+    "interviewLevels": {
+      "foundation": "What does at-least-once queue delivery mean for notifications?",
+      "practical": "The provider accepted an SMS, but the reply was lost and the worker crashed. Can a second provider be used immediately without duplication risk?",
+      "advanced": "How do you prevent a marketing backlog or compromised tenant from starving password-reset traffic?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Deliver transactional and optional notifications through email, SMS and push. Respect current user preferences and tenant boundaries. A request being accepted is not the same as a provider accepting it or a person reading it. Exclude campaign optimization from the first release. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Validate tenant, recipient reference and request identity. Persist a notification rather than relying on a transient worker call.",
+      "Deliver transactional and optional notifications through email, SMS and push. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Choose an appropriate bounded queue and provider quota. Urgent service messages need a policy separate from bulk traffic.",
+      "Deliver transactional and optional notifications through email, SMS and push. Respect current user preferences and tenant boundaries. A request being accepted is not the same as a provider accepting it or a person reading it. Exclude campaign optimization from the first release. Before delayed optional sends, check current consent and suppression rules. Keep the policy decision auditable without leaking recipient data.",
+      "Assume 5 million notification requests/day: about 58/s average. A launch generates 100,000 requests in 60 seconds, about 1,667/s. If a provider quota is 200 sends/s, that burst cannot drain in one minute through that provider. A 30-second provider timeout and 1,000 concurrent attempts could also tie up the whole worker pool. Use a durable queue, logical message store, versioned templates and channel-specific adapters. Enforce tenant budgets and recipient abuse limits. Track queue age by priority, delivery outcome by channel, unknown attempts, retry volume and dead letters. Protect phone numbers, addresses and rendered content in logs. Choose retention deliberately because delivery data can be personal.",
+      "A business transaction writes a notification event to its outbox. A dispatcher validates the schema, resolves the template version and routes by channel and priority. Workers check current applicable preferences, apply per-provider quotas and send with stable provider identities where supported. Delivery callbacks are authenticated and deduplicated. Status records distinguish the logical notification from each physical attempt. A dead-letter path needs an owner and replay procedure, not an unmonitored graveyard. A timeout leaves an unknown attempt until a lookup, callback or policy resolves it. Do not label it unsent merely to make metrics neat.",
+      "The provider accepted an SMS, but the reply was lost and the worker crashed. Can a second provider be used immediately without duplication risk? No. The first provider may already have sent it. Persist unknown state, query or reconcile using the original identity where supported, and follow the documented urgency/duplicate policy. A second provider is a new side-effect boundary and cannot magically deduplicate the first provider’s send."
+    ]
+  },
+  "design-chat": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "A phone sends a message, loses the acknowledgement and reconnects. How do you avoid duplicate messages?",
+      "answer": "Persist and reuse the client message ID. The server atomically deduplicates that identity within the conversation and sender scope, checks that the payload matches, and returns the original durable message and sequence. The client applies received messages by identity and resumes history from its cursor."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A phone sends a message, loses the acknowledgement and reconnects. How do you avoid duplicate messages?",
+        "Write the assumptions and work through this example: Assume 100,000 concurrent connections, 10 million messages/day and 1 kB stored per message before attachments and indexes. That is about 116 messages/s average and 10 GB/day raw history. At a chosen 10× peak, plan about 1,160 messages/s. Connection count, recipient fanout and payload bandwidth are separate capacity dimensions.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Persist and reuse the client message ID. The server atomically deduplicates that identity within the conversation and sender scope, checks that the payload matches, and returns the original durable message and sequence. The client applies received messages by identity and resumes history from its cursor."
+    },
+    "misconception": {
+      "claim": "A WebSocket write proves the receiver read the message.",
+      "correction": "Distinguish durable server acceptance, device delivery and user read; model separate acknowledgements."
+    },
+    "interviewLevels": {
+      "foundation": "Why is presence easier than message durability?",
+      "practical": "A phone sends a message, loses the acknowledgement and reconnects. How do you avoid duplicate messages?",
+      "advanced": "How does membership revocation affect buffered events, cached attachments and replay history?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Users send one-to-one and small-group messages, receive new-message updates and catch up after reconnecting. A server-acknowledged message must have durable history under the stated durability policy. Presence and typing may be approximate. End-to-end encrypted content is an optional separate scope requiring explicit key management. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. The sender includes a stable client message ID. Retries reuse it, and the server checks current conversation membership.",
+      "Users send one-to-one and small-group messages, receive new-message updates and catch up after reconnecting. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Commit the message under the stated durability policy and assign a per-conversation order. Only then send the server acknowledgement.",
+      "Users send one-to-one and small-group messages, receive new-message updates and catch up after reconnecting. A server-acknowledged message must have durable history under the stated durability policy. Presence and typing may be approximate. End-to-end encrypted content is an optional separate scope requiring explicit key management. A worker or stream delivers the new message to authorized connections. Device delivery remains distinct from a user reading it.",
+      "Assume 100,000 concurrent connections, 10 million messages/day and 1 kB stored per message before attachments and indexes. That is about 116 messages/s average and 10 GB/day raw history. At a chosen 10× peak, plan about 1,160 messages/s. Connection count, recipient fanout and payload bandwidth are separate capacity dimensions. Start with a message store partitioned around conversations, a connection gateway and async fanout. Keep replayable history independent of active sockets. Monitor append latency, history durability, fanout lag, reconnect rate and slow consumers. Rate-limit sends and new group membership. If true end-to-end encryption is required, teach key distribution, multi-device recovery and its impact on search/moderation separately rather than calling TLS end-to-end encryption.",
+      "The sender assigns a client message ID and sends it to a conversation owner. The server checks membership, appends a durable record and only then acknowledges under the selected durability contract. A fanout path notifies connected recipients; disconnected recipients fetch after their last cursor. Repeated sends with the same identity return the existing message. Assign ordering per conversation through a suitable store or owner; do not use unrelated client clocks as a total order. Attachments use separately authorized storage and scanning. Fetch messages after the last applied sequence and deduplicate IDs. If history retention has expired, return a documented resync outcome.",
+      "A phone sends a message, loses the acknowledgement and reconnects. How do you avoid duplicate messages? Persist and reuse the client message ID. The server atomically deduplicates that identity within the conversation and sender scope, checks that the payload matches, and returns the original durable message and sequence. The client applies received messages by identity and resumes history from its cursor."
+    ]
+  },
+  "design-auctions": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "A bid waits for a lock until after the closing time. Can it win simply because the browser sent it before the deadline?",
+      "answer": "Only if the published protocol explicitly grants acceptance based on a trusted earlier receipt ordering and can enforce that ordering. Under this case’s decision-time policy, the authority checks time after ownership is acquired and rejects a late decision. The important requirement is one enforced, auditable rule for bids and closing, not each server’s guess."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A bid waits for a lock until after the closing time. Can it win simply because the browser sent it before the deadline?",
+        "Write the assumptions and work through this example: Assume 100,000 live auctions and 2 million bids/day: about 23 bids/s average across the platform. One popular auction may see 1,000 bids/s near close. A 300-byte bid record gives about 600 MB/day raw bid data. The global average does not describe the hot auction’s serialized decision load.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Only if the published protocol explicitly grants acceptance based on a trusted earlier receipt ordering and can enforce that ordering. Under this case’s decision-time policy, the authority checks time after ownership is acquired and rejects a late decision. The important requirement is one enforced, auditable rule for bids and closing, not each server’s guess."
+    },
+    "misconception": {
+      "claim": "A queue timestamp or the client clock alone decides every close race.",
+      "correction": "Define one authoritative bid/close order and enforce it at the state owner; document receipt versus acceptance semantics."
+    },
+    "interviewLevels": {
+      "foundation": "How do you keep bidding and closing consistent?",
+      "practical": "A bid waits for a lock until after the closing time. Can it win simply because the browser sent it before the deadline?",
+      "advanced": "How would you change the design for proxy bidding, tie rules and anti-sniping deadline extensions?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Sellers publish timed auctions and buyers submit bids. For this first design, bids are explicit amounts rather than proxy bidding. A bid is accepted only under one authoritative ordering and closing rule. The winning accepted bid and final outcome must agree. Exclude live video and recommendation ranking. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Validate identity, currency, amount bounds and stable command identity. Client time is metadata, not the final acceptance authority.",
+      "Sellers publish timed auctions and buyers submit bids. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Serialize this bid with other bids and closing. Independent writers must not each choose a winner from stale state.",
+      "Sellers publish timed auctions and buyers submit bids. For this first design, bids are explicit amounts rather than proxy bidding. A bid is accepted only under one authoritative ordering and closing rule. The winning accepted bid and final outcome must agree. Exclude live video and recommendation ranking. After acquiring ownership, check the open state, published deadline rule and minimum increment. Record accepted or rejected outcome.",
+      "Assume 100,000 live auctions and 2 million bids/day: about 23 bids/s average across the platform. One popular auction may see 1,000 bids/s near close. A 300-byte bid record gives about 600 MB/day raw bid data. The global average does not describe the hot auction’s serialized decision load. Start with a transactional auction row and append-only accepted bids. Push display updates through SSE or WebSockets, but keep the UI’s highest bid explicitly non-authoritative until acknowledged. Monitor per-auction contention, rejected bids, close latency, duplicate keys and settlement age. Fenced failover and an audit trail matter more than a globally distributed animation.",
+      "Route a bid to the auction authority, verify bidder eligibility and amount, and serialize its decision with closing using a row lock or an equivalent per-auction ownership protocol. Under the lock, use the authoritative decision time to check whether the auction is still open; do not rely on an earlier browser or transaction-start clock. Validate the increment and record the accepted sequence and top bid atomically. The close operation uses the same authority. A separate payment settlement workflow handles the winner’s payment and uncertainty without changing who won. The close transition chooses the winner from accepted history. A late background timer does not silently redefine the deadline.",
+      "A bid waits for a lock until after the closing time. Can it win simply because the browser sent it before the deadline? Only if the published protocol explicitly grants acceptance based on a trusted earlier receipt ordering and can enforce that ordering. Under this case’s decision-time policy, the authority checks time after ownership is acquired and rejects a late decision. The important requirement is one enforced, auditable rule for bids and closing, not each server’s guess."
+    ]
+  },
+  "design-rentals": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "Two guests request overlapping stays but different check-in dates. Is a unique key on (listing_id, start_date) sufficient?",
+      "answer": "No. [June 1, June 5) and [June 3, June 7) have different starts but overlap. Use a supported range-exclusion rule or atomic per-night claims, and test adjacent, nested and identical ranges. Handle expiring holds explicitly so they cannot remain permanent blockers or be ignored before ownership actually changes."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Two guests request overlapping stays but different check-in dates. Is a unique key on (listing_id, start_date) sufficient?",
+        "Write the assumptions and work through this example: Assume 1 million listings, 10 million searches/day and 100,000 reservation attempts/day. Search averages about 116/s and attempts about 1.16/s before peak factors. A 365-day availability view at 1 byte per listing-day would be 365 MB raw, but indexes, metadata and realistic representation add substantial overhead. A popular listing still requires serialized overlap decisions.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. [June 1, June 5) and [June 3, June 7) have different starts but overlap. Use a supported range-exclusion rule or atomic per-night claims, and test adjacent, nested and identical ranges. Handle expiring holds explicitly so they cannot remain permanent blockers or be ignored before ownership actually changes."
+    },
+    "misconception": {
+      "claim": "Search results prove the dates are still bookable.",
+      "correction": "Re-check and atomically enforce availability at reservation time; show a conflict if another guest won."
+    },
+    "interviewLevels": {
+      "foundation": "Why separate search availability from reservation authority?",
+      "practical": "Two guests request overlapping stays but different check-in dates. Is a unique key on (listing_id, start_date) sufficient?",
+      "advanced": "How do date-only stays, timezones, daylight-saving changes and cancellation cutoffs affect the model?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Guests search listings and request reservations for date ranges. A confirmed listing-night cannot belong to overlapping reservations. Hosts manage availability and guests pay through a separate pending workflow. Use one listing timezone and half-open date ranges for the first design. Exclude pricing recommendations and multi-property bundles. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Use geography, dates and filters to find a bounded page. Search freshness is documented; a result is not a held reservation.",
+      "Guests search listings and request reservations for date ranges. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Use the listing timezone and half-open date range. Reject empty or invalid ranges before attempting an authoritative claim.",
+      "Guests search listings and request reservations for date ranges. A confirmed listing-night cannot belong to overlapping reservations. Hosts manage availability and guests pay through a separate pending workflow. Use one listing timezone and half-open date ranges for the first design. Exclude pricing recommendations and multi-property bundles. The reservation database atomically enforces no conflicting active stay. Two requests with different start dates can still conflict.",
+      "Assume 1 million listings, 10 million searches/day and 100,000 reservation attempts/day. Search averages about 116/s and attempts about 1.16/s before peak factors. A 365-day availability view at 1 byte per listing-day would be 365 MB raw, but indexes, metadata and realistic representation add substantial overhead. A popular listing still requires serialized overlap decisions. Begin with a relational reservation authority and a search projection when needed. Use stable reservation commands, server-side hold expiry and an outbox for follow-up work. Monitor overlap violations, stale-search conflicts, expiring holds, pending payments and refund age. Keep host/guest access separate and expose only the location detail justified by the booking stage.",
+      "Search reads a geospatial/text projection and returns candidates. A reservation command revalidates listing status, dates and policy at the authoritative store. Model [check-in,check-out) so adjacent stays can share a boundary without overlap. Enforce overlap exclusion for active rows or atomically claim listing-day inventory. Do not use a time-dependent index predicate to make expired holds disappear by magic: transition expired rows or claim calendar units transactionally. Payment confirmation checks the reservation’s current ownership before committing. Apply payment only to the still-valid reservation owner. Expiry and cancellation are explicit transitions, not client clock assumptions.",
+      "Two guests request overlapping stays but different check-in dates. Is a unique key on (listing_id, start_date) sufficient? No. [June 1, June 5) and [June 3, June 7) have different starts but overlap. Use a supported range-exclusion rule or atomic per-night claims, and test adjacent, nested and identical ranges. Handle expiring holds explicitly so they cannot remain permanent blockers or be ignored before ownership actually changes."
+    ]
+  },
+  "design-cloud-storage": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "Two offline devices edit the same file and later reconnect. Should the server use whichever device clock is later?",
+      "answer": "No. Compare the device’s base metadata version with the current server version. If both diverged, preserve content and create a visible conflict or use an explicitly supported merge rule. Do not discard bytes silently because one device clock is ahead. Sync tombstones and permission changes must also win under documented rules."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Two offline devices edit the same file and later reconnect. Should the server use whichever device clock is later?",
+        "Write the assumptions and work through this example: Assume 100,000 users upload 5 files/day averaging 10 MB. That is 500,000 files/day and 5 TB/day of raw new bytes, or about 58 MB/s averaged across the day. At 1 kB metadata per version, metadata adds about 500 MB/day raw. Thirty days retain 150 TB of new content before replication, compression or retention changes.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Compare the device’s base metadata version with the current server version. If both diverged, preserve content and create a visible conflict or use an explicitly supported merge rule. Do not discard bytes silently because one device clock is ahead. Sync tombstones and permission changes must also win under documented rules."
+    },
+    "misconception": {
+      "claim": "The device with the latest wall clock may silently overwrite every other version.",
+      "correction": "Use metadata compare-and-swap and explicit conflict handling; phone clocks are not an ownership protocol."
+    },
+    "interviewLevels": {
+      "foundation": "Why separate file identity from its path?",
+      "practical": "Two offline devices edit the same file and later reconnect. Should the server use whichever device clock is later?",
+      "advanced": "How do you prevent a stale offline client from resurrecting a deleted or newly private file?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Users upload files, organize folders, share access and synchronize versions across devices. A ready file version must identify complete validated bytes owned by an authorized user. Concurrent edits must not silently erase a version. Exclude a full collaborative text editor from this file-sync design. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Validate parent access, quota and expected version. Create a pending upload before issuing scoped write credentials.",
+      "Users upload files, organize folders, share access and synchronize versions across devices. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Upload parts directly under the upload identity. Checksums and bounded retries protect integrity without routing all bytes through the app.",
+      "Users upload files, organize folders, share access and synchronize versions across devices. A ready file version must identify complete validated bytes owned by an authorized user. Concurrent edits must not silently erase a version. Exclude a full collaborative text editor from this file-sync design. The server checks stored size, checksums, content and current permission. A client success callback alone is not publication.",
+      "Assume 100,000 users upload 5 files/day averaging 10 MB. That is 500,000 files/day and 5 TB/day of raw new bytes, or about 58 MB/s averaged across the day. At 1 kB metadata per version, metadata adds about 500 MB/day raw. Thirty days retain 150 TB of new content before replication, compression or retention changes. Use a transactional metadata store, immutable object versions and a retained change log. Start with a simple conflict-copy policy rather than inventing byte-level merge. Monitor incomplete-upload age, orphan bytes, version conflicts, sync lag and authorization failures. Back up metadata and keys as well as object bytes, and define trash/retention behaviour across all copies.",
+      "The app creates an upload record after authorizing the parent and quota, then grants scoped multipart permissions. The client sends bytes directly to storage, retries parts and calls complete. The server verifies checksums, size and content policy, then compares the expected file metadata version before publishing a new immutable content version. A conflict creates a visible alternate version or asks the user to resolve it. Sync clients consume a cursor-based change log; if history is too old, they rebuild from an authorized snapshot. Append a committed version or tombstone to the change log. Authorized clients resume from their last cursor or request a snapshot.",
+      "Two offline devices edit the same file and later reconnect. Should the server use whichever device clock is later? No. Compare the device’s base metadata version with the current server version. If both diverged, preserve content and create a visible conflict or use an explicitly supported merge rule. Do not discard bytes silently because one device clock is ahead. Sync tombstones and permission changes must also win under documented rules."
+    ]
+  },
+  "design-video-sharing": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "A worker dies after writing half a rendition. Can the manifest reference its current directory immediately?",
+      "answer": "No. Keep output unpublished until the expected segments and integrity checks are complete. Retry using a deterministic source-version/profile identity, clean abandoned partial data and atomically publish a ready manifest version. Test player behaviour while processing fails; existing ready videos should remain playable."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A worker dies after writing half a rendition. Can the manifest reference its current directory immediately?",
+        "Write the assumptions and work through this example: Assume 10,000 uploads/day averaging 100 MB: 1 TB/day of originals. Assume 1 million daily viewers watch 10 minutes at an average 2 megabits/s: 1,000,000 × 600 × 2,000,000 ÷ 8 = 150 TB/day delivered, about 1.74 GB/s average. Renditions, bursts, region and CDN hit rate change both storage and origin bandwidth.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Keep output unpublished until the expected segments and integrity checks are complete. Retry using a deterministic source-version/profile identity, clean abandoned partial data and atomically publish a ready manifest version. Test player behaviour while processing fails; existing ready videos should remain playable."
+    },
+    "misconception": {
+      "claim": "Upload completion means the video is ready to watch.",
+      "correction": "Use a durable processing state machine and publish only verified required renditions."
+    },
+    "interviewLevels": {
+      "foundation": "Why separate playback bandwidth from upload throughput?",
+      "practical": "A worker dies after writing half a rendition. Can the manifest reference its current directory immediately?",
+      "advanced": "How will a private video’s permission change affect already-issued manifests and segment URLs?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Creators upload videos and viewers play authorized ready videos on varied networks. Publication follows validation and successful required renditions, not merely byte upload. Transcoding and moderation are asynchronous. Exclude live streaming, ads and recommendation ranking from the first design. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Authorize the creator and transfer bytes under a scoped upload record. The video remains unavailable for playback.",
+      "Creators upload videos and viewers play authorized ready videos on varied networks. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Check integrity and policy before handing untrusted media to constrained processors. Reject or quarantine invalid content.",
+      "Creators upload videos and viewers play authorized ready videos on varied networks. Publication follows validation and successful required renditions, not merely byte upload. Transcoding and moderation are asynchronous. Exclude live streaming, ads and recommendation ranking from the first design. Workers build deterministic output per source version and profile. Retry a failed job without mixing generations.",
+      "Assume 10,000 uploads/day averaging 100 MB: 1 TB/day of originals. Assume 1 million daily viewers watch 10 minutes at an average 2 megabits/s: 1,000,000 × 600 × 2,000,000 ÷ 8 = 150 TB/day delivered, about 1.74 GB/s average. Renditions, bursts, region and CDN hit rate change both storage and origin bandwidth. Separate upload, processing and playback responsibilities. Use immutable source/output versions, deduplicated jobs and a manifest publication gate. Track time-to-ready, oldest job age, processing failure by profile, player startup, rebuffer ratio, CDN hit rate and origin bytes. Rate-limit uploads and sandbox parsers because untrusted media can stress CPU, memory and decoders.",
+      "The creator uploads directly to object storage. Validation checks integrity, type and content policy in a constrained processing environment. A durable job creates several bitrate/resolution renditions and segmented output. Publish a versioned manifest only when the required output set is verified; keep incomplete assets hidden. The playback API authorizes the viewer and returns a manifest or signed delivery contract. The player selects a supported bitrate while a CDN serves immutable segments and protects the origin. Authorize the viewer, then deliver supported renditions through object/CDN infrastructure. Adapt quality to observed conditions.",
+      "A worker dies after writing half a rendition. Can the manifest reference its current directory immediately? No. Keep output unpublished until the expected segments and integrity checks are complete. Retry using a deterministic source-version/profile identity, clean abandoned partial data and atomically publish a ready manifest version. Test player behaviour while processing fails; existing ready videos should remain playable."
+    ]
+  },
+  "design-search-engine": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "A page is deleted, but an older queued crawl finishes later. How do you prevent it from returning to results?",
+      "answer": "Version document state and deletion policy. Reject a stale crawl/index update that precedes the current tombstone or authorization decision. Apply deletion to active indexes and caches, verify with a query test and preserve the rule during a full rebuild."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A page is deleted, but an older queued crawl finishes later. How do you prevent it from returning to results?",
+        "Write the assumptions and work through this example: Assume 10 million pages averaging 50 kB of fetched content: about 500 GB raw. Refreshing all once per day would require about 116 fetches/s average, before retries, politeness and skew. Assume 1 million searches/day: about 11.6 queries/s average. A chosen 20× query peak is about 232/s. Index size depends on analysis, postings, fields and replicas, not a fixed ratio.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "Version document state and deletion policy. Reject a stale crawl/index update that precedes the current tombstone or authorization decision. Apply deletion to active indexes and caches, verify with a query test and preserve the rule during a full rebuild."
+    },
+    "misconception": {
+      "claim": "Scan every raw page for every user query.",
+      "correction": "Use a derived inverted index for lexical candidates and rank a bounded set under a latency budget."
+    },
+    "interviewLevels": {
+      "foundation": "Why keep raw or normalized documents as well as an index?",
+      "practical": "A page is deleted, but an older queued crawl finishes later. How do you prevent it from returning to results?",
+      "advanced": "How do you compare a new analyzer or ranking method without relying only on click-through rate?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Crawl an explicitly allowed collection of web pages, index their text and return relevant keyword results with snippets. Respect crawl rules and deletion policy. The first scope is a bounded corpus, not the entire public web. Exclude ad auctions and personalized ranking initially. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Select a permitted URL under host rate and freshness policy. Bound destinations, redirects and object size before fetching.",
+      "Crawl an explicitly allowed collection of web pages, index their text and return relevant keyword results with snippets. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Validate and normalize content, preserve document identity and record the fetched version. Untrusted text remains untrusted.",
+      "Crawl an explicitly allowed collection of web pages, index their text and return relevant keyword results with snippets. Respect crawl rules and deletion policy. The first scope is a bounded corpus, not the entire public web. Exclude ad auctions and personalized ranking initially. Analyze text into terms and candidate references. Publish updates with tombstones so replay cannot undo a newer deletion.",
+      "Assume 10 million pages averaging 50 kB of fetched content: about 500 GB raw. Refreshing all once per day would require about 116 fetches/s average, before retries, politeness and skew. Assume 1 million searches/day: about 11.6 queries/s average. A chosen 20× query peak is about 232/s. Index size depends on analysis, postings, fields and replicas, not a fixed ratio. Start with a bounded corpus, durable crawl queue, document store and a search engine for the derived index. Separate crawl and query capacity. Evaluate relevance with judged query examples, including typos, identifiers, empty results and removed content. Track crawl failures, index age, query p99, result relevance and deletion lag. Snippets must escape untrusted text.",
+      "A scheduler chooses allowed crawl tasks using host budgets and freshness signals. Fetchers validate destinations and redirects, parse supported content, canonicalize and deduplicate documents. An analyzer tokenizes text and builds an inverted index: a term points to candidate document IDs rather than scanning every page. Query serving applies compatible analysis, retrieves and ranks candidates, and creates safe snippets. Publish index generations or versioned updates with deletion support. The authoritative document metadata and retained content permit rebuilding derived indexes. Rank candidates and create escaped snippets with useful source and freshness information. An empty result is a valid outcome.",
+      "A page is deleted, but an older queued crawl finishes later. How do you prevent it from returning to results? Version document state and deletion policy. Reject a stale crawl/index update that precedes the current tombstone or authorization decision. Apply deletion to active indexes and caches, verify with a query test and preserve the rule during a full rebuild."
+    ]
+  },
+  "design-ecommerce": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "Payment succeeded, but the inventory reservation expired before confirmation. Can you simply mark the order confirmed?",
+      "answer": "No. Verify current reservation ownership. If stock was reassigned, preserve the truth of the inventory invariant and reconcile or refund the payment under a documented policy. Record the compensation durably and retry it idempotently. A customer-visible pending exception is more honest than selling stock that no longer exists."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Payment succeeded, but the inventory reservation expired before confirmation. Can you simply mark the order confirmed?",
+        "Write the assumptions and work through this example: Assume 1 million daily users make 20 catalogue reads and 0.05 orders each. That is 20 million reads/day, about 231/s average, and 50,000 orders/day, about 0.58/s average. An assumed 100× sale peak gives about 58 orders/s. Ten lines at 200 bytes each add about 100 MB/day raw line snapshots, separate from product media and indexes.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Verify current reservation ownership. If stock was reassigned, preserve the truth of the inventory invariant and reconcile or refund the payment under a documented policy. Record the compensation durably and retry it idempotently. A customer-visible pending exception is more honest than selling stock that no longer exists."
+    },
+    "misconception": {
+      "claim": "The browser cart total is the final price and stock promise.",
+      "correction": "Revalidate server-side, snapshot accepted terms and atomically reserve the authoritative stock budget."
+    },
+    "interviewLevels": {
+      "foundation": "Why is an outbox useful at checkout?",
+      "practical": "Payment succeeded, but the inventory reservation expired before confirmation. Can you simply mark the order confirmed?",
+      "advanced": "How would you migrate inventory into its own service without losing the existing stock invariant?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Customers discover products, keep a cart, place an order, pay and track fulfilment. A confirmed order must have a valid inventory and payment outcome under the stated policy. The cart is an intention, not an inventory reservation. Exclude multi-seller settlement and recommendation ranking initially. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. The server checks current price, eligibility and cart version. A cached product page cannot promise final stock or price.",
+      "Customers discover products, keep a cart, place an order, pay and track fulfilment. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Atomically reserve inventory and persist the order under a stable checkout identity. Reject conflicts without reporting a successful order.",
+      "Customers discover products, keep a cart, place an order, pay and track fulfilment. A confirmed order must have a valid inventory and payment outcome under the stated policy. The cart is an intention, not an inventory reservation. Exclude multi-seller settlement and recommendation ranking initially. Commit an outbox event with the state change. A retrying worker can resume without relying on the original HTTP process.",
+      "Assume 1 million daily users make 20 catalogue reads and 0.05 orders each. That is 20 million reads/day, about 231/s average, and 50,000 orders/day, about 0.58/s average. An assumed 100× sale peak gives about 58 orders/s. Ten lines at 200 bytes each add about 100 MB/day raw line snapshots, separate from product media and indexes. Start with a modular application, relational order/inventory authority, object delivery for media and a durable outbox. Add service boundaries only with clear ownership and operating needs. Monitor checkout conversion separately from correctness, stock conflicts, pending-payment age, outbox lag and fulfilment duplicates. Protect customer addresses and do not store raw payment card data in a learning architecture.",
+      "Catalogue and search can be cached, but checkout revalidates current terms. The first design can use one transactional database to create an order and reserve stock together. Record an outbox event for payment work. A worker uses a stable provider intent, while the order remains pending until the outcome is resolved. After payment and reservation ownership are verified, commit confirmation and publish fulfilment work. If inventory later moves to another service, model the workflow as explicit state transitions and compensations; a saga is not an ACID transaction across providers. Check reservation ownership before confirmation. If it is lost, apply a visible refund/reconciliation policy instead of inventing stock.",
+      "Payment succeeded, but the inventory reservation expired before confirmation. Can you simply mark the order confirmed? No. Verify current reservation ownership. If stock was reassigned, preserve the truth of the inventory invariant and reconcile or refund the payment under a documented policy. Record the compensation durably and retry it idempotently. A customer-visible pending exception is more honest than selling stock that no longer exists."
+    ]
+  },
+  "design-taxi-hailing": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "Two riders receive an offer from the same driver, and the driver taps accept on both. How do you preserve correctness?",
+      "answer": "The authoritative accept transition checks both driver and trip state atomically. Only one command can claim the driver; the other receives an explicit conflict or expired offer and resumes matching. Persist command identities so a lost reply returns the existing assignment rather than creating another trip."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "Two riders receive an offer from the same driver, and the driver taps accept on both. How do you preserve correctness?",
+        "Write the assumptions and work through this example: Assume 100,000 online drivers send a location every 4 seconds: 25,000 updates/s before retries. At 100 bytes/update, raw input is about 2.5 MB/s or 216 GB/day if every point is retained. Storing only a recent searchable position is much smaller. Assume 100 trip requests/s at peak; matching and location ingest have very different workloads.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "The authoritative accept transition checks both driver and trip state atomically. Only one command can claim the driver; the other receives an explicit conflict or expired offer and resumes matching. Persist command identities so a lost reply returns the existing assignment rather than creating another trip."
+    },
+    "misconception": {
+      "claim": "The nearest indexed driver is guaranteed free and current.",
+      "correction": "Treat geo results as candidates; verify freshness and authoritative availability before confirming an assignment."
+    },
+    "interviewLevels": {
+      "foundation": "Why separate recent location from trip authority?",
+      "practical": "Two riders receive an offer from the same driver, and the driver taps accept on both. How do you preserve correctness?",
+      "advanced": "How do cross-cell matching, clock skew and stale driver locations affect fairness and assignment safety?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Riders request trips, nearby eligible drivers receive offers, one driver accepts, and both see trip status and recent location. One driver must not hold two active assignments, and one trip must not confirm two drivers. Exclude pooled rides, dynamic pricing optimization and navigation routing internals. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Validate driver identity and sequence, then update a bounded recent-location view. Do not let an old point overwrite a newer one.",
+      "Riders request trips, nearby eligible drivers receive offers, one driver accepts, and both see trip status and recent location. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. Persist one searching trip under a stable command identity. A retried mobile request must not spawn duplicate rides.",
+      "Riders request trips, nearby eligible drivers receive offers, one driver accepts, and both see trip status and recent location. One driver must not hold two active assignments, and one trip must not confirm two drivers. Exclude pooled rides, dynamic pricing optimization and navigation routing internals. Query neighbouring cells and filter age, eligibility and estimated distance. Geo proximity is not confirmed availability.",
+      "Assume 100,000 online drivers send a location every 4 seconds: 25,000 updates/s before retries. At 100 bytes/update, raw input is about 2.5 MB/s or 216 GB/day if every point is retained. Storing only a recent searchable position is much smaller. Assume 100 trip requests/s at peak; matching and location ingest have very different workloads. Use separate location-ingest and assignment paths, a geo index for candidates, transactional trip/driver state and push updates with replayable status. Partition geography carefully but keep cross-cell ownership rules explicit. Measure location age, match delay, offer expiry, duplicate assignments and reconnection recovery. In dense zones, limit candidate fanout and use admission controls instead of a notification storm.",
+      "Ingest driver locations into a bounded recent-location index, dropping obsolete sequences and retaining only the history justified by policy. A matcher queries nearby cells, expands across boundaries, filters stale/ineligible candidates and sends bounded offers. A driver accept command checks offer expiry and atomically claims both the trip and driver under one authority or an equivalent coordinated assignment protocol. Publish committed assignment events to rider and driver connections. Later state transitions—arrived, started, completed, cancelled—validate the actor and expected version. Claim the still-searching trip and free driver under one authoritative transition. A second acceptance loses explicitly.",
+      "Two riders receive an offer from the same driver, and the driver taps accept on both. How do you preserve correctness? The authoritative accept transition checks both driver and trip state atomically. Only one command can claim the driver; the other receives an explicit conflict or expired offer and resumes matching. Persist command identities so a lost reply returns the existing assignment rather than creating another trip."
+    ]
+  },
+  "design-collaborative-editor": {
+    "prerequisites": "Study the linked prerequisites below, then try the problem before opening its worked decisions",
+    "goals": [
+      "State the user promise, scope and correctness rule in plain language.",
+      "Estimate scale, then connect APIs and data to one complete request path.",
+      "Defend two design choices and explain the case-specific failure drill."
+    ],
+    "prediction": {
+      "question": "A user edits offline, loses access to the document, then reconnects. Should mergeable updates automatically be accepted?",
+      "answer": "No. Mergeability and permission are separate. Re-check current document policy before accepting updates or sending history. Reject disallowed writes and provide a product-defined local recovery/export path if appropriate. Test active sessions and offline replays after revocation, without revealing newly protected content."
+    },
+    "lab": {
+      "title": "Work it out on paper or in your own project",
+      "steps": [
+        "A user edits offline, loses access to the document, then reconnects. Should mergeable updates automatically be accepted?",
+        "Write the assumptions and work through this example: Assume 100,000 connected editors and 2 editing operations/s each at peak: 200,000 operations/s. At an assumed 200 bytes/operation before fanout, input is 40 MB/s. A ten-editor document can multiply outgoing delivery; a very popular single document is a hot partition. Snapshot frequency trades replay cost against write and storage work.",
+        "Compare your result with the worked solution, then change one assumption."
+      ],
+      "expected": "No. Mergeability and permission are separate. Re-check current document policy before accepting updates or sending history. Reject disallowed writes and provide a product-defined local recovery/export path if appropriate. Test active sessions and offline replays after revocation, without revealing newly protected content."
+    },
+    "misconception": {
+      "claim": "Last-write-wins whole-document replacement preserves everyone’s typing.",
+      "correction": "Use a tested OT or CRDT model with explicit update identity, convergence tests and a defined content type."
+    },
+    "interviewLevels": {
+      "foundation": "How is collaborative editing different from a WebSocket text broadcast?",
+      "practical": "A user edits offline, loses access to the document, then reconnects. Should mergeable updates automatically be accepted?",
+      "advanced": "How will snapshot compaction preserve the supported offline window while limiting replay and metadata growth?"
+    },
+    "narration": [
+      "Picture the smallest real service that could fulfil this promise: Authorized users edit a shared text document, see other cursors and reconnect after brief offline work. Concurrent edits must converge under a chosen algorithm without losing acknowledged durable operations. Cursor presence is temporary. Exclude spreadsheets, arbitrary rich-layout fidelity and end-to-end encryption in the first release. The hard part is keeping that promise when a reply is late, a request arrives twice or a machine disappears. Check document access, then exchange the snapshot and missing update information under the chosen algorithm.",
+      "Authorized users edit a shared text document, see other cursors and reconnect after brief offline work. Work from the user promise through estimates, APIs, data ownership, trade-offs and recovery. The editor produces a bounded algorithm-specific operation. Cursor presence is a different temporary message type.",
+      "Authorized users edit a shared text document, see other cursors and reconnect after brief offline work. Concurrent edits must converge under a chosen algorithm without losing acknowledged durable operations. Cursor presence is temporary. Exclude spreadsheets, arbitrary rich-layout fidelity and end-to-end encryption in the first release. Validate and store the update identity/payload under the server contract. Broadcasting alone is not a durability guarantee.",
+      "Assume 100,000 connected editors and 2 editing operations/s each at peak: 200,000 operations/s. At an assumed 200 bytes/operation before fanout, input is 40 MB/s. A ten-editor document can multiply outgoing delivery; a very popular single document is a hot partition. Snapshot frequency trades replay cost against write and storage work. Start with a proven text CRDT or OT implementation, per-document access control, durable updates/snapshots and a bounded sync gateway. Keep presence separate and allow it to expire. Track update acknowledgement latency, reconnect replay bytes, snapshot verification, document hot spots and unauthorized updates. Test convergence using multiple clients, duplicate/out-of-order delivery and offline edits; then test durability separately by restarting the server.",
+      "Choose an established synchronization algorithm/library and define its document type before implementing networking. A CRDT can support mergeable concurrent updates; OT generally transforms operations against a coordinated history. Their storage and coordination trade-offs differ, so do not mix informal custom rules. On connect, authorize the user and exchange a snapshot plus missing updates or a state vector. Persist validated updates, then acknowledge durability and broadcast. Compact snapshots with a verified replay boundary while preserving any history needed for supported offline clients. Exchange only missing permitted state. An offline update does not bypass a later permission revocation.",
+      "A user edits offline, loses access to the document, then reconnects. Should mergeable updates automatically be accepted? No. Mergeability and permission are separate. Re-check current document policy before accepting updates or sending history. Reject disallowed writes and provide a product-defined local recovery/export path if appropriate. Test active sessions and offline replays after revocation, without revealing newly protected content."
+    ]
+  }
+}

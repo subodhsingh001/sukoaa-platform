@@ -1,0 +1,115 @@
+[
+  {
+    "title": "1 · Start here",
+    "ids": [
+      "system-design-start-here",
+      "requirements-and-estimation"
+    ]
+  },
+  {
+    "title": "2 · Networks and APIs",
+    "ids": [
+      "client-server-and-ip",
+      "dns-management",
+      "reverse-proxy",
+      "load-balancing",
+      "api-gateway",
+      "cdn",
+      "tcp-udp-and-quic",
+      "http-and-rest",
+      "websockets-sse-and-polling",
+      "graphql-and-grpc"
+    ]
+  },
+  {
+    "title": "3 · Architecture and web state",
+    "ids": [
+      "architecture-patterns",
+      "microservices",
+      "service-discovery",
+      "event-driven-architecture",
+      "sessions-and-stateless-services",
+      "serialization",
+      "cors-and-browser-security"
+    ]
+  },
+  {
+    "title": "4 · Scale and performance",
+    "ids": [
+      "scaling-strategies",
+      "vertical-scaling",
+      "horizontal-scaling",
+      "auto-scaling",
+      "caching",
+      "rate-limiting",
+      "concurrency-and-parallelism",
+      "database-performance"
+    ]
+  },
+  {
+    "title": "5 · Data and storage",
+    "ids": [
+      "cap-and-consistency",
+      "sql-nosql-and-polyglot",
+      "database-replication",
+      "database-sharding",
+      "data-partitioning",
+      "object-storage",
+      "distributed-file-systems",
+      "big-data-and-stream-processing"
+    ]
+  },
+  {
+    "title": "6 · Reliability and operations",
+    "ids": [
+      "message-queues",
+      "high-availability",
+      "fault-tolerance",
+      "circuit-breaker",
+      "observability-and-slos",
+      "distributed-tracing",
+      "backups-and-point-in-time-recovery",
+      "disaster-recovery",
+      "zero-downtime-deployments",
+      "multi-region-setup"
+    ]
+  },
+  {
+    "title": "7 · Security",
+    "ids": [
+      "authentication-and-authorization",
+      "encryption-and-secrets",
+      "network-segmentation"
+    ]
+  },
+  {
+    "title": "8 · Design workshop",
+    "ids": [
+      "system-design-blueprint"
+    ]
+  },
+  {
+    "title": "9 · Complete case studies",
+    "ids": [
+      "design-url-shortener",
+      "design-ticket-booking",
+      "design-news-feed",
+      "design-notifications",
+      "design-chat",
+      "design-auctions",
+      "design-rentals",
+      "design-cloud-storage",
+      "design-video-sharing",
+      "design-search-engine",
+      "design-ecommerce",
+      "design-taxi-hailing",
+      "design-collaborative-editor"
+    ]
+  },
+  {
+    "title": "10 · Interview readiness",
+    "ids": [
+      "final-interview-preparation"
+    ]
+  }
+]

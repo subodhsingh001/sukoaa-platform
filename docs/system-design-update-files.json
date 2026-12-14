@@ -1,0 +1,150 @@
+{
+  "base": "latest supplied full project + supplied RxJS direct update + supplied Angular studio fix",
+  "files": [
+    {
+      "file": "app/learn/system-design/page.tsx",
+      "before_sha256": "3027db9673eb40926ac9d651b45511f1d42f94056e023bcb5e1ef383c224a6d4",
+      "after_sha256": "1de2ab15faa3e12e0ed88b3087e8f79f0a53073ed17fd07328c10f902561885c"
+    },
+    {
+      "file": "app/learn/system-design/[slug]/page.tsx",
+      "before_sha256": "628e97120995492dcc22898c7d73c4b8edbeeab156995e77d7455232eda99349",
+      "after_sha256": "ab9eb5c32fd4c1a5905cec0510950ec26821be4216b57e8e115164af6f39fbba"
+    },
+    {
+      "file": "components/system-design/CourseDirectory.tsx",
+      "before_sha256": "86f8815e2691b9ec385909c73f6ba0f805f5b1f150299a583f0d34ba22b38283",
+      "after_sha256": "cf34cc119db33a7ec0493ca552386d47226e57e3897c845b83e252cab7d77904"
+    },
+    {
+      "file": "components/system-design/DiagramWalkthrough.tsx",
+      "before_sha256": "ff274cbf40660810bfc3782f1e6c614cf7240297516102c6fb353cf949b2ec12",
+      "after_sha256": "9c0cc3aa8f3852c6ad74cac89425df60018126975802a6b937dfbbb7e4f7c6cc"
+    },
+    {
+      "file": "components/system-design/LessonMentor.tsx",
+      "before_sha256": "db39320fa414de3c5d08cbb4584bb49b2e2be570bca4c6d9fe1138c70fb5b99c",
+      "after_sha256": "2297b02ca3f77907776d4b3364b30958a2b5d71548484f36d5ccc72f70b70f99"
+    },
+    {
+      "file": "components/system-design/CaseStudyGuide.tsx",
+      "before_sha256": null,
+      "after_sha256": "c54bbf1ce6ef0dea6395f84e5dc4594ab4dd2559f5c658a4a40634a6abf880a0"
+    },
+    {
+      "file": "components/system-design/CapacityLab.tsx",
+      "before_sha256": null,
+      "after_sha256": "fc15e6dc80ac43e8e415f1a0f01457c083c295abd2563e08cb9960eea02149a7"
+    },
+    {
+      "file": "components/system-design/system-design.css",
+      "before_sha256": "bdd480cf2b625f3159d1b9393f710c970cafc9429da7915e7fcd170ce62135c1",
+      "after_sha256": "f7eec1c07a42c6129d260b13a74f64e5eaf93b906bcb9c67e20eea3f27a83909"
+    },
+    {
+      "file": "lib/system-design/catalog.ts",
+      "before_sha256": "386236a83d8f13bf2aea7a7a9171fe3f400a491f78f54f37acbe913249b6e72a",
+      "after_sha256": "b1d6b46e99201e5f9609a3570058ad26414b926d6cdedb8f9fa11db6d85224f8"
+    },
+    {
+      "file": "lib/system-design/types.ts",
+      "before_sha256": "1a5ac1b90850c0e5224d69b1adbcef24f94547711666b39d2ccc1309ebd79dfd",
+      "after_sha256": "debcf205af664849455f53d6d7bfbbf9e9d7f8d43ff042f264e483e36915d11e"
+    },
+    {
+      "file": "lib/system-design/extended-lessons.json",
+      "before_sha256": null,
+      "after_sha256": "480de0c7c3d1f2764084415b7910481986c7ac5db5320e55d38a8b217304a8a8"
+    },
+    {
+      "file": "lib/system-design/extended-teaching.json",
+      "before_sha256": null,
+      "after_sha256": "9841560affa08328de07c072d6f2a3a097777bb1ba0c2a40e71d0c118b280626"
+    },
+    {
+      "file": "lib/system-design/case-studies.json",
+      "before_sha256": null,
+      "after_sha256": "57dc79ff4e7c18326dd27cbb8f912403f9ecec2d5c075c68a97d4a933bfed117"
+    },
+    {
+      "file": "lib/system-design/curriculum.json",
+      "before_sha256": null,
+      "after_sha256": "0329143d93e6ad36441698e4cf253511fae40c6bbf2abc4f9d490fb3082b2541"
+    },
+    {
+      "file": "lib/system-design/capacity.ts",
+      "before_sha256": null,
+      "after_sha256": "c8edc1fb4b8d97c431630ea831ed55885345a199a25405fabe5ce943798517a8"
+    },
+    {
+      "file": "lib/system-design/reference.ts",
+      "before_sha256": null,
+      "after_sha256": "99de0167ea9a93448ab0828fafc8d2a83932551c191158a4cbf9967a2ee7a3e9"
+    },
+    {
+      "file": "lib/system-design/summary.ts",
+      "before_sha256": null,
+      "after_sha256": "2d1d7ba8083b4624b059046f9bb5eab63144f25c4fa403bbbf15f52dcd8a6450"
+    },
+    {
+      "file": "lib/system-design/summaries.json",
+      "before_sha256": null,
+      "after_sha256": "95c3b7acf7e501602c3193513d72ff9c8e0c72d595020a853660cc120d947378"
+    },
+    {
+      "file": "lib/marketing/command-search.ts",
+      "before_sha256": "3204793ee3ab7f203f373bd6b1afd3bf1fa76aa3de684bd4211342e5b28a483e",
+      "after_sha256": "1cf59293fcc831b54a3c17410d55865de87046885608b0a3751bc783efa0e483"
+    },
+    {
+      "file": "lib/marketing/content-updates.ts",
+      "before_sha256": "8587e79d17fa03a9a0d38e2f2e2969103b1f302539dc5d8f8a4e37f8213608d6",
+      "after_sha256": "e942a129d044f8164a3b2caf64bd2bf3dc445b1c20fb17064ad817ef913cc975"
+    },
+    {
+      "file": "lib/marketing/site.ts",
+      "before_sha256": "6172dff2b897c276efc34d6bb1cae6b55437433b31197ad7d3b937f44605d08e",
+      "after_sha256": "e2593985b6e51e1d709659e0797954ffc56c26e31857aad63b663b76b3fd34bf"
+    },
+    {
+      "file": "lib/learning-path/path.ts",
+      "before_sha256": "46d7f4ae992ba200ec815a949a91ee07a7de856fa2d65bd16f820c50a15d6234",
+      "after_sha256": "c77de79a13114244e445fba687cfcf536a8f47f3ba5cc5f9a78daa2de7338af6"
+    },
+    {
+      "file": "tests/system-design.test.ts",
+      "before_sha256": "b0681897a3fcebac94ead72c39027cdbe182378ca4c17fb52d56ac6288dc01f1",
+      "after_sha256": "e557348df581a3cd82e1cce10d7af48a08e843003ec10b5396e61f798b7828ac"
+    },
+    {
+      "file": "scripts/system-design/export-guide.py",
+      "before_sha256": "87f6247a6edafa6c9dea8c27ba8699bb75b63fb692fcc1fe50880646cd3e9ca0",
+      "after_sha256": "1eb235806d17de565f132bdebf1fc9ff782bd4d83d57534e37209ed34bb55661"
+    },
+    {
+      "file": "public/learn/system-design/course-guide.md",
+      "before_sha256": "97c0f06389130a3455564c6e39b82520242ca9a902c199072b80766c6edeb87d",
+      "after_sha256": "1d840307485060d224b8a9d44f80fab6b93dcd152429ff15961a3c98f159310f"
+    },
+    {
+      "file": "public/learn/system-design/design-worksheet.md",
+      "before_sha256": null,
+      "after_sha256": "c6c5c64b5dfe28c999c2690117216074ca0415db5280fc1ef2d6dc4245a9b6a3"
+    },
+    {
+      "file": "docs/36-SYSTEM-DESIGN-COVERAGE-AUDIT.md",
+      "before_sha256": null,
+      "after_sha256": "12798a964a34d0bb7298f47f98d6bc3c0783ba1f32881aed8517bea33065298f"
+    },
+    {
+      "file": "docs/system-design-verification.json",
+      "before_sha256": null,
+      "after_sha256": "c2622907d1af151bb173e77a2ab2dc7cae9d0bf3a3f78971fb46345813180374"
+    },
+    {
+      "file": "docs/SYSTEM-DESIGN-UPDATE-README.txt",
+      "before_sha256": null,
+      "after_sha256": "9782ef0a9877827ed5a5b9999c1fe2e20f372c2bd67357fe89f8eb14262d2529"
+    }
+  ]
+}

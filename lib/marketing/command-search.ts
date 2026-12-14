@@ -1,3 +1,4 @@
+import {summaries as systemDesignSummaries} from '../system-design/summary';
 import {sqlLessons} from '../sql-course/catalog';
 import {pathLessonData, pathLessonHref} from '../learning-path/lessons';
 import {genSummaries} from '../genai/catalog';
@@ -22,7 +23,8 @@ const extra:Item[]=[
  ...pythonSummaries.map(item=>({label:pythonLabel(item),hint:item.description+' '+item.keywords,href:pythonHref(item.id),group:'Learn Python'})),
  ...workbenchTools.map(t=>({label:t.name,hint:t.description,href:'/tools/'+t.slug,group:'File and data tools'})),
  {label:'File and data tools',hint:'CSV, Excel, images, PDF and test fixtures',href:'/tools/data-workbench',group:'Tools'},
- {label:'System design tutorials',hint:'25 concepts, narrated animations and interview practice',href:'/learn/system-design',group:'Learn'},
+ ...systemDesignSummaries.map(l=>({label:l.title,hint:l.simple+' '+l.group,href:'/learn/system-design/'+l.id,group:'Learn system design'})),
+ {label:'System design tutorials',hint:'63 lessons, 13 case studies, animations and interview practice',href:'/learn/system-design',group:'Learn'},
  {label:'Interview preparation',hint:'GenAI, React, Angular, mock rounds and project defence',href:'/interview-prep',group:'Learn'},
  {label:'GenAI interview preparation',hint:'RAG, evaluation, agents and engineering judgement',href:'/interview-prep/genai',group:'Learn'},
  {label:'Frontend interview preparation',hint:'JavaScript, React, Angular, TypeScript and system design',href:'/interview-prep/frontend',group:'Learn'},

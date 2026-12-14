@@ -1,46 +1,87 @@
 #!/usr/bin/env python3
-"""Create a Markdown handbook and a standalone HTML course from the actual lesson data."""
-from pathlib import Path
-import json,html,shutil,argparse
-R=Path(__file__).resolve().parents[2];L=json.loads((R/'lib/system-design/lessons.json').read_text());M=json.loads((R/'lib/system-design/media.json').read_text());OUT=R/'public/learn/system-design';T=json.loads((R/'lib/system-design/teaching.json').read_text())
-md=['# Sukoaa system design course','25 concepts: simple explanations, engineering trade-offs, narrated animations and interview practice.','The screenshot supplies the topic list. All explanations, fictional SeatSpot examples, diagrams and practice prompts are original teaching material. They are not claimed employer questions.','## How to study','Spend around 20–35 minutes per topic: explain the analogy, pause the animation and predict the next step, work the numerical example, try the exercise, then answer the interview prompts before checking the reference. Completion and interview rubrics are self-assessment, not AI grading.','## Foundations','A client asks; a server processes requests; an API defines an interaction; a database stores records. Networks can delay, duplicate or lose communication. Latency is time per operation; throughput is completed work per time. Tail percentiles differ from averages. Idempotency preserves one intended logical effect across repetitions. Consistency describes allowed observations of data.','## Topics']
-for i,l in enumerate(L):md.append(f'{i+1}. {l["title"]}')
-for i,l in enumerate(L):
- t=T[l['id']]
- md += [f'\n## {i+1}. {l["title"]}',l['simple'],'### Prerequisites',t['prerequisites'],'### Learning goals',*['- '+g for g in t['goals']],'### Everyday explanation',l['analogy'],'### SeatSpot scenario',l['why'],'### Engineering detail',*l['engineering'],'### Worked example',l['worked']['scenario'],l['worked']['calculation'],l['worked']['decision'],'### Implementation sketch',f'```{l["implementation"]["language"]}\n{l["implementation"]["code"]}\n```',l['implementation']['explanation'],'### Where it is used',*['- '+x for x in l['useCases']],'### Common mistakes',*['- '+x for x in l['pitfalls']],'### Exercise',l['exercise']['prompt'],*['Hint: '+x for x in l['exercise']['hints']],'Solution: '+l['exercise']['solution'],'### Interview practice']
- for q in l['interview']:md += ['**'+q['question']+'**',q['answer'],'Follow-up: '+q['followUp']]
- md += ['### Check your understanding',l['quiz']['question'],*[f'{j+1}. {x}' for j,x in enumerate(l['quiz']['options'])],f'Correct option: {l["quiz"]["correct"]+1}. '+l['quiz']['explanation'],'### Animation transcript']
- for c in M[l['id']]['chapters']:md += ['**'+c['title']+'**',c['text']]
- md += ['### Make a prediction',t['prediction']['question'],t['prediction']['answer'],'### Correct a misconception',t['misconception']['claim'],t['misconception']['correction'],'### Practical task',t['lab']['title'],*['- '+x for x in t['lab']['steps']],'Expected outcome: '+t['lab']['expected'],'### Choose interview depth',*['**'+k.title()+':** '+v for k,v in t['interviewLevels'].items()]]
- md += ['### Official references',*['- ['+x['title']+']('+x['url']+')' for x in l['references']]]
-md += ['\n## Capstone: design a ticket sale','Start with 100 browsing requests/second and 5 booking attempts/second. Grow to 2,000 browsing requests/second and 100 booking attempts/second for ten minutes. Specify assumptions, latency and availability objectives, a seat-ownership invariant, storage and traffic estimates. Add components only when a requirement justifies them.','Inject one-zone loss and a lost payment response. Explain idempotency, pending state, concurrency limits, observability and recovery. For regional recovery, define RTO/RPO, write ownership, fencing, lag and failback. All numbers are fictional exercises, not benchmarks.','## Interview self-check','Clarify requirements; estimate with units; draw a request and data path; explain a failure; defend latency/cost/consistency/recovery trade-offs; name evidence and tests. Early-career practice: correct path and one failure. Mid-level: capacity and idempotency. Senior: ownership, migration, correlated failure and operating cost. These are practice levels, not promises about a particular employer.','## Media and privacy','MP4 clips contain offline-generated synthetic English female narration (Kokoro v1.0, af_heart), animated architecture paths and readable captions. VTT caption files and transcripts accompany them. Videos are conceptual illustrations, not recordings of real clusters. No source-image portrait, music or social-media video was reused. Progress and notes in the integrated website are stored locally; export them before clearing browser storage.']
-(OUT/'course-guide.md').write_text('\n\n'.join(md)+'\n')
-# Offline HTML is generated from exactly the same content. It needs no npm, account or server.
-parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True,help='Destination for the standalone offline course');dest=parser.parse_args().output;dest.mkdir(parents=True,exist_ok=True);(dest/'videos').mkdir(exist_ok=True)
-css='body{font:17px/1.8 system-ui,sans-serif;color:#1c3040;background:#f7fafc;margin:0}header{background:#134741;color:white;padding:28px max(22px,calc((100% - 960px)/2))}main{max-width:960px;margin:auto;padding:24px}h1,h2,h3{line-height:1.3}a{color:#075e60}header a{color:#c8eee1}video{width:100%;aspect-ratio:16/9;background:#134741}pre{overflow:auto;background:#0b2439;color:#e9f4fa;padding:20px;font:14px/1.7 monospace;border-radius:7px}details{border:1px solid #cbdce3;padding:12px 18px;margin:18px 0;border-radius:7px}summary{cursor:pointer;min-height:44px}li{margin:10px 0}p{max-width:75ch}:focus-visible{outline:3px solid #087d97;outline-offset:3px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}'
-e=html.escape
-for i,l in enumerate(L):
- t=T[l['id']];clip=M[l['id']]
- body=f'<header><a href="index.html">Sukoaa system design course</a><h1>{i+1}. {e(l["title"])}</h1></header><main><p>{e(l["simple"])}</p><video id="course-video" controls playsinline preload="none" poster="videos/{l["id"]}.jpg"><source src="videos/{l["id"]}.mp4" type="video/mp4"><track kind="captions" src="videos/{l["id"]}.en.vtt" srclang="en" label="English" default></video><p>Offline-generated synthetic English female narration. Conceptual animation, not a live-system recording.</p><h2>Everyday explanation</h2><p>{e(l["analogy"])}</p><h2>Where it fits</h2><p>{e(l["why"])}</p><h2>Engineering detail</h2>'
- body+='<h2>Your learning plan</h2><p>'+e(t['prerequisites'])+'</p><ul>'+''.join('<li>'+e(g)+'</li>' for g in t['goals'])+'</ul>'
- body+='<label>Playback speed <select id="speed">'+''.join('<option value="'+str(v)+'"'+(' selected' if v==1 else '')+'>'+str(v)+'x</option>' for v in [.75,1,1.25,1.5])+'</select></label><h2>Video chapters</h2><ol>'+''.join('<li><button type="button" class="chapter" data-start="'+str(c['start'])+'">'+e(c['title'])+'</button></li>' for c in clip['chapters'])+'</ol>'
- body+='<details><summary>Listen without video</summary><audio id="course-audio" controls preload="none" src="videos/'+l['id']+'.m4a"></audio><p><a download href="videos/'+l['id']+'.m4a">Download audio</a></p></details>'
- body+='<h2>Predict before checking</h2><p>'+e(t['prediction']['question'])+'</p><details><summary>Show reasoning</summary><p>'+e(t['prediction']['answer'])+'</p></details><h2>Correct a misunderstanding</h2><p>'+e(t['misconception']['claim'])+'</p><p>'+e(t['misconception']['correction'])+'</p>'
- body+='<h2>'+e(t['lab']['title'])+'</h2><ol>'+''.join('<li>'+e(x)+'</li>' for x in t['lab']['steps'])+'</ol><details><summary>Expected outcome</summary><p>'+e(t['lab']['expected'])+'</p></details>'
- body+=''.join('<p>'+e(x)+'</p>' for x in l['engineering']);body+='<h2>Worked example</h2>'+''.join('<p>'+e(x)+'</p>' for x in l['worked'].values())
- body+=f'<h2>Implementation sketch</h2><pre><code>{e(l["implementation"]["code"])}</code></pre><p>{e(l["implementation"]["explanation"])}</p><h2>Common mistakes</h2><ul>'+''.join('<li>'+e(x)+'</li>' for x in l['pitfalls'])+'</ul>'
- body+='<h2>Exercise</h2><p>'+e(l['exercise']['prompt'])+'</p><details><summary>Hints and worked solution</summary>'+''.join('<p>Hint: '+e(x)+'</p>' for x in l['exercise']['hints'])+'<p>'+e(l['exercise']['solution'])+'</p></details><h2>Interview practice</h2>'
- for q in l['interview']:body+='<h3>'+e(q['question'])+'</h3><details><summary>Reference answer and follow-up</summary><p>'+e(q['answer'])+'</p><p>Follow-up: '+e(q['followUp'])+'</p></details>'
- body+='<h2>Knowledge check</h2><p>'+e(l['quiz']['question'])+'</p><ol>'+''.join('<li>'+e(x)+'</li>' for x in l['quiz']['options'])+'</ol><details><summary>Answer</summary><p>'+str(l['quiz']['correct']+1)+'. '+e(l['quiz']['explanation'])+'</p></details><h2>Full animation transcript</h2>'
- for c in clip['chapters']:body+='<h3>'+e(c['title'])+'</h3><p>'+e(c['text'])+'</p>'
- body+='<h2>Official references</h2><ul>'+''.join('<li><a href="'+e(x['url'],quote=True)+'">'+e(x['title'])+'</a></li>' for x in l['references'])+'</ul><p><a href="index.html">Back to all topics</a></p></main>'
- captions=(OUT/(l['id']+'.en.vtt')).read_text()
- script='const v=document.getElementById("course-video"),a=document.getElementById("course-audio"),s=document.getElementById("speed");document.querySelectorAll(".chapter").forEach(b=>b.addEventListener("click",()=>{v.currentTime=Number(b.dataset.start);v.focus()}));s.addEventListener("change",()=>{v.playbackRate=a.playbackRate=Number(s.value)});v.addEventListener("play",()=>a.pause());a.addEventListener("play",()=>v.pause());const cap='+json.dumps(captions).replace('<','\u003c')+';const url=URL.createObjectURL(new Blob([cap],{type:"text/vtt"}));v.querySelector("track").src=url;window.addEventListener("pagehide",()=>URL.revokeObjectURL(url));'
- body+='<script>'+script+'</script>'
- (dest/f'{l["id"]}.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(l['title'])+' | Sukoaa</title><style>'+css+'</style>'+body+'</html>')
- for ext in ['mp4','vtt','en.vtt','m4a','jpg']:shutil.copy2(OUT/f'{l["id"]}.{ext}',dest/'videos'/f'{l["id"]}.{ext}')
-index='<header><h1>Sukoaa system design course</h1><p>25 topics, narrated animations, worked examples and interview practice.</p></header><main><h2>How to learn</h2><p>Open one lesson. Explain the analogy, pause the animation to predict a step, work the exercise and practise an answer before revealing the reference. Plan about 20–35 minutes per lesson. Use the complete Markdown handbook for prerequisites and a capstone. All examples are fictional; this is self-guided study.</p><p><a href="course-guide.md">Complete course handbook</a></p><ol>'+''.join('<li><a href="'+l['id']+'.html">'+e(l['title'])+'</a></li>' for l in L)+'</ol><p>Extract the ZIP before opening index.html. Offline pages do not upload data and require no npm installation. Local progress/notes and the timed mentor interface are available in the integrated Sukoaa Next.js course.</p></main>'
-(dest/'index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>System design tutorials | Sukoaa</title><style>'+css+'</style>'+index+'</html>');shutil.copy2(OUT/'course-guide.md',dest/'course-guide.md')
-print('Handbook and offline HTML/video course generated.')
+"""Export all lessons to Markdown and optionally a standalone HTML handbook.
 
-if (OUT/"MEDIA-NOTICES.txt").exists():shutil.copy2(OUT/"MEDIA-NOTICES.txt",dest/"MEDIA-NOTICES.txt")
+python3 scripts/system-design/export-guide.py
+python3 scripts/system-design/export-guide.py --output /tmp/sd-offline [--no-media]
+The portable handbook includes written traces. Interactive controls remain on site.
+"""
+from pathlib import Path
+import argparse, html, json, shutil
+ROOT=Path(__file__).resolve().parents[2]
+DATA=ROOT/'lib/system-design'; OUT=ROOT/'public/learn/system-design'
+load=lambda name:json.loads((DATA/name).read_text())
+modules=load('curriculum.json')
+by_id={l['id']:l for l in load('lessons.json')+load('extended-lessons.json')}
+lessons=[dict(by_id[id],group=m['title']) for m in modules for id in m['ids']]
+teaching=load('teaching.json')|load('extended-teaching.json'); media=load('media.json'); cases=load('case-studies.json')
+summaries=[dict(id=l['id'],title=l['title'],group=l['group'],simple=l['simple'],index=i,isCase=l['id'] in cases,hasVideo=l['id'] in media) for i,l in enumerate(lessons)]
+(DATA/'summaries.json').write_text(json.dumps(summaries,ensure_ascii=False,indent=2)+'\n')
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output',type=Path)
+parser.add_argument('--no-media',action='store_true')
+args=parser.parse_args()
+intro=['# Sukoaa: understand system design',f'{len(lessons)} lessons in {len(modules)} modules, including {len(cases)} complete design case studies.',f'{len(media)} existing lessons have prerecorded narrated videos, captions and transcripts. Every lesson has an interactive six-step walkthrough on the website. The 38 additions use written teaching and interactive diagrams, not new MP4 recordings.','All scenarios and scale figures are fictional teaching assumptions. Cases are original exercises, not claims about a company’s internal architecture. Code is an instructional sketch unless setup and execution are explicitly provided.','## How to learn','Begin with the first module. Plan 20–35 minutes per concept and 45–90 minutes per case including an independent attempt. Explain the idea aloud, predict the next step, work the calculation, try the exercise, then compare the reference. Study time is separate from video duration. Completion and rubrics are self-assessment.','## Before starting','Basic programming is enough to begin. Before database-heavy cases, practise SELECT, keys, transactions and conditional updates. Learn request/response, latency versus throughput, and synchronous versus asynchronous work. Follow each case’s prerequisite links.','## Core vocabulary','Invariant: a rule that must stay true. Source of truth: the authority for a fact. Idempotency: one intended logical effect across repeated commands under a defined identity contract. Projection: a derived read view. Backpressure: bounding work when a dependency cannot keep up. Reconciliation: checking durable or external records to resolve uncertainty. RPO limits recovery data loss; RTO limits restoration time. SLI is a measured indicator and SLO its target over a stated window.','## Learning sequence']
+for m in modules:intro+=['### '+m['title'],*['- '+by_id[id]['title'] for id in m['ids']]]
+def table(headers,rows):
+ esc=lambda x:str(x).replace('|','\\|').replace('\n',' ')
+ return ['| '+' | '.join(headers)+' |','| '+' | '.join(['---']*len(headers))+' |',*['| '+' | '.join(map(esc,r))+' |' for r in rows]]
+def section(l,i):
+ t=teaching[l['id']]
+ out=[f'## {i+1}. {l["title"]}',l['group'],l['simple'],'### Before you start',t['prerequisites'],'### Goals',*['- '+g for g in t['goals']],'### Everyday picture',l['analogy'],'### Why this matters',l['why']]
+ if l['id'] in cases:
+  g=cases[l['id']]
+  for n,s in enumerate(g['stages']):
+   out+=['### '+s['title'],*s['paragraphs'],*['- '+b for b in s['bullets']]]
+   if n==2:
+    out+=table(['Method','Path','Contract'],[(a['method'],a['path'],a['contract']) for a in g['apis']])
+    out+=table(['Entity','Fields','Invariant'],[(a['entity'],a['fields'],a['rule']) for a in g['models']])
+   if n==3:out+=table(['Decision','Tempting shortcut','Defended approach'],[(a['question'],a['temptation'],a['choice']) for a in g['decisions']])
+ out+=['### Engineering model',*l['engineering'],'### Worked estimate',*l['worked'].values(),'### Instructional sketch','```text\n'+l['implementation']['code']+'\n```',l['implementation']['explanation'],'### Six-step walkthrough']
+ for n,s in enumerate(l['flow']['steps']):out+=[f'**{n+1}. {s["title"]}**',s['detail'],'Check: '+s['metric']]
+ out+=['### Predict before checking',t['prediction']['question'],'Reference: '+t['prediction']['answer'],'### Misconception',t['misconception']['claim'],'Correction: '+t['misconception']['correction'],'### Practical task',t['lab']['title'],*['- '+x for x in t['lab']['steps']],'Expected: '+t['lab']['expected'],'### Common mistakes',*['- '+p for p in l['pitfalls']],'### Exercise',l['exercise']['prompt'],*['Hint: '+h for h in l['exercise']['hints']],'Solution: '+l['exercise']['solution'],'### Interview questions']
+ for q in l['interview']:out+=['**'+q['question']+'**',q['answer'],'Follow-up: '+q['followUp']]
+ out+=['### Practice depth',*['**'+k.title()+':** '+v for k,v in t['interviewLevels'].items()],'### Knowledge check',l['quiz']['question'],*[f'{n+1}. {v}' for n,v in enumerate(l['quiz']['options'])],f'Answer: {l["quiz"]["correct"]+1}. '+l['quiz']['explanation']]
+ if l['id'] in media:
+  out+=['### Prerecorded video transcript']
+  for c in media[l['id']]['chapters']:out+=['**'+c['title']+'**',c['text']]
+ out+=['### Official references',*['- ['+r['title']+']('+r['url']+')' for r in l['references']]]
+ return out
+parts=[section(l,i) for i,l in enumerate(lessons)]
+OUT.mkdir(parents=True,exist_ok=True)
+def markdown(lines):
+ return ''.join((('\n' if i and line.startswith('|') and lines[i-1].startswith('|') else '\n\n') if i else '')+line for i,line in enumerate(lines))+'\n'
+(OUT/'course-guide.md').write_text(markdown(intro+[s for part in parts for s in part]))
+worksheet=['# System-design practice worksheet','Try each prompt before reading the worked design. All scale figures are fictional.','## Reusable design record','1. Users, actions and non-goals.','2. Invariant and authoritative owner.','3. Traffic, peak, bytes and retention with units.','4. APIs, keys, states and one complete normal path.','5. Duplicate, timeout, crash, restore and permission-loss paths.','6. Two options, chosen compromise, metrics and validation.','## Mock-interview rubric','Score scope, estimates, data model, request path, failure and trade-offs: 0 absent, 1 stated, 2 justified. Maximum 12. This is a revision tool, not a hiring prediction.','## Case prompts']
+for l in lessons:
+ if l['id'] in cases:worksheet+=['### '+l['title'],cases[l['id']]['invariant'],'Failure drill: '+l['exercise']['prompt'],'Your assumptions:','Your estimates and model:','Your failure response:','Evidence and next improvement:']
+(OUT/'design-worksheet.md').write_text('\n\n'.join(worksheet)+'\n')
+if args.output:
+ dest=args.output;dest.mkdir(parents=True,exist_ok=True);e=html.escape
+ css='body{font:17px/1.8 system-ui;color:#1c3040;max-width:960px;margin:24px auto;padding:20px}h1,h2,h3{line-height:1.3}a{color:#075e60}pre{overflow:auto;background:#102c3a;color:white;padding:18px}video{width:100%}table{border-collapse:collapse;min-width:590px}td,th{border:1px solid #cbdce3;padding:10px;text-align:left;vertical-align:top}.table{overflow:auto}code{overflow-wrap:anywhere}'
+ def render(lines):
+  out=[];in_table=False
+  for line in lines:
+   if line.startswith('|'):
+    if set(line.replace('|','').replace(' ',''))=={'-'}:continue
+    cells=line.strip('| ').split(' | ')
+    if not in_table:out.append('<div class="table"><table>');in_table=True
+    out.append('<tr>'+''.join('<td>'+e(c.replace('\\|','|'))+'</td>' for c in cells)+'</tr>');continue
+   if in_table:out.append('</table></div>');in_table=False
+   if line.startswith('```'):out.append('<pre><code>'+e(line.split('\n',1)[1].rsplit('\n',1)[0])+'</code></pre>')
+   elif line.startswith('#'):
+    n=len(line)-len(line.lstrip('#'));out.append(f'<h{n}>'+e(line[n:].strip())+f'</h{n}>')
+   else:out.append('<p>'+e(line)+'</p>')
+  if in_table:out.append('</table></div>')
+  return '\n'.join(out)
+ def page(title,body):return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+'</title><style>'+css+'</style></head><body>'+body+'</body></html>'
+ for l,part in zip(lessons,parts):
+  body='<a href="index.html">All lessons</a><h1>'+e(l['title'])+'</h1>'
+  if l['id'] in media and not args.no_media:
+   clip=media[l['id']];(dest/'videos').mkdir(exist_ok=True)
+   for ext in ['mp4','jpg','m4a','vtt','en.vtt']:shutil.copy2(OUT/(l['id']+'.'+ext),dest/'videos'/(l['id']+'.'+ext))
+   body+='<video controls playsinline preload="none" poster="videos/'+l['id']+'.jpg"><source src="videos/'+l['id']+'.mp4" type="video/mp4"><track kind="captions" src="videos/'+e(clip.get('captionsFile',l['id']+'.vtt'))+'" srclang="en" label="English" default></video>'
+  body+=render(part[1:]);(dest/(l['id']+'.html')).write_text(page(l['title'],body))
+ index='<h1>Sukoaa system design</h1><p>63 lessons and 13 complete case studies. The portable handbook includes written traces; use the website for interactive diagrams and saved notes.</p><ol>'+''.join('<li><a href="'+l['id']+'.html">'+e(l['title'])+'</a></li>' for l in lessons)+'</ol>'
+ (dest/'index.html').write_text(page('Sukoaa system design',index))
+ for name in ['course-guide.md','design-worksheet.md']:shutil.copy2(OUT/name,dest/name)
+print(f'Exported {len(lessons)} lessons, {len(cases)} cases and {len(media)} recorded-video transcripts.')

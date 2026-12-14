@@ -1,7 +1,7 @@
 import {pythonSummaries, pythonHref, pythonLabel} from '../python-course/catalog';
 import {sqlLessons} from '../sql-course/catalog';
 import {genSummaries, genHref} from '../genai/catalog';
-import {summaries as designSummaries, lessonHref} from '../system-design/catalog';
+import {summaries as designSummaries, lessonHref} from '../system-design/summary';
 import {pathLessonData, pathLessonHref} from './lessons';
 import {ragIds} from '../genai/rag-course';
 import {agenticIds} from '../genai/agentic';
