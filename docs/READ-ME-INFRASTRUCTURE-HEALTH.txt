@@ -1,0 +1,67 @@
+SUKOAA AUTOMATIC DATABASE HEALTH CHECK
+16 December 2026
+
+INSTALL
+1. Extract the update ZIP into the Sukoaa project folder that contains package.json.
+   Merge .github/, scripts/, tests/ and docs/. Keep the .github folder name exactly.
+   This adds files only; it does not replace your existing application or course files.
+
+2. Resume your currently paused Supabase project. Confirm Upstash Redis is active.
+
+3. Open your GitHub repository:
+   Settings > Secrets and variables > Actions > Secrets > New repository secret.
+
+   Add these FOUR repository secrets:
+   SUPABASE_URL                 Your project HTTPS origin
+   SUPABASE_PUBLISHABLE_KEY     The sb_publishable_... key
+   UPSTASH_REDIS_REST_URL       The Redis HTTPS REST origin
+   UPSTASH_REDIS_REST_TOKEN     Its REST token with PING permission
+
+   Vercel environment variables are separate: copy these values into GitHub Secrets.
+   Do not paste values into source files or into this chat.
+   Legacy Supabase: use SUPABASE_ANON_KEY instead of SUPABASE_PUBLISHABLE_KEY.
+   No admin, service-role or Supabase management token is needed.
+
+4. Commit and push the added files to the repository default branch, normally main.
+
+5. GitHub > Actions > Infrastructure health > Run workflow > choose main > Run.
+   Confirm BOTH the test step and the live provider step pass.
+   The run summary must show Supabase OK and Upstash Redis OK.
+
+WHEN IT RUNS
+Twice daily, approximately 08:47 and 20:47 India time.
+Cron: 17 3,15 * * * (UTC).
+Your computer and website do not need to stay open.
+
+WHAT IT DOES
+- Reads at most one published release ID using the existing releases table and RLS.
+- Accepts an empty result when there are no published releases.
+- Sends an Upstash Redis PING and checks for PONG.
+- Checks both services even if one fails.
+- Uses bounded timeouts and retries; reports failure rather than silently skipping it.
+- Keeps credentials and provider response bodies out of logs.
+- Makes no database/Redis data writes and requires no new migration or dependency.
+
+LOCAL OFFLINE TEST
+Use Node 24:
+  node --test tests/infrastructure-health.test.mjs
+
+Local live check, after setting the same environment variables:
+  node scripts/check-infrastructure-health.mjs
+
+STATUS
+The code and workflow are prepared and tested. Scheduling is NOT enabled in your
+GitHub account until you add the secrets and push the workflow to the default branch.
+No live Supabase/Upstash check has been performed here because their credentials
+were not available. A green offline test alone is not proof of live availability.
+
+Checks passed: 21 offline tests, Node syntax check, workflow YAML parsing, and
+verification of the supplied releases-table public SELECT/RLS policy.
+
+LIMITS
+Free-tier pausing prevention is not guaranteed. This does not automatically resume
+a paused database or repair a deleted database/exceeded quota. GitHub schedules
+can be delayed, and public-repository schedules can be disabled after 60 days
+without repository activity. Check the last scheduled run periodically.
+
+Detailed setup and troubleshooting: docs/37-INFRASTRUCTURE-HEALTH.md.
