@@ -1,67 +1,65 @@
-SUKOAA AUTOMATIC DATABASE HEALTH CHECK
-16 December 2026
+SUKOAA INFRASTRUCTURE HEALTH - HTTP 404 FIX (VERSION 2)
+21 December 2026
 
-INSTALL
-1. Extract the update ZIP into the Sukoaa project folder that contains package.json.
-   Merge .github/, scripts/, tests/ and docs/. Keep the .github folder name exactly.
-   This adds files only; it does not replace your existing application or course files.
+Redis is already passing. Keep its URL and token unchanged.
+The earlier default queried public.releases, assuming your live project matched
+its source schema. That assumption may not hold. A generic HTTP 404 can also
+mean a wrong project origin or an unavailable Data API route.
 
-2. Resume your currently paused Supabase project. Confirm Upstash Redis is active.
+FIX
+1. Extract the V2 ZIP into your existing Sukoaa project folder, merging directories.
+   It replaces the health script, tests, workflow and health documentation only.
 
-3. Open your GitHub repository:
-   Settings > Secrets and variables > Actions > Secrets > New repository secret.
+2. Verify GitHub's SUPABASE_URL secret is your actual project origin, for example:
+     https://your-project-ref.supabase.co
+   Copy it from the project's Connect dialog. Do not use the Supabase Dashboard URL.
+   Keep your matching project publishable key in SUPABASE_PUBLISHABLE_KEY.
+   No admin or service-role key is needed.
 
-   Add these FOUR repository secrets:
-   SUPABASE_URL                 Your project HTTPS origin
-   SUPABASE_PUBLISHABLE_KEY     The sb_publishable_... key
-   UPSTASH_REDIS_REST_URL       The Redis HTTPS REST origin
-   UPSTASH_REDIS_REST_TOKEN     Its REST token with PING permission
+3. In THAT SAME Supabase project, open SQL Editor. Paste and run all SQL from:
+     supabase/migrations/202612210001_infrastructure_healthcheck.sql
+   The companion Supabase-Healthcheck-Setup.txt file contains the identical SQL.
+   If the project is paused, resume it first.
 
-   Vercel environment variables are separate: copy these values into GitHub Secrets.
-   Do not paste values into source files or into this chat.
-   Legacy Supabase: use SUPABASE_ANON_KEY instead of SUPABASE_PUBLISHABLE_KEY.
-   No admin, service-role or Supabase management token is needed.
+4. Run this verification query in the SQL Editor:
+     select public.sukoaa_healthcheck();
+   It must return 1. The setup also requests a Data API schema-cache reload.
 
-4. Commit and push the added files to the repository default branch, normally main.
+5. Your SUPABASE_HEALTHCHECK_TABLE field is already empty in the posted log.
+   Keep that GitHub Actions variable empty, or remove it. Version 2 will use the
+   dedicated health function instead of assuming a releases table exists.
 
-5. GitHub > Actions > Infrastructure health > Run workflow > choose main > Run.
-   Confirm BOTH the test step and the live provider step pass.
-   The run summary must show Supabase OK and Upstash Redis OK.
+6. Commit and push the files to your repository default branch, normally main.
+   GitHub > Actions > Infrastructure health > Run workflow > select main > Run.
+   Confirm the LIVE CHECK step reports both providers OK.
 
-WHEN IT RUNS
-Twice daily, approximately 08:47 and 20:47 India time.
-Cron: 17 3,15 * * * (UTC).
-Your computer and website do not need to stay open.
+WHAT CHANGED
+- Default: GET /rest/v1/rpc/sukoaa_healthcheck, requiring exactly the integer 1.
+- The function is SECURITY INVOKER and reads no user/application tables.
+- Only execute permission for this constant function is granted to anon/authenticated.
+- No table RLS policies or application table grants are altered.
+- Existing explicit SUPABASE_HEALTHCHECK_TABLE overrides still work when intended.
+- Safe PostgREST codes and fixed hints explain 404s; raw error bodies stay private.
+- Schedule remains approximately 08:47 and 20:47 India time, twice daily.
 
-WHAT IT DOES
-- Reads at most one published release ID using the existing releases table and RLS.
-- Accepts an empty result when there are no published releases.
-- Sends an Upstash Redis PING and checks for PONG.
-- Checks both services even if one fails.
-- Uses bounded timeouts and retries; reports failure rather than silently skipping it.
-- Keeps credentials and provider response bodies out of logs.
-- Makes no database/Redis data writes and requires no new migration or dependency.
+IF IT STILL FAILS
+PGRST202: verify SQL was run in the same project; check that public is exposed by
+          the Data API and retry after schema reload.
+PGRST205: clear an old table override, or choose an existing public readable table.
+Generic 404: check the project origin and Data API configuration.
+401/403: check the project publishable key and the function EXECUTE permission.
+Share only the new sanitized status/code and fixed hint, not secret values.
+Do not disable RLS or add an admin key to silence the error.
 
-LOCAL OFFLINE TEST
-Use Node 24:
-  node --test tests/infrastructure-health.test.mjs
+VALIDATION
+28 offline tests passed, including the reported 404 cases, provider independence,
+timeouts, retry limits, response validation and secret redaction.
+PostgreSQL WASM verified the setup twice, role permissions, constant result and
+continued denial of private-table reads. Workflow YAML and Node syntax checked.
+No live request to your project was possible here; a successful manual run after
+setup is still needed. No database migration was applied to your hosted project.
 
-Local live check, after setting the same environment variables:
-  node scripts/check-infrastructure-health.mjs
-
-STATUS
-The code and workflow are prepared and tested. Scheduling is NOT enabled in your
-GitHub account until you add the secrets and push the workflow to the default branch.
-No live Supabase/Upstash check has been performed here because their credentials
-were not available. A green offline test alone is not proof of live availability.
-
-Checks passed: 21 offline tests, Node syntax check, workflow YAML parsing, and
-verification of the supplied releases-table public SELECT/RLS policy.
-
-LIMITS
-Free-tier pausing prevention is not guaranteed. This does not automatically resume
-a paused database or repair a deleted database/exceeded quota. GitHub schedules
-can be delayed, and public-repository schedules can be disabled after 60 days
-without repository activity. Check the last scheduled run periodically.
-
-Detailed setup and troubleshooting: docs/37-INFRASTRUCTURE-HEALTH.md.
+Free-tier inactivity prevention is not guaranteed. The job does not automatically
+resume paused/deleted resources or bypass quotas. GitHub schedules can be delayed
+and public-repository schedules can be disabled after prolonged repository inactivity.
+Detailed notes: docs/37-INFRASTRUCTURE-HEALTH.md.

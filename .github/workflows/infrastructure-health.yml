@@ -10,11 +10,13 @@ on:
       - '.github/workflows/infrastructure-health.yml'
       - 'scripts/check-infrastructure-health.mjs'
       - 'tests/infrastructure-health.test.mjs'
+      - 'supabase/migrations/202612210001_infrastructure_healthcheck.sql'
   pull_request:
     paths:
       - '.github/workflows/infrastructure-health.yml'
       - 'scripts/check-infrastructure-health.mjs'
       - 'tests/infrastructure-health.test.mjs'
+      - 'supabase/migrations/202612210001_infrastructure_healthcheck.sql'
 
 permissions:
   contents: read

@@ -9,16 +9,16 @@ const env = {
   UPSTASH_REDIS_REST_URL: 'https://example.upstash.io', UPSTASH_REDIS_REST_TOKEN: 'redis-test-token'
 };
 const json = (value, status = 200) => new Response(JSON.stringify(value), {status});
-const success = async url => new URL(url).hostname.endsWith('supabase.co') ? json([]) : json({result:'PONG'});
+const success = async url => new URL(url).hostname.endsWith('supabase.co') ? json(1) : json({result:'PONG'});
 const check = options => checkInfrastructure({env, sleep: async () => {}, ...options});
 const legacyKey = role => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({role})).toString('base64url')}.test-signature`;
 
-test('healthy probes read the public release IDs and send an independent Redis PING', async () => {
+test('healthy default probes execute the dedicated database function and Redis PING', async () => {
   const calls=[];
   const report=await check({fetchImpl: async (url, options) => {calls.push({url:new URL(url),options});return success(url);}});
   assert.equal(report.ok,true);assert.equal(calls.length,2);
   const db=calls.find(c=>c.url.hostname.endsWith('supabase.co'));
-  assert.equal(db.url.pathname,'/rest/v1/releases');assert.equal(db.url.search,'?select=id&limit=1');
+  assert.equal(db.url.pathname,'/rest/v1/rpc/sukoaa_healthcheck');assert.equal(db.url.search,'');
   assert.equal(db.options.method,'GET');assert.equal(db.options.headers.apikey,env.SUPABASE_PUBLISHABLE_KEY);
   assert.equal(db.options.headers.Authorization,undefined);assert.equal(db.options.cache,'no-store');assert.equal(db.options.redirect,'error');
   const redis=calls.find(c=>c.url.hostname.endsWith('upstash.io'));
@@ -27,7 +27,7 @@ test('healthy probes read the public release IDs and send an independent Redis P
 });
 
 test('a public ID row works without returning it in the health report', async () => {
-  const report=await check({fetchImpl:async url=>new URL(url).hostname.endsWith('supabase.co')?json([{id:'public-id-1'}]):success(url)});
+  const report=await check({env:{...env,SUPABASE_HEALTHCHECK_TABLE:'releases'},fetchImpl:async url=>new URL(url).hostname.endsWith('supabase.co')?json([{id:'public-id-1'}]):success(url)});
   assert.equal(report.ok,true);assert.ok(!JSON.stringify(report).includes('public-id-1'));
 });
 
@@ -136,7 +136,7 @@ test('credentials are never sent to non-HTTPS origins, query URLs or path URLs',
 
 test('table override remains a single identifier rather than an arbitrary API route', async () => {
   let path;
-  const report=await check({env:{...env,SUPABASE_HEALTHCHECK_TABLE:'public_catalogue'},fetchImpl:async url=>{if(new URL(url).hostname.endsWith('supabase.co'))path=new URL(url).pathname;return success(url);}});
+  const report=await check({env:{...env,SUPABASE_HEALTHCHECK_TABLE:'public_catalogue'},fetchImpl:async url=>{if(new URL(url).hostname.endsWith('supabase.co')){path=new URL(url).pathname;return json([]);}return success(url);}});
   assert.equal(report.ok,true);assert.equal(path,'/rest/v1/public_catalogue');
   for(const table of ['rpc/do_something','releases?select=*','../users','releases;drop table x']){
     const r=await check({env:{...env,SUPABASE_HEALTHCHECK_TABLE:table},fetchImpl:success});assert.equal(r.results[0].attempts,0);
@@ -175,4 +175,58 @@ test('workflow has a manual trigger and tests pull requests without passing prov
   assert.match(workflow,/permissions:\n  contents: read/);assert.match(workflow,/persist-credentials: false/);
   assert.match(workflow,/if: github.event_name == 'schedule' \|\| github.event_name == 'workflow_dispatch'/);
   assert.ok(!workflow.includes('pull_request_target'));assert.ok(!workflow.includes('continue-on-error'));
+});
+
+test('default RPC accepts only the integer health result, not a table result or a lookalike', async () => {
+  for(const data of [[],[1],[{id:1}],{result:1},'1',true,0,null]){
+    const r=await check({fetchImpl:async url=>new URL(url).hostname.endsWith('supabase.co')?json(data):success(url)});
+    assert.equal(r.results[0].ok,false);assert.equal(r.results[0].reason,'unexpected response');
+  }
+});
+
+test('missing RPC reports PGRST202 and a setup hint without pretending the database is healthy', async () => {
+  let dbCalls=0;
+  const report=await check({fetchImpl:async url=>{
+    if(new URL(url).hostname.endsWith('supabase.co')){dbCalls++;return json({code:'PGRST202',message:'LEAK '+env.SUPABASE_PUBLISHABLE_KEY,hint:env.UPSTASH_REDIS_REST_TOKEN},404);}
+    return success(url);
+  }});
+  assert.equal(report.ok,false);assert.equal(dbCalls,1);assert.equal(report.results[1].ok,true);
+  assert.equal(report.results[0].reason,'HTTP 404 / PGRST202');assert.match(report.results[0].hint,/health-function SQL/);
+  assert.ok(!JSON.stringify(report).includes('LEAK'));assert.ok(!JSON.stringify(report).includes(env.UPSTASH_REDIS_REST_TOKEN));
+});
+
+test('missing explicit table reports PGRST205 and does not silently fall back to a shallow health URL', async () => {
+  const paths=[];
+  const report=await check({env:{...env,SUPABASE_HEALTHCHECK_TABLE:'releases'},fetchImpl:async url=>{
+    if(new URL(url).hostname.endsWith('supabase.co')){paths.push(new URL(url).pathname);return json({code:'PGRST205',details:'private schema details'},404);}
+    return success(url);
+  }});
+  assert.equal(report.results[0].reason,'HTTP 404 / PGRST205');assert.match(report.results[0].hint,/Clear SUPABASE_HEALTHCHECK_TABLE/);
+  assert.deepEqual(paths,['/rest/v1/releases']);assert.equal(report.ok,false);assert.equal(report.results[1].ok,true);
+});
+
+test('generic HTTP 404 explains URL and Data API checks without printing arbitrary provider content', async () => {
+  const report=await check({fetchImpl:async url=>new URL(url).hostname.endsWith('supabase.co')?new Response('<html>LEAK '+env.SUPABASE_PUBLISHABLE_KEY+'</html>',{status:404}):success(url)});
+  assert.equal(report.results[0].reason,'HTTP 404');assert.match(report.results[0].hint,/SUPABASE_URL/);
+  assert.ok(!formatHealthSummary(report).includes('LEAK'));
+});
+
+test('only allowlisted machine error codes reach output', async () => {
+  for(const code of [env.SUPABASE_PUBLISHABLE_KEY,'PGRST202\n::error::injected','ARBITRARY',null]){
+    const report=await check({fetchImpl:async url=>new URL(url).hostname.endsWith('supabase.co')?json({code,message:'private'},404):success(url)});
+    assert.equal(report.results[0].reason,'HTTP 404');assert.ok(!JSON.stringify(report).includes('private'));
+  }
+});
+
+test('empty explicit table remains a successful real database query', async () => {
+  const report=await check({env:{...env,SUPABASE_HEALTHCHECK_TABLE:'releases'},fetchImpl:async url=>new URL(url).hostname.endsWith('supabase.co')?json([]):success(url)});
+  assert.equal(report.ok,true);
+});
+
+test('the setup SQL creates only a constant-result invoker function and restricted execution grants', () => {
+  const sql=readFileSync(new URL('../supabase/migrations/202612210001_infrastructure_healthcheck.sql',import.meta.url),'utf8');
+  assert.match(sql,/security invoker/i);assert.match(sql,/as \$\$ select 1; \$\$/i);
+  assert.match(sql,/revoke all on function public\.sukoaa_healthcheck\(\) from public/i);
+  assert.match(sql,/grant execute on function public\.sukoaa_healthcheck\(\) to anon, authenticated/i);
+  assert.ok(!/security definer|disable row level|create table|drop table/i.test(sql));
 });

@@ -1,13 +1,15 @@
 # Scheduled infrastructure health
 
-The workflow reads at most one public release ID from Supabase and sends a Redis `PING` through Upstash REST. It runs independently of website visits, the application server and your computer. No database rows, Redis keys or access policies are changed.
+The workflow calls `public.sukoaa_healthcheck()` in PostgreSQL and sends a Redis `PING` through Upstash REST. The function returns only the integer `1` and reads no application tables. It runs independently of website visits, the application server and your computer. The recurring probes change no database rows or Redis keys. One initial SQL setup creates a constant-result function with narrowly scoped execution permission.
 
-The supplied Sukoaa schema already grants anonymous SELECT on `public.releases` and limits returned rows to published releases with RLS. An empty array is a healthy response: the query still reached PostgreSQL. A missing table, invalid key or denied grant fails the check rather than silently skipping it. No new migration is needed for that schema.
+The first version assumed the live project had the `releases` table from the supplied source schema. A live database can differ. HTTP 404 alone does not prove inactivity or a bad key: it can indicate a missing table/function, a schema-cache issue, an unavailable Data API route or a wrong project URL. Version 2 removes that business-table dependency by default and reports allowlisted PostgREST error codes with fixed troubleshooting hints. No raw provider message, details, row ID, URL or credential is logged.
 
 ## One-time activation
 
 1. Extract this update into the existing project root containing `package.json`. Merge the `.github`, `scripts`, `tests` and `docs` directories.
-2. Resume the currently paused Supabase project in its dashboard. Check that your Upstash database is active; a deleted/archived database needs provider recovery first.
+2. In the same Supabase project as your `SUPABASE_URL`, open **SQL Editor**, paste the entire `supabase/migrations/202612210001_infrastructure_healthcheck.sql` file and click **Run**. The companion Notepad file contains identical SQL. Then verify `select public.sukoaa_healthcheck();` returns `1`. Leave the GitHub Actions variable `SUPABASE_HEALTHCHECK_TABLE` empty (or remove it) to use this default RPC. The SQL is repeatable, uses SECURITY INVOKER and grants only execution of this constant function; it does not grant access to your application tables.
+
+   If the project is paused, resume it before applying the SQL.  Check that your Upstash database is active; a deleted/archived database needs provider recovery first.
 3. In the GitHub repository, open **Settings → Secrets and variables → Actions → Secrets → New repository secret**. Add these values from your existing provider dashboards:
 
 | Repository secret | Value |
@@ -39,20 +41,22 @@ Use Node 24. The first command needs no credentials and no network. The second n
 
 - Each provider is checked independently, so a Supabase failure does not suppress the Redis request.
 - Each attempt has a 12-second deadline covering headers and body. Network failures, HTTP 429 and HTTP 5xx receive at most three attempts, with one- and two-second backoff delays.
-- Authentication, missing-table, invalid-body and configuration errors fail promptly. HTTP 200 alone is not success: Supabase must return the expected row-array shape and Redis must return `PONG` without an error.
+- Authentication, missing-table, invalid-body and configuration errors fail promptly. HTTP 200 alone is not success: the default Supabase RPC must return the integer `1` and Redis must return `PONG` without an error. An explicitly configured table probe validates its bounded row-array shape.
 - Responses are bounded to 8 KiB. Logs and GitHub summaries contain service names, fixed failure categories and attempt counts, without provider bodies, row IDs, URLs or key values. Redirects are not followed with credentials.
-- The job has a five-minute overall timeout, read-only repository permissions and no persisted checkout credentials.
+- The job has a five-minute overall timeout, read-only repository permissions and no persisted checkout credentials. The only provider error text retained is an allowlisted machine code, such as PGRST202; human-facing hints come from fixed local strings.
 
 | Failure | Check |
 | --- | --- |
 | Missing configuration | Repository Secrets; values set only in Vercel will not reach this job |
 | HTTP 401 or 403 | Correct project key/token, active database, table grant and RLS configuration |
-| HTTP 404 | Project origin and existence of `public.releases`; verify the original schema was applied |
+| HTTP 404 / PGRST202 | Run the supplied SQL in the correct project, allow the schema reload to finish, verify `public` is exposed by the Data API, and retry |
+| HTTP 404 / PGRST205 | An explicit table override is unavailable; clear it to use the setup RPC, or choose a genuinely existing readable table |
+| HTTP 404 without a recognized code | Verify the project origin and Data API configuration; a wrong host/path can also return 404 |
 | HTTP 429 | Provider quota; repeating health checks cannot remove quota exhaustion |
 | HTTP 5xx / timeout | Provider status, paused project, network reachability and resource status |
 | Unexpected response | Correct REST endpoint and supported response; do not weaken validation merely to turn the check green |
 
-If your deployed schema intentionally uses another publicly readable table with an `id` column, set **Settings → Secrets and variables → Actions → Variables → `SUPABASE_HEALTHCHECK_TABLE`** to its simple table name. RLS remains in force. Do not select private user/account tables or broaden permissions just to make this check pass.
+Optional compatibility mode: if your deployed schema intentionally uses a publicly readable table with an `id` column, set **Settings → Secrets and variables → Actions → Variables → `SUPABASE_HEALTHCHECK_TABLE`** to its simple table name. RLS remains in force. Do not select private user/account tables or broaden permissions just to make this check pass.
 
 ## Scope and reliability
 
@@ -63,9 +67,9 @@ GitHub scheduled jobs can be delayed or dropped. In a public repository, GitHub 
 ## Validation for this update
 
 - Node 24.24.0 syntax check passed.
-- 21 offline tests passed, including transport contracts, failure isolation, bounded retries, quota failures, stalled-response timeouts, malformed/oversized responses, legacy/new key handling and secret redaction.
+- 28 offline tests passed, including transport contracts, failure isolation, bounded retries, quota failures, stalled-response timeouts, malformed/oversized responses, legacy/new key handling and secret redaction.
 - Workflow YAML parsed and its schedule and permission settings were checked.
-- The original supplied schema was checked for the existing public `releases` read and RLS policy.
+- PostgreSQL WASM verified repeatable SQL setup, the constant return for anon/authenticated roles, denied execution for an unrelated role, unchanged denial of private-table reads and SECURITY INVOKER/stable function metadata.
 - No live provider credentials were available for validation. A real successful manual GitHub run is still required after activation. The full application build was not rerun because this update adds an independent workflow and Node scripts without changing application code or dependencies.
 
 ## Official references
