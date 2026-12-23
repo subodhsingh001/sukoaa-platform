@@ -9,6 +9,7 @@ import './genai-course.test';
 import './seo-remediation.test';
 import './workbench.test';
 import './system-design.test';
+import './system-design-visual.test';
 import './navigation.test';
 import './learning-path.test';
 import './ai-tools.test';
